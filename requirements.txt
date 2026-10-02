@@ -8,6 +8,6 @@ datasets>=2.19      # EnterpriseRAG-Bench loading (not needed for the demo/tests
 # Optional:
 #   lightgbm               B9 supervised estimator (else scikit-learn HistGradientBoosting is used;
 #                          on macOS LightGBM may need: brew install libomp)
-#   ortools                CP-SAT backend (auto-selected when importable; HiGHS otherwise)
+#   ortools                CP-SAT backend (opt-in: KGEVO_BACKEND=cpsat; HiGHS is the default)
 #   sentence-transformers  dense retrieval / semantic links with BAAI/bge-small-en-v1.5
 #   matplotlib             pareto.png

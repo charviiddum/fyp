@@ -56,11 +56,12 @@ class Executor:
     def __init__(self, graph: BiTemporalGraph, log: EpisodicLog,
                  embed: Optional[Callable[[str], np.ndarray]] = None,
                  rewrite: Optional[Callable[[str, str, str], str]] = None,
-                 extractor=None):
+                 extractor=None, regenerator=None):
         self.g, self.log = graph, log
         self.embed = embed or HashingEmbedder()
         self.rewrite = rewrite or replace_value
         self.extractor = extractor
+        self.regenerator = regenerator          # step 9: REBUILD of GENERATED artifacts
         self._done: set = set()
 
     def order(self, plans: Sequence[MaintenancePlan]) -> List[MaintenancePlan]:
@@ -109,6 +110,19 @@ class Executor:
                         self.g.invalidate_fact(f.fact_id, at)
                         entry["facts_invalidated"].append(f.fact_id)
                 entry["facts_added"] = self._reextract(p.artifact_id, text, at, event_id, entry["facts_invalidated"])
+            elif p.action == "REBUILD" and node.artifact_type == "GENERATED":
+                if self.regenerator is None:
+                    raise ValueError(f"REBUILD of {p.artifact_id} without a regenerator: refusing a repair that "
+                                     f"cannot happen")
+                text = self.regenerator(p.artifact_id, self.g)
+                if not text or text == node.content:
+                    raise ValueError(f"REBUILD of {p.artifact_id} regenerated nothing new")
+                for f in self.g.facts_for(p.artifact_id):
+                    self.g.invalidate_fact(f.fact_id, at)
+                    entry["facts_invalidated"].append(f.fact_id)
+                self.g.update_node_content(p.artifact_id, text, at)
+                entry["facts_added"] = self._reextract(p.artifact_id, text, at, event_id, entry["facts_invalidated"])
+                self.g.set_retrievable(p.artifact_id, True)
             elif p.action in ("RE_EMBED", "REBUILD"):
                 src = self._embedded_chunk(p.artifact_id)
                 if src:

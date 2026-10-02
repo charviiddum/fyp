@@ -62,9 +62,10 @@ def run_e1_supervised(s, n_train: int, n_test: int, *, mode: str, at: datetime, 
     test = _cases(s, te_pool, n_test, mode, at, seed + 1, test_docs, fb)
     train_cf = [cf for cf, _, _ in train if len(cf.y)]
     models = {}
-    for name, use_fact in (("B9_LGBM", True), ("B9_LGBM_nofact", False)):
+    for name, use_fact, content in (("B9_LGBM", True, False), ("B9_LGBM_nofact", False, False),
+                                    ("B9_LGBM_content", False, True)):
         try:
-            models[name] = ImpactModel(use_fact_features=use_fact, seed=seed).fit(train_cf)
+            models[name] = ImpactModel(use_fact_features=use_fact, content_only=content, seed=seed).fit(train_cf)
         except ValueError as e:
             models[name] = None
             models[f"{name}_error"] = str(e)
@@ -81,7 +82,7 @@ def run_e1_supervised(s, n_train: int, n_test: int, *, mode: str, at: datetime, 
             v = cf.X[:, idx[col]] if len(cf.candidates) else np.zeros(0)
             top = float(v.max()) if len(v) and v.max() > 0 else 1.0
             preds[name] = {c: float(x) / top for c, x in zip(cf.candidates, v) if x > 0}
-        for name in ("B9_LGBM", "B9_LGBM_nofact"):
+        for name in ("B9_LGBM", "B9_LGBM_nofact", "B9_LGBM_content"):
             if models.get(name) is not None:
                 preds[name] = models[name].predict(cf)
         for name, p in preds.items():
@@ -93,7 +94,7 @@ def run_e1_supervised(s, n_train: int, n_test: int, *, mode: str, at: datetime, 
            "train_cases": len(train_cf), "test_cases_with_gold": sum(1 for _, g, _ in test if g),
            "candidate_recall": round(float(np.mean([len(set(cf.candidates) & g) / len(g) for cf, g, _ in test if g]))
                                      if any(g for _, g, _ in test) else 0.0, 4)}
-    for name in ("B9_LGBM", "B9_LGBM_nofact"):
+    for name in ("B9_LGBM", "B9_LGBM_nofact", "B9_LGBM_content"):
         m = models.get(name)
         if m is not None:
             out[f"{name}_backend"] = m.backend

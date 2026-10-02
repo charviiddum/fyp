@@ -95,3 +95,45 @@ class TestBackendFallback(unittest.TestCase):
         finally:
             builtins.__import__ = real_import
         self.assertEqual(m.backend, "sklearn-histgb")
+
+
+
+class TestNoFeatureLeakForPlantedCopies(unittest.TestCase):
+    def test_planted_copy_is_not_same_doc_as_its_source(self):
+        """Regression (corpus E1): planted copies of the changed chunk must NOT get same_doc = 1 / title_sim = 1."""
+        from datetime import datetime
+        from p1_data.mutation_engine import MutationEngine
+        from p2_estimation.erb_lexicon import erb_extractor
+        from p2_estimation.lgbm_estimator import BASE_FEATURES, FeatureBuilder, _real_doc
+        from serving.bm25 import BM25
+        from tests.test_erb import DOCS, QROWS
+        from eval.erb_setup import build
+        T0 = datetime(2026, 1, 1)
+        s = build(DOCS, parse_questions(QROWS), ingest_time=T0)
+        self.assertEqual(_real_doc("inj:dsid_conf01#c0:0:0"), "inj:dsid_conf01")
+        g = s.graph.fork()
+        f0 = next(f for f in MutationEngine(g, seed=1).candidates(require_copies=False))
+        case = MutationEngine(g, seed=1, extractor=erb_extractor(s.whitelist)).make_case(
+            g.get_fact(f0.fact_id), mode="INJECTED", at=T0, effective=T0)
+        idx = BM25({n.artifact_id: n.content for n in g.nodes("CHUNK", retrievable_only=True)})
+        cf = FeatureBuilder(s.registry, s.titles).build(g, case, bm25=idx, retrieval_log=s.exposure_log)
+        names = list(cf.names)
+        for c, row in zip(cf.candidates, cf.X):
+            if c.startswith("inj:"):
+                self.assertEqual(row[names.index("same_doc")], 0.0, c)
+                self.assertLess(row[names.index("title_sim")], 1.0, c)
+
+
+class TestContentOnlyModel(unittest.TestCase):
+    def test_content_only_uses_estimator_scores_only(self):
+        from p2_estimation.lgbm_estimator import CONTENT_FEATURES
+        rng = np.random.default_rng(3)
+        names = BASE_FEATURES + FACT_FEATURES
+        cases = []
+        for i in range(20):
+            X = rng.random((25, len(names))).astype(np.float32)
+            cases.append(CaseFeatures(f"c{i}", [f"x{j}" for j in range(25)], X,
+                                      (X[:, names.index("cand_tier")] > 0.6).astype(np.int8), names))
+        m = ImpactModel(content_only=True).fit(cases)
+        self.assertEqual(m.feature_names, CONTENT_FEATURES)
+        self.assertNotIn("cand_tier", m.feature_names)

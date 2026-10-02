@@ -84,6 +84,7 @@ class MaintenancePipeline:
         self.copy_aware = copy_aware
         self.backend = backend
         self.efficacy = None          # calibrated efficacy table (eval/efficacy.json); None = priors
+        self.regenerator = None       # step 9: FactGuidedRegenerator -> REBUILD offered for GENERATED artifacts
 
     # ─────────────────────────────── ingestion ───────────────────────────────
     def extract_all(self, t_valid_by_artifact: Optional[Mapping[str, datetime]] = None, *,
@@ -398,7 +399,7 @@ class MaintenancePipeline:
                 if c == changed and e in chosen:
                     restricted[e] = ("RE_EMBED", "INVALIDATE")
         return OptimizerInput(
-            restricted=restricted,
+            restricted=restricted, allow_rebuild_generated=self.regenerator is not None,
             fixed_quality={d: (v[0], v[1]) for d, v in fixed.items()},
             forced=forced, artifacts=arts, conflicts=cins, embeds=[(c, e) for c, e in embeds if c in chosen and e in chosen],
             directives=directives, tau={d: self.reg.profile(d).tau for d in ds},

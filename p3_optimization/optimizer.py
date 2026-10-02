@@ -125,6 +125,8 @@ class OptimizerInput:
     # Ablation switches (handoff §10.3): '-RE_EMBED closure' and '-conflict constraint (gamma off)'.
     closure: bool = True
     consistency: bool = True
+    # Step 9: REBUILD of GENERATED artifacts is offered only when a regenerator can actually perform it.
+    allow_rebuild_generated: bool = False
 
 
 # ─────────────────────────────── linear model ───────────────────────────────
@@ -151,6 +153,13 @@ class LinearModel:
             self.rows.append((coefs, lo, hi, tag))
 
 
+def allowed_actions(inp: "OptimizerInput", artifact_type: str) -> Tuple[str, ...]:
+    ks = ALLOWED[artifact_type]
+    if artifact_type == "GENERATED" and getattr(inp, "allow_rebuild_generated", False) and "REBUILD" not in ks:
+        ks = ks + ("REBUILD",)
+    return ks
+
+
 def resolution_credit(inp: OptimizerInput, artifact_type: str, action: str) -> float:
     if not inp.efficacy_weighted_resolution:
         return 1.0
@@ -165,7 +174,7 @@ def build_model(inp: OptimizerInput, tau_shift: float = 0.0, gamma_shift: float 
     arts = {a.artifact_id: a for a in inp.artifacts}
     for a in sorted(arts):
         ai = arts[a]
-        for k in ALLOWED[ai.artifact_type]:
+        for k in allowed_actions(inp, ai.artifact_type):
             x[a, k] = m.var(f"x[{a},{k}]", inp.cost(ai.artifact_type, k))
     # (4) fixings first: the quality row needs to know which actions are actually available
     forbid_u = {a for dct in inp.directives for a in dct.forbid_update}
@@ -181,16 +190,16 @@ def build_model(inp: OptimizerInput, tau_shift: float = 0.0, gamma_shift: float 
         if a in forbid_r:
             m.fix0(x[a, "RETAIN"])
         if a in inp.forced:
-            for k in ALLOWED[ai.artifact_type]:
+            for k in allowed_actions(inp, ai.artifact_type):
                 if k != inp.forced[a]:
                     m.fix0(x[a, k])
         if a in inp.restricted:
-            for k in ALLOWED[ai.artifact_type]:
+            for k in allowed_actions(inp, ai.artifact_type):
                 if k not in inp.restricted[a]:
                     m.fix0(x[a, k])
     # (1)
     for a in sorted(arts):
-        m.add({x[a, k]: 1.0 for k in ALLOWED[arts[a].artifact_type]}, 1.0, 1.0, f"one[{a}]")
+        m.add({x[a, k]: 1.0 for k in allowed_actions(inp, arts[a].artifact_type)}, 1.0, 1.0, f"one[{a}]")
     # (2) quality floor
     for d in sorted({a.domain for a in inp.artifacts}):
         tau = max(0.0, inp.tau.get(d, 0.85) - tau_shift)
@@ -202,7 +211,7 @@ def build_model(inp: OptimizerInput, tau_shift: float = 0.0, gamma_shift: float 
             coefs, target = {}, 0.0
             for a in Q:
                 qs = {k: a.retrieval_weight * expected_quality(a.artifact_type, k, a.impact, inp.efficacy)
-                      for k in ALLOWED[a.artifact_type]}
+                      for k in allowed_actions(inp, a.artifact_type)}
                 for k, q in qs.items():
                     coefs[x[a.artifact_id, k]] = q
                 target += max((q for k, q in qs.items() if m.ub[x[a.artifact_id, k]] > 0), default=0.0)
@@ -215,7 +224,7 @@ def build_model(inp: OptimizerInput, tau_shift: float = 0.0, gamma_shift: float 
                 continue
             coefs = {}
             for a in Q:
-                for k in ALLOWED[a.artifact_type]:
+                for k in allowed_actions(inp, a.artifact_type):
                     coefs[x[a.artifact_id, k]] = a.retrieval_weight * expected_quality(a.artifact_type, k, a.impact,
                                                                                        inp.efficacy)
             m.add(coefs, tau * (W + Wf) - Qf, np.inf, f"tau[{d}]")
@@ -327,11 +336,18 @@ def _solve_cpsat(m: LinearModel, time_limit: float, scale: int = 100000, cont_re
 
 
 def available_backend() -> str:
-    try:
-        import ortools.sat.python.cp_model  # noqa: F401
-        return "cpsat"
-    except Exception:
-        return "highs"
+    """HiGHS by default — every reported result was produced with it. CP-SAT is OPT-IN (KGEVO_BACKEND=cpsat or an
+    explicit backend="cpsat"). Before step 9 CP-SAT was auto-selected whenever ortools was importable, so merely
+    installing ortools for the verification would have silently switched every later experiment's solver."""
+    import os
+    want = os.environ.get("KGEVO_BACKEND", "highs").lower()
+    if want == "cpsat":
+        try:
+            import ortools.sat.python.cp_model  # noqa: F401
+            return "cpsat"
+        except Exception:
+            return "highs"
+    return "highs"
 
 
 # ─────────────────────────────── orchestration ───────────────────────────────
@@ -438,7 +454,7 @@ def _decode(inp: OptimizerInput, x: Mapping[Tuple[str, str], int], sol: np.ndarr
     plans = []
     for a in sorted(arts):
         ai = arts[a]
-        k = next(k for k in ALLOWED[ai.artifact_type] if sol[x[a, k]] > 0.5)
+        k = next(k for k in allowed_actions(inp, ai.artifact_type) if sol[x[a, k]] > 0.5)
         plans.append(_plan(inp, ai, k))
     return plans
 
@@ -470,7 +486,7 @@ def greedy_plan(inp: OptimizerInput) -> List[MaintenancePlan]:
     forbid_r = {a for d in inp.directives for a in d.forbid_retain}
 
     def feasible(a: ArtifactInput) -> List[str]:
-        ks = list(ALLOWED[a.artifact_type])
+        ks = list(allowed_actions(inp, a.artifact_type))
         if "UPDATE" in ks and (a.update_trust is None or a.artifact_id in forbid_u or
                                (a.update_trust < inp.theta_low and a.impact > inp.theta_high)):
             ks.remove("UPDATE")
@@ -538,7 +554,7 @@ def threshold_plan(inp: OptimizerInput, hi: float = 0.8, lo: float = 0.4) -> Lis
     otherwise M5 is credited with quality from actions that cannot be executed."""
     out = []
     for a in sorted(inp.artifacts, key=lambda a: a.artifact_id):
-        ks = ALLOWED[a.artifact_type]
+        ks = allowed_actions(inp, a.artifact_type)
         if a.artifact_id in inp.forced:
             out.append(_plan(inp, a, inp.forced[a.artifact_id]))
             continue

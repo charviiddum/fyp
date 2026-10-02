@@ -32,7 +32,8 @@ class MaintenanceWorker:
         self.index = index
         self.pipe, self.q, self.group = pipeline, queue, group
         self.log_rec, self.plan_kw, self.maintain = list(retrieval_log), dict(plan_kw or {}), maintain
-        self.executor = Executor(pipeline.g, pipeline.log, extractor=pipeline.extractor)
+        self.executor = Executor(pipeline.g, pipeline.log, extractor=pipeline.extractor,
+                                 regenerator=getattr(pipeline, "regenerator", None))
         self.on_planned = on_planned
         self.stats = WorkerStats()
 

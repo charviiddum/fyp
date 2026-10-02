@@ -116,7 +116,7 @@ def main() -> None:
             (out / f"e1_supervised_{mode.lower()}.json").write_text(json.dumps(r, indent=2, default=str))
             print(f"  split: {r['split']}  train cases {r['train_cases']}  test cases with gold "
                   f"{r['test_cases_with_gold']}  candidate-pool recall {r['candidate_recall']}")
-            for name in ("B9_LGBM", "B9_LGBM_nofact"):
+            for name in ("B9_LGBM", "B9_LGBM_nofact", "B9_LGBM_content"):
                 if f"{name}_error" in r:
                     print(f"  {name}: {r[name + '_error']}")
                 elif f"{name}_backend" in r:

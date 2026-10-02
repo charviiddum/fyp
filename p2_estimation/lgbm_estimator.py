@@ -17,7 +17,8 @@ Features (handoff §7 L5 list, adapted):
   same_source, same_doc, same_domain, cand_tier, tier_gap   provenance
   title_sim                                                 sibling-document evidence
   same_attr, same_key   (FACT features — reported WITH and WITHOUT; the label-defining same-VALUE test is
-                         never a feature)
+                         never a feature. Corpus E1: on a corpus with ~no natural conflicts, same (subject, attribute)
+                         almost implies same value, so same_key restates the FACT_LEVEL label — report B9_nofact.)
 """
 from __future__ import annotations
 
@@ -29,14 +30,25 @@ import numpy as np
 
 BASE_FEATURES = ("trace", "trace_hops", "ppr", "bm25", "coret", "cosine", "same_source", "same_doc",
                  "same_domain", "cand_tier", "tier_gap", "title_sim")
+# Content-only: estimator scores, no provenance and no fact features. INJECTED corpus run: after the same_doc fix the
+# model leaned on cand_tier / title_sim / same_source — the mutation engine plants every copy in Slack/Gmail with no
+# title, so provenance identifies planted copies by the PROTOCOL, not by content. B9_content isolates genuine learning.
+CONTENT_FEATURES = ("trace", "trace_hops", "ppr", "bm25", "coret", "cosine")
 FACT_FEATURES = ("same_attr", "same_key")
 
 
 def _doc(cid: str) -> str:
-    """Document of a chunk. A planted copy 'inj:<chunk>:n:i' belongs to the document it was copied from,
-    so a document-level split keeps it on the same side as its source."""
+    """SPLIT key only. A planted copy 'inj:<chunk>:n:i' is assigned to the document it was copied from, so the
+    document-level split keeps it on the same side as its source. NEVER use this for features (see _real_doc)."""
     if cid.startswith("inj:"):
         cid = cid.split(":")[1]
+    return cid.split("#c")[0]
+
+
+def _real_doc(cid: str) -> str:
+    """Document a chunk actually lives in (a planted copy lives in its own chat document). Corpus E1 run: using
+    _doc for the same_doc / title_sim FEATURES made same_doc = 1 exactly for the planted copies of the changed chunk
+    — the INJECTED gold — so the feature restated the label (importance 0.79)."""
     return cid.split("#c")[0]
 
 
@@ -97,9 +109,10 @@ class FeatureBuilder:
                 te.impact_score if te else 0.0, te.evidence.get("hops", 9.0) if te else 9.0, ppr.get(c, 0.0),
                 bm.get(c, 0.0), co.get(c, 0.0),
                 sem.get(c) if c in sem else self._cos(changed.content, c, node.content, a_vec),
-                float(node.source_id == changed.source_id), float(_doc(c) == _doc(aid)),
+                float(node.source_id == changed.source_id), float(_real_doc(c) == _real_doc(aid)),
                 float(node.domain == changed.domain), float(t_c), float(t_c - t_aid),
-                self._title_sim(self.titles.get(_doc(c), _doc(c)), self.titles.get(_doc(aid), _doc(aid))),
+                self._title_sim(self.titles.get(_real_doc(c), _real_doc(c)),
+                                self.titles.get(_real_doc(aid), _real_doc(aid))),
                 float(any(f.attribute == key_attr for f in facts)), float(any(f.key == case.key for f in facts)),
             ])
         X = np.array(rows, dtype=np.float32) if rows else np.zeros((0, len(BASE_FEATURES) + len(FACT_FEATURES)))
@@ -112,12 +125,13 @@ class FeatureBuilder:
 class ImpactModel:
     use_fact_features: bool = True
     seed: int = 42
+    content_only: bool = False
     backend: str = ""
     model: object = None
     feature_names: Tuple[str, ...] = field(default_factory=tuple)
 
     def _cols(self, names: Sequence[str]) -> List[int]:
-        keep = BASE_FEATURES + (FACT_FEATURES if self.use_fact_features else ())
+        keep = CONTENT_FEATURES if self.content_only else BASE_FEATURES + (FACT_FEATURES if self.use_fact_features else ())
         return [i for i, n in enumerate(names) if n in keep]
 
     def fit(self, cases: Sequence[CaseFeatures]) -> "ImpactModel":

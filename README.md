@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **208 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **215 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -32,6 +32,7 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 | **…at a tiny fraction of the cost** | M6 ≈ **2.3** cost units per change vs **24.8** (M4), **11,254** (M1, 5k docs), **45,074** (M1, 20k docs) | Full reindex changed **no** answer: rebuilding an index does not repair content |
 | **Stale answers almost eliminated** | stale answers 41/59 → **4/59** (5 seeds); 17/26 → **0/26** (seeds 21–22) | FACT_LEVEL exposed |
 | **Store repair and query-time filtering are complementary** | INJECTED: M8 (M6 + M7) − M6 = **+0.52** (0.26, 0.84) | Chat/email copies naming no entity can't be linked at store level; the filter catches them |
+| **Learned impact estimation helps only where content carries the signal** | FACT_LEVEL: B9 (estimator scores only) PR-AUC **0.742** vs BM25 0.701, TRACE 0.608; INJECTED: **0.142** vs BM25 0.146 — no gain | Document-level split; two leaks found and removed on the way (`same_key` restates the label; planted copies identifiable by provenance) |
 | **Action efficacy is measurable and stable** | UPDATE **0.67–0.88**, INVALIDATE **0.33–0.39** across independent runs | 90–184 single-action interventions per run (priors had assumed 0.90 / 0.60) |
 | **Suppression needs its own safety rule** | Under a one-tier-below poisoning attack, authority dominance lifts M6 by **+0.34** (0.23, 0.45); M6 − M0 = **+0.08** (0.03, 0.15), p = 0.001, all 150 cases | Without it, M6 deleted the truth: correct 19 → 7 |
 | **Peer-authority attacks: mitigated by trust-gated resolution** | Plain M6 − M0 = −0.37 (all 150 cases). **M6-TR (θ = 0.345, fixed in advance, fresh seeds 31–35): +0.14 vs M0 +0.11**; M6-TR − M6 = **+0.39** (0.29, 0.50); poisoned answers 10 (M0) → **5**; FACT_LEVEL gain kept (M6 − M6-TR = +0.06, n.s.) | Tier-based `M6-strict` could only trade one for the other (−1.00 on legitimate updates); trust separates correct from incorrect resolutions (AUC 0.89) |
@@ -46,7 +47,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 208 tests, ~15 s
+python -m unittest discover -s tests -t .      # 215 tests, ~15 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -67,6 +68,8 @@ python -m scripts.run_nli_audit --cache-from data/erb                   # free-t
 python -m scripts.run_ragbench_audit --subset techqa                    # E4: debt audit on RAGBench TechQA
 python -m scripts.inspect_twiki --zip data/temporalwiki/TWiki_Probes.zip  # E5: check the probe layout first
 python -m scripts.run_temporal_eval --zip data/temporalwiki/TWiki_Probes.zip --additions 300   # E5: real additions
+python -m scripts.verify_cpsat --instances 200                          # CP-SAT vs HiGHS (pip install ortools)
+python -m scripts.make_report_tables                                    # all result tables -> docs/RESULTS.md
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -118,7 +121,8 @@ p3_optimization/               P3 — decision core
   truth_discovery.py           CRH: copy-aware, time-aware, superseded-value signal
   trust_scorer.py              centred logistic trust, calibration metrics
   priority_resolver.py         priority + RankNet fit + resolution policy (authority rules)
-  optimizer.py                 MILP (HiGHS / CP-SAT), relaxation ladder, greedy fallback, threshold baseline
+  optimizer.py                 MILP (HiGHS default; CP-SAT opt-in), relaxation ladder, greedy fallback, threshold baseline
+  regenerator.py               fact-guided, deterministic regeneration of GENERATED artifacts (REBUILD)
   conflict_graph.py            exposure, KII, efficacy calibration
   calibration.py               label decisions, fit priority (RankNet, mode-balanced) and trust beta, Brier/ECE
   pipeline.py                  audit + apply_change / apply_detected (CREATE/DELETE) / plan_change
@@ -141,9 +145,9 @@ eval/                          experiments
   temporal_eval.py             E5: real TemporalWiki changes replayed through detector, queue and workers
 scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration,
                                run_stream, run_contradoc, run_nli_audit, run_ragbench_audit, inspect_twiki,
-                               run_temporal_eval
+                               run_temporal_eval, verify_cpsat, make_report_tables
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         208 tests incl. regression fixtures built from real corpus sentences
+tests/                         215 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -175,7 +179,7 @@ flowchart TB
     E1["✅ CRH truth discovery<br/>➕ copy/update aware"]:::ok --> E2["🟢 priority resolver<br/>➕ mode-balanced RankNet fit"]:::tested --> E3["✅ trust gate<br/>🟢 fitted β, Brier/ECE"]:::ok --> E4["✅ resolution policy<br/>➕ authority-of-change<br/>➕ authority dominance"]:::ok
   end
   subgraph L7["L7 · Decision & execution"]
-    F1["✅ MILP optimiser (HiGHS)<br/>➕ efficacy-weighted γ<br/>➕ conflict-local τ"]:::ok --> F2["✅ executor + WAL + rollback"]:::ok
+    F1["✅ MILP optimiser (HiGHS; CP-SAT opt-in)<br/>➕ efficacy-weighted γ<br/>➕ conflict-local τ"]:::ok --> F2["✅ executor + WAL + rollback<br/>➕ regenerator for REBUILD"]:::ok
   end
   subgraph L8["L8 · Serving & evaluation"]
     G1["✅ probes + oracle (CRAG)<br/>✅ contradiction-in-top-k<br/>🟢 native QA EM/F1"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests<br/>➕ collateral damage"]:::ok
@@ -221,8 +225,8 @@ flowchart TB
 | | Priority resolver | `priority_resolver.py`, `calibration.py` | 🟢 | Mode-balanced RankNet fit on labelled decisions (`run_calibration`) |
 | | Trust score + gate | `trust_scorer.py`, `calibration.py` | ✅ / 🟢 | Gate active and ablated; β fitted by logistic regression; Brier/ECE reported held-out |
 | | Resolution policy | `priority_resolver.ResolutionPolicy` | ✅ | Emits constraints, not actions; authority rules |
-| L7 | Cost–quality optimiser | `optimizer.py` | ✅ | HiGHS used for all results; CP-SAT backend written, not run |
-| | MaintenancePlan / executor / action space | `contracts`, `executor.py` | ✅ | REBUILD restricted to derived artifacts |
+| L7 | Cost–quality optimiser | `optimizer.py`, `scripts/verify_cpsat.py` | ✅ / 🟢 | HiGHS default for all results; CP-SAT opt-in, verification script ready (needs ortools) |
+| | MaintenancePlan / executor / action space | `contracts`, `executor.py`, `regenerator.py` | ✅ | REBUILD of generated summaries via the fact-guided regenerator (refused without one) |
 | L8 | Gold queries + scoring | `eval/probes.py` | 🟡 | Mutation probes ✅; native 500-question EM/F1 ❌ |
 | | Query router + ACL | `serving/router.py`, `config/erb/acl.yaml` | ✅ | Pre-filter confirmed on corpus (0% leak, no quality loss); soft routing measured negative, off by default; roles a declared assumption |
 | | Baseline RAG | `serving/*` | 🟡 | BM25 + extractive reader ✅; dense + LLM reader 🟢 |
@@ -418,6 +422,9 @@ hand-made check — same-key facts still stated after an addition:
 ```
 **Tests: 208.**
 
+### Step 9 — regenerator, CP-SAT verification, report tables
+REBUILD of a generated summary now regenerates it from its current sources, fact by fact, deterministically ("above $500" → "exceeding $750"); without a regenerator the executor refuses rather than pretending. A verification script compares CP-SAT with HiGHS on random problems with the real structure. HiGHS is now the default even when OR-Tools is installed, so verifying CP-SAT cannot silently change other results. `make_report_tables` assembles every saved result into `docs/RESULTS.md`. **Tests: 215.**
+
 ---
 
 ## 7. Evaluation methodology
@@ -446,7 +453,6 @@ hand-made check — same-key facts still stated after an addition:
 
 | Step | Item |
 |---|---|
-| 9 | CP-SAT verification, group-level REBUILD with a regenerator |
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
 
 ---
