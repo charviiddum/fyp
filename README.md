@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **189 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **197 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -46,7 +46,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 189 tests, ~14 s
+python -m unittest discover -s tests -t .      # 197 tests, ~14 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -62,6 +62,8 @@ python -m scripts.run_native_qa --cache-from data/erb --collateral 60   # native
 python -m scripts.run_calibration --cache-from data/erb                 # fit weights + trust beta -> data/procedural.json
 python -m scripts.run_stream --cache-from data/erb                      # detector -> queue -> worker, end to end
 python -m scripts.run_native_qa --cache-from data/erb --access --router # access control + soft domain routing
+python -m scripts.run_contradoc --data data/contradoc/ContraDoc.json    # calibrate the NLI threshold (E3)
+python -m scripts.run_nli_audit --cache-from data/erb                   # free-text conflict audit with NLI
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -103,6 +105,7 @@ p2_estimation/                 P2 — NLP
   erb_lexicon.py               corpus lexicon, entity whitelist, title similarity, domain classifier
   conflict_detector.py         blocking (key, MinHash-LSH, context), typed test, succession vs conflict
   edge_builder.py              inferred DUPLICATES / CITES links (MinHash and embedding-based)
+  nli.py                       NLI cross-encoder scorer (symmetric, batched, cached) + lexical stand-in
   chunker.py                   256/32 sentence-aware chunking
   lgbm_estimator.py            supervised impact estimator (B9): candidates, leakage-safe features, model
 p3_optimization/               P3 — decision core
@@ -128,9 +131,12 @@ eval/                          experiments
   e1_supervised.py             E1 with B9 and a document-level train/test split
   native_qa.py                 native-question scoring, collateral damage, access-control and router evaluation
   stream_eval.py               end-to-end streaming experiment (detector, queue, workers, probes)
-scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration, run_stream
+  contradoc.py                 ContraDoc sentence pairs, document split, threshold calibration (E3)
+  nli_audit.py                 free-text conflict audit: gold-blind sibling candidates + NLI
+scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration,
+                               run_stream, run_contradoc, run_nli_audit
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         189 tests incl. regression fixtures built from real corpus sentences
+tests/                         197 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -152,10 +158,10 @@ flowchart TB
     B3["➕ inferred DUPLICATES/CITES links"]:::add
   end
   subgraph L3["L3 · Consistency audit"]
-    C1["🟡 blocking<br/>key + MinHash + ➕ context"]:::part --> C2["🟡 conflict detector<br/>typed ✅ · NLI ❌"]:::part --> C3["✅ conflict set + backlog<br/>➕ clusters, same-object rule,<br/>in-text stale copies"]:::ok
+    C1["🟡 blocking<br/>key + MinHash + ➕ context"]:::part --> C2["✅ conflict detector<br/>typed ✅ · 🟢 NLI (ContraDoc-calibrated)"]:::ok --> C3["✅ conflict set + backlog<br/>➕ clusters, same-object rule,<br/>in-text stale copies"]:::ok
   end
   subgraph L45["L4–L5 · Change path & impact"]
-    D1["✅ mutation engine<br/>➕ adversarial modes"]:::ok --> D2["🟢 change detector<br/>🟢 event queue + worker"]:::tested
+    D1["✅ mutation engine<br/>➕ adversarial modes"]:::ok --> D2["✅ change detector<br/>✅ event queue + worker"]:::ok
     D3["✅ TRACE · ✅ PPR · ✅ BM25 · ➕ co-retrieval<br/>🟢 semantic · 🟢 LightGBM (B9)"]:::ok --> D4["✅ aggregator<br/>➕ max-relatedness filter"]:::ok
   end
   subgraph L6["L6 · Trust & resolution"]
@@ -166,7 +172,7 @@ flowchart TB
   end
   subgraph L8["L8 · Serving & evaluation"]
     G1["✅ probes + oracle (CRAG)<br/>✅ contradiction-in-top-k<br/>🟢 native QA EM/F1"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests<br/>➕ collateral damage"]:::ok
-    G3["🟢 router + ACL pre-filter"]:::tested
+    G3["✅ ACL pre-filter<br/>router: measured negative"]:::ok
   end
   subgraph MEM["Agent memory"]
     H1["✅ episodic · ✅ semantic<br/>🟢 procedural store"]:::ok
@@ -193,10 +199,10 @@ flowchart TB
 | | Vector index (FAISS) | `serving/dense.py` | 🟢 | Exact inner product (≡ IndexFlatIP); bge-small not yet run on corpus |
 | | Graph schema | `contracts/models.py`, `edge_builder.py` | 🟡 | Facts in a table, not nodes; CONTRADICTS not materialised; links inferred |
 | L3 | Blocking | `conflict_detector.py` | 🟡 | Key + MinHash-LSH + context window; recall on 200 labelled pairs not measured |
-| | Conflict detector | `conflict_detector.py` | 🟡 | Typed path + succession ✅; NLI path is a heuristic stand-in, switched off |
+| | Conflict detector | `conflict_detector.py`, `nli.py`, `eval/nli_audit.py` | ✅ / 🟢 | Typed path + succession ✅; NLI cross-encoder with a ContraDoc-calibrated threshold on gold-blind sibling candidates |
 | | Conflict set + debt backlog | `conflict_graph.py`, `eval/erb_setup.py` | ✅ | Exposure, KII, clusters, adjudication export |
 | L4–L5 | Change sources | `p1_data/mutation_engine.py` | ✅ | FACT_LEVEL, INJECTED, planted adversarial; TemporalWiki ❌ |
-| | Change detection / event queue | `change_detector.py`, `event_queue.py`, `worker.py` | 🟢 | Snapshot diff with fact diff; idempotent offset queue; worker commits after execution; CREATE/DELETE supported |
+| | Change detection / event queue | `change_detector.py`, `event_queue.py`, `worker.py` | ✅ | Corpus: 50/50 changes detected, idempotent re-detection, worker commits after execution; CREATE/DELETE supported |
 | | TRACE | `p3_optimization/impact.py` | ✅ | Typed, weighted, `as_of`; starved by sparse links on this corpus |
 | | Semantic similarity | `serving/dense.py` (`SemanticEstimator`) | 🟢 | Built; needs `--embed bge` run |
 | | PPR | `impact.py` | ✅ | Sparse power iteration, top-500 output |
@@ -211,7 +217,7 @@ flowchart TB
 | L7 | Cost–quality optimiser | `optimizer.py` | ✅ | HiGHS used for all results; CP-SAT backend written, not run |
 | | MaintenancePlan / executor / action space | `contracts`, `executor.py` | ✅ | REBUILD restricted to derived artifacts |
 | L8 | Gold queries + scoring | `eval/probes.py` | 🟡 | Mutation probes ✅; native 500-question EM/F1 ❌ |
-| | Query router + ACL | `serving/router.py`, `config/erb/acl.yaml` | 🟢 | Pre-filter inside ranking; soft domain boost; roles are a declared assumption |
+| | Query router + ACL | `serving/router.py`, `config/erb/acl.yaml` | ✅ | Pre-filter confirmed on corpus (0% leak, no quality loss); soft routing measured negative, off by default; roles a declared assumption |
 | | Baseline RAG | `serving/*` | 🟡 | BM25 + extractive reader ✅; dense + LLM reader 🟢 |
 | | Oracle | `eval/probes.py` | ✅ / 🟡 | Correct/stale/poisoned/refused + CRAG; contradiction-in-top-k (typed) ✅; NLI for free text ❌ |
 | | Evaluation harness | `eval/maintenance_eval.py` | ✅ | M0–M8, 5 seeds, paired bootstrap, ablations, τ/θ sweeps |
@@ -352,7 +358,7 @@ LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-
 Scores the benchmark's own questions (retrieval, answer-fact recall, EM/F1 with an LLM reader); applies change streams cumulatively to measure side effects of maintenance on unrelated questions; adds contradiction-in-top-k to the oracle. On the fixture, query-time filtering (M7) leaves both values in the context in 100% of cases, M6 in 0%.
 ```
 corpus: contradiction-in-top-k (FACT_LEVEL exposed)  M0/M1/M2/M4/M5/M7 50%  →  M6 4%      INJECTED: M3 append-only 45% > M0 42%
-native questions (258): doc_hit@5 0.791 · answer-fact recall in context 0.620
+native questions (258): doc_hit@5 0.840 (corrected) · answer-fact recall in context 0.620
 collateral damage: 60 cumulative changes, 130 suppressions — 254 unrelated questions identical before/after
 ```
 **Tests: 165.**
@@ -377,7 +383,17 @@ confirmed, seeds 31–35 (θ = 0.345 fixed in advance, 150 cases/mode):
 **Tests: 178.**
 
 ### Step 6 — change detector, event queue, worker, router + access control
-Snapshots are diffed into CREATE/UPDATE/DELETE events (with a typed-fact diff), published to an idempotent offset queue, and consumed by a worker that applies, plans, executes and only then commits. Access control is enforced inside ranking; soft routing boosts in-domain chunks. Synthetic smoke: detection 22/22, re-detection adds 0 events, stream probes M0 −0.83 vs M6 +0.50, pre-filter 5 hits with 0% leakage vs post-filter 3.7 hits. **Tests: 189.**
+Snapshots are diffed into CREATE/UPDATE/DELETE events (with a typed-fact diff), published to an idempotent offset queue, and consumed by a worker that applies, plans, executes and only then commits. Access control is enforced inside ranking; soft routing boosts in-domain chunks. ```
+corpus stream (30 updates, 10 creates, 10 deletes):  detection 50/50 · fact diff 29/30 · re-detection adds 0 events
+                                                     final-state probes: stale 10 → 2, CRAG −0.30 → +0.07
+access control (sales role):   pre-filter 5.00 hits, 0% leak, answer-fact recall 0.633
+                               post-filter 3.48 hits, 0.567 · no filter 30.5% of hits leaked
+soft domain routing:           negative — doc_hit 0.840 → 0.831 (kept off by default)
+```
+**Tests: 189.**
+
+### Step 7 — NLI conflict detection, calibrated on ContraDoc (E3)
+A DeBERTa-v3 NLI cross-encoder scores sentence pairs (max over both orders); its threshold is chosen on one half of ContraDoc by document and tested on the other; the free-text audit applies it to gold-blind candidate pairs from near-duplicate documents and reports typed, NLI and union recall on the Conflicting Info questions. **Tests: 197.**
 
 ---
 
@@ -407,7 +423,6 @@ Snapshots are diffed into CREATE/UPDATE/DELETE events (with a typed-fact diff), 
 
 | Step | Item |
 |---|---|
-| 7 | NLI conflict detection + ContraDoc calibration (E3) |
 | 8 | TemporalWiki (E5) and RAGBench (E4) |
 | 9 | CP-SAT verification, group-level REBUILD with a regenerator |
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |

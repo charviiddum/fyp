@@ -1,0 +1,20 @@
+{"pos": {
+  "p1": {"text": "The bridge opened in 1932. It carried trains for decades. The bridge was never opened to trains.",
+         "evidence": "The bridge was never opened to trains.", "unique id": "p1", "doc_type": "wiki",
+         "contra_plug": "Insert", "contra_type": ["Negation"], "scope": "global",
+         "ref sentences": ["It carried trains for decades."]},
+  "p2": {"text": "The company employs 400 people worldwide. Its staff of 9000 works across three continents.",
+         "evidence": "Its staff of 9000 works across three continents.", "unique id": "p2", "doc_type": "news",
+         "contra_plug": "Replace", "contra_type": ["Numeric"], "scope": "local",
+         "ref sentences": ["The company employs 400 people worldwide."]},
+  "p3": {"text": "She loved the quiet village. She always hated the quiet village life.",
+         "evidence": "She always hated the quiet village life.", "unique id": "p3", "doc_type": "story",
+         "contra_plug": "Insert", "contra_type": ["Emotion"], "scope": "intra"},
+  "p4": {"text": "The museum is closed on Mondays for maintenance work. The museum is open every Monday morning.",
+         "evidence": "The museum is open every Monday morning.", "unique id": "p4", "doc_type": "wiki",
+         "contra_plug": "Insert", "contra_type": ["Negation", "Factual"], "scope": "local",
+         "ref sentences": ["The museum is closed on Mondays for maintenance work."]}},
+ "neg": {
+  "n1": {"text": "The river flows north through the valley. Farmers grow wheat along its banks every summer. The valley holds three small towns.", "doc_type": "wiki", "unique id": "n1"},
+  "n2": {"text": "The team released a new version in March. Users reported faster load times after the update. The roadmap lists two more releases.", "doc_type": "news", "unique id": "n2"},
+  "n3": {"text": "Tiny.", "doc_type": "story", "unique id": "n3"}}}
