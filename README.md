@@ -41,7 +41,7 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 ## 2. Quick start
 
 ```bash
-git clone https://github.com/<you>/kgevo.git && cd kgevo
+git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
