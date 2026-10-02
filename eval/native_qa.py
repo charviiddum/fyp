@@ -206,3 +206,46 @@ def collateral(setup, index, *, n_changes: int, mode: str, at: datetime, seed: i
         view.revert()
     results["totals"] = totals
     return results
+
+
+def access_eval(setup, policy, roles, *, k: int = 5) -> Dict[str, Dict[str, Dict[str, float]]]:
+    """Access control, PRE- vs POST-filter vs NONE, per role, on evaluation-split questions.
+    returned   mean hits returned (post-filtering loses hits whenever forbidden documents rank high)
+    leak_rate  share of returned hits the role may not see (must be 0 with access control)
+    doc_hit / ctx_fact_recall  over questions whose expected documents include >= 1 the role MAY see
+               (questions answerable only from forbidden documents are excluded — no correct system can
+               answer them for this role)."""
+    from serving.router import RoutedRetriever
+    qs = [q for q in setup.questions if q.question_id in setup.eval_question_ids]
+    rr = RoutedRetriever(setup.bm25, setup.graph, policy=policy)
+    node = lambda c: setup.graph.get_node(c) if setup.graph.has_node(c) else None  # noqa: E731
+    out = {}
+    for role in roles:
+        out[role] = {}
+        ok_doc = lambda d: setup.graph.has_node(d) and policy.allowed(role, setup.graph.get_node(d))  # noqa: E731
+        answerable = [q for q in qs if any(ok_doc(d) for d in q.expected_doc_ids)]
+        for access in ("pre", "post", "none"):
+            ret, leak, n_hits = [], 0, 0
+            for q in qs:
+                hits = rr.search(q.question, k, role=role, access=access)
+                ret.append(len(hits))
+                n_hits += len(hits)
+                leak += sum(not policy.allowed(role, node(c)) for c, _, _ in hits)
+            recs = score_questions(answerable, lambda qq, kk: rr.search(qq, kk, role=role, access=access), k=k)
+            m = summarise_qa(recs)["all"]
+            out[role][access] = {"questions": len(qs), "answerable": len(answerable),
+                                 "returned": round(sum(ret) / len(ret), 3) if ret else 0.0,
+                                 "leak_rate": round(leak / n_hits, 4) if n_hits else 0.0,
+                                 "doc_hit": m.get("doc_hit"), "ctx_fact_recall": m.get("ctx_fact_recall")}
+    return out
+
+
+def router_eval(setup, router, *, k: int = 5) -> Dict[str, Dict[str, Dict[str, float]]]:
+    """Soft domain routing on vs off (no access control), overall and per question type."""
+    from serving.router import RoutedRetriever
+    qs = [q for q in setup.questions if q.question_id in setup.eval_question_ids]
+    res = {}
+    for name, rt in (("off", None), ("on", router)):
+        rr = RoutedRetriever(setup.bm25, setup.graph, router=rt)
+        res[name] = summarise_qa(score_questions(qs, lambda qq, kk: rr.search(qq, kk), k=k))
+    return res

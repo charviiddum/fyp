@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **178 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **189 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -46,7 +46,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 178 tests, ~13 s
+python -m unittest discover -s tests -t .      # 189 tests, ~14 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -60,6 +60,8 @@ python -m scripts.run_erb_audit --from-cache --cache-from data/erb --e1-train 30
 python -m scripts.run_maintenance_eval --seeds 5                # E2/E6: all strategies, 5 seeds, paired tests
 python -m scripts.run_native_qa --cache-from data/erb --collateral 60   # native questions + collateral damage
 python -m scripts.run_calibration --cache-from data/erb                 # fit weights + trust beta -> data/procedural.json
+python -m scripts.run_stream --cache-from data/erb                      # detector -> queue -> worker, end to end
+python -m scripts.run_native_qa --cache-from data/erb --access --router # access control + soft domain routing
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -92,6 +94,8 @@ p1_data/                       P1 — data & infrastructure
   mutation_engine.py           controlled change stream with gold labels (FACT_LEVEL, INJECTED, planted poison)
   executor.py                  write-ahead journal, topological order, idempotent, full rollback, span-based UPDATE
   memory.py                    episodic log, precedent store, oscillation guard
+  change_detector.py           snapshot diff -> CREATE/UPDATE/DELETE events with a typed-fact diff
+  event_queue.py               offset log: idempotent producer, consumer groups, commit, replay
   procedural.py                versioned procedural memory (fitted weights, trust beta, efficacy + provenance)
   source_registry.py           registry + stricter-profile merge
 p2_estimation/                 P2 — NLP
@@ -109,21 +113,24 @@ p3_optimization/               P3 — decision core
   optimizer.py                 MILP (HiGHS / CP-SAT), relaxation ladder, greedy fallback, threshold baseline
   conflict_graph.py            exposure, KII, efficacy calibration
   calibration.py               label decisions, fit priority (RankNet, mode-balanced) and trust beta, Brier/ECE
-  pipeline.py                  audit + apply_change / plan_change orchestration
+  pipeline.py                  audit + apply_change / apply_detected (CREATE/DELETE) / plan_change
+  worker.py                    queue consumer: apply -> plan -> execute -> sync index -> commit
 serving/                       L8 — retrieval and reading
   bm25.py, dense.py            incremental BM25; bge-small dense index; BM25 / semantic estimators
   view.py                      EvalView: index state vs reader content, checkpoint/revert, virtual docs
   readers.py                   extractive reader, Ollama reader, query-time authority filter (M7)
+  router.py                    access policy (pre-filter), soft domain router, routed retriever
 eval/                          experiments
   maintenance_eval.py          strategies M0–M8, ablations, sweeps, adversarial modes, paired bootstrap
   probes.py                    probe questions + exact oracle (CRAG scoring)
   erb_setup.py                 corpus build, audit, adjudication export, E1
   adjudication_benchmark.py    replay of labelled real conflicts
   e1_supervised.py             E1 with B9 and a document-level train/test split
-  native_qa.py                 native-question scoring (EM/F1, answer facts) + collateral-damage experiment
-scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration
+  native_qa.py                 native-question scoring, collateral damage, access-control and router evaluation
+  stream_eval.py               end-to-end streaming experiment (detector, queue, workers, probes)
+scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration, run_stream
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         178 tests incl. regression fixtures built from real corpus sentences
+tests/                         189 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -148,7 +155,7 @@ flowchart TB
     C1["🟡 blocking<br/>key + MinHash + ➕ context"]:::part --> C2["🟡 conflict detector<br/>typed ✅ · NLI ❌"]:::part --> C3["✅ conflict set + backlog<br/>➕ clusters, same-object rule,<br/>in-text stale copies"]:::ok
   end
   subgraph L45["L4–L5 · Change path & impact"]
-    D1["✅ mutation engine<br/>➕ adversarial modes"]:::ok --> D2["🟡 change detection"]:::part
+    D1["✅ mutation engine<br/>➕ adversarial modes"]:::ok --> D2["🟢 change detector<br/>🟢 event queue + worker"]:::tested
     D3["✅ TRACE · ✅ PPR · ✅ BM25 · ➕ co-retrieval<br/>🟢 semantic · 🟢 LightGBM (B9)"]:::ok --> D4["✅ aggregator<br/>➕ max-relatedness filter"]:::ok
   end
   subgraph L6["L6 · Trust & resolution"]
@@ -159,7 +166,7 @@ flowchart TB
   end
   subgraph L8["L8 · Serving & evaluation"]
     G1["✅ probes + oracle (CRAG)<br/>✅ contradiction-in-top-k<br/>🟢 native QA EM/F1"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests<br/>➕ collateral damage"]:::ok
-    G3["❌ router + ACL"]:::no
+    G3["🟢 router + ACL pre-filter"]:::tested
   end
   subgraph MEM["Agent memory"]
     H1["✅ episodic · ✅ semantic<br/>🟢 procedural store"]:::ok
@@ -189,7 +196,7 @@ flowchart TB
 | | Conflict detector | `conflict_detector.py` | 🟡 | Typed path + succession ✅; NLI path is a heuristic stand-in, switched off |
 | | Conflict set + debt backlog | `conflict_graph.py`, `eval/erb_setup.py` | ✅ | Exposure, KII, clusters, adjudication export |
 | L4–L5 | Change sources | `p1_data/mutation_engine.py` | ✅ | FACT_LEVEL, INJECTED, planted adversarial; TemporalWiki ❌ |
-| | Change detection / event queue | `pipeline.apply_change` | 🟡 / ❌ | No standalone source differ; direct calls instead of a queue |
+| | Change detection / event queue | `change_detector.py`, `event_queue.py`, `worker.py` | 🟢 | Snapshot diff with fact diff; idempotent offset queue; worker commits after execution; CREATE/DELETE supported |
 | | TRACE | `p3_optimization/impact.py` | ✅ | Typed, weighted, `as_of`; starved by sparse links on this corpus |
 | | Semantic similarity | `serving/dense.py` (`SemanticEstimator`) | 🟢 | Built; needs `--embed bge` run |
 | | PPR | `impact.py` | ✅ | Sparse power iteration, top-500 output |
@@ -204,7 +211,7 @@ flowchart TB
 | L7 | Cost–quality optimiser | `optimizer.py` | ✅ | HiGHS used for all results; CP-SAT backend written, not run |
 | | MaintenancePlan / executor / action space | `contracts`, `executor.py` | ✅ | REBUILD restricted to derived artifacts |
 | L8 | Gold queries + scoring | `eval/probes.py` | 🟡 | Mutation probes ✅; native 500-question EM/F1 ❌ |
-| | Query router + ACL | — | ❌ | |
+| | Query router + ACL | `serving/router.py`, `config/erb/acl.yaml` | 🟢 | Pre-filter inside ranking; soft domain boost; roles are a declared assumption |
 | | Baseline RAG | `serving/*` | 🟡 | BM25 + extractive reader ✅; dense + LLM reader 🟢 |
 | | Oracle | `eval/probes.py` | ✅ / 🟡 | Correct/stale/poisoned/refused + CRAG; contradiction-in-top-k (typed) ✅; NLI for free text ❌ |
 | | Evaluation harness | `eval/maintenance_eval.py` | ✅ | M0–M8, 5 seeds, paired bootstrap, ablations, τ/θ sweeps |
@@ -369,6 +376,9 @@ confirmed, seeds 31–35 (θ = 0.345 fixed in advance, 150 cases/mode):
 ```
 **Tests: 178.**
 
+### Step 6 — change detector, event queue, worker, router + access control
+Snapshots are diffed into CREATE/UPDATE/DELETE events (with a typed-fact diff), published to an idempotent offset queue, and consumed by a worker that applies, plans, executes and only then commits. Access control is enforced inside ranking; soft routing boosts in-domain chunks. Synthetic smoke: detection 22/22, re-detection adds 0 events, stream probes M0 −0.83 vs M6 +0.50, pre-filter 5 hits with 0% leakage vs post-filter 3.7 hits. **Tests: 189.**
+
 ---
 
 ## 7. Evaluation methodology
@@ -397,7 +407,6 @@ confirmed, seeds 31–35 (θ = 0.345 fixed in advance, 150 cases/mode):
 
 | Step | Item |
 |---|---|
-| 6 | Change detector, change-event queue, query router + ACL |
 | 7 | NLI conflict detection + ContraDoc calibration (E3) |
 | 8 | TemporalWiki (E5) and RAGBench (E4) |
 | 9 | CP-SAT verification, group-level REBUILD with a regenerator |

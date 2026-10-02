@@ -70,7 +70,9 @@ class BM25:
         for term, c in tf.items():
             self.postings[term][doc_id] = c
 
-    def search(self, query: str, k: int = 5) -> List[Tuple[str, float]]:
+    def search(self, query: str, k: int = 5, allowed=None) -> List[Tuple[str, float]]:
+        """allowed: optional predicate doc_id -> bool, applied BEFORE ranking (access-control pre-filter).
+        Post-filtering a top-k instead returns fewer than k results whenever forbidden documents rank high."""
         n = len(self.len)
         if n == 0:
             return []
@@ -82,6 +84,8 @@ class BM25:
                 continue
             idf = math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5))
             for d, tf in p.items():
+                if allowed is not None and not allowed(d):
+                    continue
                 denom = tf + self.k1 * (1 - self.b + self.b * self.len[d] / avgdl)
                 scores[d] += idf * tf * (self.k1 + 1) / denom
         return sorted(scores.items(), key=lambda kv: (-kv[1], kv[0]))[:k]

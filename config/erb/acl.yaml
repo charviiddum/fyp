@@ -1,0 +1,8 @@
+# Access-control policy for the query router (roadmap step 6). [DESIGN] — EnterpriseRAG-Bench has no ACL
+# metadata, so roles are a declared assumption: which SOURCES each role may retrieve from. A node's own
+# `allowed_roles` (contracts.Node) overrides this when set.
+roles:
+  all:          [confluence, google_drive, hubspot, linear, jira, github, gmail, fireflies, slack]
+  engineering:  [confluence, google_drive, linear, jira, github, slack]
+  sales:        [confluence, google_drive, hubspot, gmail, fireflies, slack]
+  support:      [confluence, google_drive, jira, hubspot, gmail, fireflies, slack]

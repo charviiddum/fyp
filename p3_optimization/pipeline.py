@@ -142,6 +142,43 @@ class MaintenancePipeline:
             if not self.g.has_fact(fid):
                 self.g.add_fact(Fact(**{**f.__dict__, "fact_id": fid}))
 
+    def apply_detected(self, change, effective: datetime, now: datetime) -> None:
+        """Apply a DetectedChange (p1_data.change_detector) of any type.
+        UPDATE  as apply_change.
+        CREATE  new chunk + its embedding node, EMBEDS / PARENT_OF edges, facts valid from `effective`.
+        DELETE  invalidate-never-delete: the chunk's facts end at `effective`, the chunk and its embedding stop
+                being retrievable; the node and its history stay in the graph."""
+        from contracts.models import Edge, Node
+        ev, rec = change.event, change.record
+        aid = ev.source_artifact_id
+        if ev.change_type == "UPDATE":
+            self.apply_change(ev, rec.content, effective, now, subject_hint=rec.subject_hint)
+            return
+        self.log.append("CHANGE", now, ev)
+        if ev.change_type == "DELETE":
+            for f in self.g.facts_for(aid):
+                self.g.invalidate_fact(f.fact_id, effective)
+            if self.g.has_node(aid):
+                self.g.set_retrievable(aid, False)
+            if self.g.has_node(f"emb:{aid}"):
+                self.g.set_retrievable(f"emb:{aid}", False)
+            return
+        if not self.g.has_node(aid):                                   # CREATE
+            self.g.add_node(Node(aid, "CHUNK", rec.source_id, rec.domain, rec.content, ev.new_content_hash,
+                                 t_created=now))
+            self.g.add_node(Node(f"emb:{aid}", "EMBEDDING", rec.source_id, rec.domain, "", t_created=now))
+            self.g.add_edge(Edge(f"em:{aid}", aid, f"emb:{aid}", "EMBEDS", 1.0, t_created=now))
+            if rec.parent and self.g.has_node(rec.parent):
+                self.g.add_edge(Edge(f"po:{aid}", rec.parent, aid, "PARENT_OF", 1.0, t_created=now))
+        else:                                                          # re-created after a delete
+            self.g.set_retrievable(aid, True)
+            self.g.update_node_content(aid, rec.content, now)
+        for f in self.extractor.extract(rec.content, artifact_id=aid, source_id=rec.source_id, domain=rec.domain,
+                                        t_created=now, t_valid=effective, subject_hint=rec.subject_hint):
+            fid = f"{f.fact_id}@{ev.event_id}"
+            if not self.g.has_fact(fid):
+                self.g.add_fact(Fact(**{**f.__dict__, "fact_id": fid}))
+
     def plan_change(self, event: ChangeEvent, now: datetime, retrieval_log: Sequence[RetrievalRecord],
                     budget: Optional[float] = None, *, typed_only: bool = False,
                     conflict_filter: Optional[Callable[[Fact, Fact, Dict[str, float]], bool]] = None,

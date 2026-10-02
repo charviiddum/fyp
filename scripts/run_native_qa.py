@@ -47,6 +47,9 @@ def main() -> None:
     ap.add_argument("--ollama-model", default="qwen2.5:3b-instruct")
     ap.add_argument("--collateral", type=int, default=0, help="number of cumulative changes (0 = skip)")
     ap.add_argument("--mode", default="FACT_LEVEL")
+    ap.add_argument("--access", action="store_true", help="access control: pre- vs post-filter per role (step 6)")
+    ap.add_argument("--router", action="store_true", help="soft domain routing on vs off (step 6)")
+    ap.add_argument("--roles", default="engineering,sales,support")
     a = ap.parse_args()
     src, out = Path(a.cache_from), Path(a.out)
     if not (src / "subset_docs.jsonl").exists():
@@ -84,6 +87,30 @@ def main() -> None:
             if c[st]["touched_after"]["all"]["n"]:
                 _row(f"{st} touched: before", c[st]["touched_before"]["all"])
                 _row(f"{st} touched: after", c[st]["touched_after"]["all"])
+    if a.access:
+        from serving.router import AccessPolicy
+        from eval.native_qa import access_eval
+        policy = AccessPolicy.load(Path(__file__).resolve().parent.parent / "config" / "erb" / "acl.yaml")
+        res["access"] = acc = access_eval(s, policy, [r.strip() for r in a.roles.split(",")], k=a.k)
+        print(f"\naccess control (roles from config/erb/acl.yaml — a declared assumption)")
+        print(f"  {'role':12s} {'filter':6s} {'answerable':>10s} {'returned':>8s} {'leak':>6s} {'doc_hit':>8s} {'ctx_facts':>9s}")
+        for role, by in acc.items():
+            for mode, m in by.items():
+                na = lambda v, w: f"{v:{w}.3f}" if v is not None else f"{'-':>{w}s}"  # noqa: E731
+                print(f"  {role:12s} {mode:6s} {m['answerable']:10d} {m['returned']:8.2f} {m['leak_rate']:6.1%} "
+                      f"{na(m['doc_hit'], 8)} {na(m['ctx_fact_recall'], 9)}")
+    if a.router:
+        from p2_estimation.erb_lexicon import DomainClassifier
+        from serving.router import QueryRouter
+        from eval.native_qa import router_eval
+        clf = DomainClassifier.load(Path(__file__).resolve().parent.parent / "config" / "erb" / "domain_keywords.yaml")
+        res["router"] = ro = router_eval(s, QueryRouter(clf), k=a.k)
+        print("\nsoft domain routing (in-domain boost when the query has a confident domain)")
+        _header()
+        for name in ("off", "on"):
+            for t_, m in ro[name].items():
+                if t_ in ("all", "semantic", "basic", "constrained"):
+                    _row(f"router {name}: {t_}", m)
     (out / "native_qa.json").write_text(json.dumps(res, indent=2, default=str))
     print(f"\nwrote {out / 'native_qa.json'}  ({time.time() - t0:.1f}s)")
 
