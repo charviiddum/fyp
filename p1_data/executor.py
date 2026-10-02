@@ -195,7 +195,7 @@ def rewrite_by_fact(text: str, facts, old: Optional[str], new: str) -> Optional[
     target = next((f for f in facts if f.value_type == "NUMERIC" and f.value.strip().lower() == old.strip().lower()
                    and f.span[1] > f.span[0] and f.span[1] <= len(text)), None)
     if target is None or target.numeric_value is None:
-        return None
+        return _rewrite_entity(text, facts, old, new)
     lo, hi = target.span
     surface = text[lo:hi]
     m = _NUM.search(surface)
@@ -212,6 +212,22 @@ def rewrite_by_fact(text: str, facts, old: Optional[str], new: str) -> Optional[
     decimals = len(orig.split(".")[1]) if "." in orig else (0 if abs(val - round(val)) < 1e-9 else 2)
     new_num = f"{val:,.{decimals}f}" if "," in orig else f"{val:.{decimals}f}"
     return text[:lo] + surface[:m.start()] + new_num + surface[m.end():] + text[hi:]
+
+
+def _rewrite_entity(text: str, facts, old: str, new: str) -> Optional[str]:
+    """Non-numeric (entity / categorical) values, e.g. TemporalWiki 'head of government: A -> B' (step 8).
+    Replaces `old` INSIDE the span of the fact that states it — never a coincidental mention elsewhere in the
+    chunk. Before this, UPDATE of an entity value was a no-op and the executor (correctly) refused it."""
+    o = old.strip().lower()
+    for f in facts:
+        if f.value_type in ("NUMERIC", "TEXT") or f.value.strip().lower() != o:
+            continue
+        lo, hi = f.span if f.span and f.span[1] > f.span[0] and f.span[1] <= len(text) else (0, len(text))
+        seg = text[lo:hi]
+        m = re.search(re.escape(old.strip()), seg, re.I)
+        if m:
+            return text[:lo] + seg[:m.start()] + new + seg[m.end():] + text[hi:]
+    return None
 
 
 def replace_value(text: str, old: Optional[str], new: str) -> str:

@@ -227,9 +227,14 @@ def lexical_negation_scorer(p: str, h: str) -> float:
 
 class ConflictDetector:
     def __init__(self, nli: Optional[NLIScorer] = None, nli_threshold: float = 0.5,
-                 top_k_per_artifact_pair: int = 3, num_tol: float = NUM_TOL):
+                 top_k_per_artifact_pair: int = 3, num_tol: float = NUM_TOL,
+                 multi_valued: Optional[set] = None):
         self.nli = nli or lexical_negation_scorer
         self.nli_threshold = nli_threshold
+        # Attributes whose subjects legitimately hold SEVERAL values (characters, has part ...): differing values
+        # are additions, not conflicts. Found on real TemporalWiki data (step 8); every earlier corpus held
+        # single-valued configuration facts only.
+        self.multi_valued = {a.lower() for a in (multi_valued or ())}
         self.top_k = top_k_per_artifact_pair
         self.num_tol = num_tol
 
@@ -253,6 +258,8 @@ class ConflictDetector:
                     text_scored[tuple(sorted((a.artifact_id, b.artifact_id)))].append((s, a, b))
                 continue
             via_ctx = (x, y) in context_pairs
+            if a.attribute.lower() in self.multi_valued:
+                continue                                   # set-valued attribute: a different value is an addition
             v = typed_conflict(a, b, now, self.num_tol, check_subject=not via_ctx)
             if v.conflict:
                 c = v.conflict

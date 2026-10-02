@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **200 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **208 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -46,7 +46,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 200 tests, ~15 s
+python -m unittest discover -s tests -t .      # 208 tests, ~15 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -64,6 +64,9 @@ python -m scripts.run_stream --cache-from data/erb                      # detect
 python -m scripts.run_native_qa --cache-from data/erb --access --router # access control + soft domain routing
 python -m scripts.run_contradoc --data data/contradoc/ContraDoc.json    # calibrate the NLI threshold (E3)
 python -m scripts.run_nli_audit --cache-from data/erb                   # free-text conflict audit with NLI
+python -m scripts.run_ragbench_audit --subset techqa                    # E4: debt audit on RAGBench TechQA
+python -m scripts.inspect_twiki --zip data/temporalwiki/TWiki_Probes.zip  # E5: check the probe layout first
+python -m scripts.run_temporal_eval --zip data/temporalwiki/TWiki_Probes.zip --additions 300   # E5: real additions
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -93,6 +96,8 @@ config/ , config/erb/          source registry (authority tiers), domain profile
 p1_data/                       P1 — data & infrastructure
   graph_store.py               bi-temporal fact graph (world + system time), invalidate-never-delete, SQLite, fork()
   loaders/enterprise_rag_bench.py   HF loader, stratified subset, JSONL cache, world-time proxy
+  loaders/ragbench.py          RAGBench documents (deduplicated) for the E4 debt audit
+  loaders/temporalwiki.py      TWiki-Probes triples, old-value pairing for real changes (E5)
   mutation_engine.py           controlled change stream with gold labels (FACT_LEVEL, INJECTED, planted poison)
   executor.py                  write-ahead journal, topological order, idempotent, full rollback, span-based UPDATE
   memory.py                    episodic log, precedent store, oscillation guard
@@ -133,10 +138,12 @@ eval/                          experiments
   stream_eval.py               end-to-end streaming experiment (detector, queue, workers, probes)
   contradoc.py                 ContraDoc sentence pairs, document split, threshold calibration (E3)
   nli_audit.py                 free-text conflict audit: gold-blind sibling candidates + NLI
+  temporal_eval.py             E5: real TemporalWiki changes replayed through detector, queue and workers
 scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration,
-                               run_stream, run_contradoc, run_nli_audit
+                               run_stream, run_contradoc, run_nli_audit, run_ragbench_audit, inspect_twiki,
+                               run_temporal_eval
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         200 tests incl. regression fixtures built from real corpus sentences
+tests/                         208 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -191,7 +198,7 @@ flowchart TB
 
 | Layer | Diagram box | Module(s) | Status | Notes |
 |---|---|---|---|---|
-| L0–L1 | Sources and datasets | `p1_data/loaders/enterprise_rag_bench.py` | 🟡 | EnterpriseRAG-Bench only; RAGBench, TemporalWiki, ContraDoc, CRAG not loaded |
+| L0–L1 | Sources and datasets | `p1_data/loaders/*`, `eval/contradoc.py` | 🟢 | EnterpriseRAG-Bench, ContraDoc ✅; RAGBench and TemporalWiki loaders built, corpus runs pending; CRAG used as a scoring scheme only |
 | | Ingestion and chunking | `p2_estimation/chunker.py` | ✅ | 256 tokens, 32 overlap, sentence-aware, keeps line breaks |
 | | Typed fact extractor | `fact_extractor.py`, `erb_lexicon.py` | ✅ | Deterministic; spaCy replaced by a corpus-derived entity whitelist |
 | | Source registry + domain profiles | `source_registry.py`, `config/erb/*.yaml` | ✅ | Tiers and profiles are declared assumptions |
@@ -244,6 +251,7 @@ Each was introduced to fix a measured problem; details and evidence in `docs/VAL
 | **Authority of the change** | `pipeline._change_is_authoritative` | Protections that assumed every change is trustworthy amplified poisoned edits |
 | **Authority dominance** | `ResolutionPolicy` | Suppression is not safe when the evidence is wrong; the trust gate only guards rewrites |
 | **Adversarial evaluation modes** | `mutation_engine.make_poison_case` | The trust gate can only show a benefit when the winning evidence is wrong |
+| **Attribute cardinality** (multi-valued attributes exempt from conflicts) | `temporalwiki.relation_cardinality`, `ConflictDetector(multi_valued=…)` | On real Wikidata changes, the single-valued detector turned additions into conflicts and M6 rewrote true facts away |
 | **Persistent memory with per-ablation snapshots** | `eval/maintenance_eval.py` | Memory was reset per change, so precedents could never fire |
 | **Strategies M2, M3, ablation matrix, `M6-strict`, `M6-v1`/`M6-v8`** | `maintenance_eval.py` | Measure every mechanism on identical cases |
 | **EvalView** (index vs content, virtual docs) | `serving/view.py` | Makes "UPDATE without re-embed" and append-only indexes measurable |
@@ -402,6 +410,14 @@ bottleneck: candidate generation — only 9 of those pairs reach NLI, and 8 of t
 ```
 **Tests: 200.**
 
+### Step 8 — RAGBench (E4) and TemporalWiki (E5)
+E4 runs the typed and NLI audits on RAGBench TechQA, a real technical-support corpus. E5 replays real Wikidata changes from TemporalWiki through the maintenance stream. Building it exposed that UPDATE could not rewrite entity values (fixed, span-limited). Inspecting the real probes then showed they are **additions on multi-valued relations**, not replacements — which exposed the system's single-valued-attribute assumption: plain M6 rewrote true facts away ("characters: Atom Ant" → "Scooby-Doo"). Fix: cardinality learned from the data, multi-valued attributes exempt from conflicts.
+```
+hand-made check — same-key facts still stated after an addition:
+  multi-valued:  M0 1.0 · M6 0.0 · M6+card 1.0        functional (should be replaced):  M0 1.0 · M6 0.0 · M6+card 0.0
+```
+**Tests: 208.**
+
 ---
 
 ## 7. Evaluation methodology
@@ -421,7 +437,7 @@ bottleneck: candidate generation — only 9 of those pairs reach NLI, and 8 of t
 * **Peer-authority attacks** are mitigated, not eliminated: trust-gated resolution relies on a narrow threshold plateau (θ = 0.34–0.35) tied to the current trust model; authority alone cannot separate them.
 * **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
 * **Audit recall** is 9 of 20 Conflicting Info questions with the NLI path (typed alone: 5); the remaining 11 are lost at candidate generation (title-sibling rule). Corpus precision labels for both audits are pending.
-* **Synthetic changes.** All change events come from a mutation engine; real change streams (TemporalWiki) are not yet evaluated.
+* **Synthetic changes.** Replacement events come from the mutation engine; TemporalWiki supplies real ADDITIONS only (its probes hold no old values), so real replacements remain unevaluated.
 * **Placeholders** remain for some thresholds and weights (documented in the validity review).
 
 ---
@@ -430,7 +446,6 @@ bottleneck: candidate generation — only 9 of those pairs reach NLI, and 8 of t
 
 | Step | Item |
 |---|---|
-| 8 | TemporalWiki (E5) and RAGBench (E4) |
 | 9 | CP-SAT verification, group-level REBUILD with a regenerator |
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
 
