@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **197 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **200 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -46,7 +46,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 197 tests, ~14 s
+python -m unittest discover -s tests -t .      # 200 tests, ~15 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -136,7 +136,7 @@ eval/                          experiments
 scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration,
                                run_stream, run_contradoc, run_nli_audit
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         197 tests incl. regression fixtures built from real corpus sentences
+tests/                         200 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -393,7 +393,14 @@ soft domain routing:           negative — doc_hit 0.840 → 0.831 (kept off by
 **Tests: 189.**
 
 ### Step 7 — NLI conflict detection, calibrated on ContraDoc (E3)
-A DeBERTa-v3 NLI cross-encoder scores sentence pairs (max over both orders); its threshold is chosen on one half of ContraDoc by document and tested on the other; the free-text audit applies it to gold-blind candidate pairs from near-duplicate documents and reports typed, NLI and union recall on the Conflicting Info questions. **Tests: 197.**
+A DeBERTa-v3 NLI cross-encoder scores sentence pairs (max over both orders); its threshold is chosen on one half of ContraDoc by document and tested on the other; the free-text audit applies it to gold-blind candidate pairs from near-duplicate documents.
+```
+ContraDoc test half (threshold 0.995):  P 0.426 · R 0.556 · F1 0.482 · AUC 0.718   (numeric 0.75, negation 0.70 … perspective 0.38)
+corpus audit, Conflicting Info recall:  typed 5/20 → union 9/20 (4 found only by NLI)
+lift: 89% of conflicting-question document pairs flagged vs 35% of sibling pairs — 2.5×, p = 0.0015
+bottleneck: candidate generation — only 9 of those pairs reach NLI, and 8 of them are flagged
+```
+**Tests: 200.**
 
 ---
 
@@ -413,7 +420,7 @@ A DeBERTa-v3 NLI cross-encoder scores sentence pairs (max over both orders); its
 * **Controlled reader.** Results use a deterministic extractive reader; LLM-reader results are not yet reported.
 * **Peer-authority attacks** are mitigated, not eliminated: trust-gated resolution relies on a narrow threshold plateau (θ = 0.34–0.35) tied to the current trust model; authority alone cannot separate them.
 * **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
-* **Audit recall** is low (3–5 of 20 planted contradictions); free-text conflicts need the NLI path; human labels for audit precision are pending.
+* **Audit recall** is 9 of 20 Conflicting Info questions with the NLI path (typed alone: 5); the remaining 11 are lost at candidate generation (title-sibling rule). Corpus precision labels for both audits are pending.
 * **Synthetic changes.** All change events come from a mutation engine; real change streams (TemporalWiki) are not yet evaluated.
 * **Placeholders** remain for some thresholds and weights (documented in the validity review).
 

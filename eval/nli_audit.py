@@ -95,6 +95,25 @@ def run_nli_audit(setup, scorer, *, threshold: float, at: datetime, min_title_si
                                       round(min(1.0, float(p)), 6), at, na.domain, nb.domain))
             flagged.append((float(p), jac, ca, sa, cb, sb))
     rec = conflict_question_recall(conflicts, setup.questions)
+    # LIFT (evaluation only — gold never chooses candidates): the Conflicting Info questions were built from
+    # near-duplicate documents, the very pairs compared here. If NLI flags most sibling pairs anyway, it "finds"
+    # those questions by chance. Compare the flag rate of ALL sibling document pairs with candidates against the
+    # flag rate of the conflicting questions' document pairs with candidates.
+    dp = lambda a, b: frozenset((a.split("#c")[0], b.split("#c")[0]))  # noqa: E731
+    with_cands = {dp(ca, cb) for _, ca, _, cb, _ in cands}
+    flagged_pairs = {dp(c.artifact_a, c.artifact_b) for c in conflicts}
+    cq_pairs = set()
+    for q in setup.questions:
+        if q.question_type.lower().startswith("conflict"):
+            ex = list(q.expected_doc_ids)
+            cq_pairs |= {frozenset((a, b)) for i, a in enumerate(ex) for b in ex[i + 1:] if a != b}
+    cq_cand = cq_pairs & with_cands
+    rate_all = len(flagged_pairs & with_cands) / len(with_cands) if with_cands else float("nan")
+    rate_cq = len(flagged_pairs & cq_cand) / len(cq_cand) if cq_cand else float("nan")
+    lift = {"doc_pairs_with_candidates": len(with_cands), "flag_rate_all_doc_pairs": round(rate_all, 4),
+            "conflicting_question_doc_pairs_with_candidates": len(cq_cand),
+            "flag_rate_conflicting_question_doc_pairs": round(rate_cq, 4),
+            "lift": round(rate_cq / rate_all, 3) if rate_all and rate_all == rate_all and rate_cq == rate_cq else None}
     if sheet_path is not None:
         flagged.sort(key=lambda t: -t[0])
         with Path(sheet_path).open("w", newline="") as fh:
@@ -108,4 +127,4 @@ def run_nli_audit(setup, scorer, *, threshold: float, at: datetime, min_title_si
             "documents_in_flagged_pairs": len({c.artifact_a.split('#c')[0] for c in conflicts}
                                               | {c.artifact_b.split('#c')[0] for c in conflicts}),
             "conflict_question_recall": {k: v for k, v in rec.items() if k != "hit_ids"},
-            "hit_question_ids": rec.get("hit_ids", []), "conflicts": conflicts}
+            "hit_question_ids": rec.get("hit_ids", []), "lift": lift, "conflicts": conflicts}

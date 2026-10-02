@@ -37,6 +37,8 @@ def main() -> None:
     c, t = r["calibration"], r["test"]
     print(f"  threshold chosen on calibration half (max F1): {r['threshold']}  "
           f"(calibration P {c['precision']:.3f} R {c['recall']:.3f} F1 {c['f1']:.3f})")
+    if r.get("threshold_at_grid_edge"):
+        print("  WARNING: the chosen threshold is at the edge of the search grid — the optimum may lie beyond it")
     print(f"  TEST half: P {t['precision']:.3f}  R {t['recall']:.3f}  F1 {t['f1']:.3f}  AUC {t['auc']:.3f}  "
           f"(n {t['n']}, positives {t['positives']})")
     print("  recall by contradiction type:  " + "  ".join(f"{k} {v['recall']:.2f} (n={v['n']})"

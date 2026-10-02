@@ -114,10 +114,17 @@ def _prf(scores, labels, thr) -> Dict[str, float]:
 
 
 def calibrate(scores: np.ndarray, labels: np.ndarray, grid: Optional[Sequence[float]] = None) -> Dict[str, object]:
-    grid = list(grid) if grid is not None else [round(x, 3) for x in np.linspace(0.05, 0.95, 37)]
+    # Corpus run: the F1-optimal threshold was 0.95, the TOP of the old 0.05-0.95 grid — under-tuned. The grid
+    # now extends to 0.999 and adds score quantiles, and a boundary hit is flagged in the result.
+    if grid is None:
+        base = [round(x, 3) for x in np.linspace(0.05, 0.95, 37)] + [0.96, 0.97, 0.98, 0.985, 0.99, 0.995, 0.998, 0.999]
+        qs = [round(float(q), 4) for q in np.quantile(scores, np.linspace(0.5, 0.995, 25))] if len(scores) else []
+        grid = sorted(set(base) | set(qs))
+    grid = list(grid)
     rows = [{"threshold": t, **_prf(scores, labels, t)} for t in grid]
     best = max(rows, key=lambda r: (r["f1"], r["precision"], -r["threshold"]))
-    return {"threshold": best["threshold"], "calibration": best, "curve": rows}
+    at_edge = best["threshold"] in (min(grid), max(grid))
+    return {"threshold": best["threshold"], "calibration": best, "curve": rows, "threshold_at_grid_edge": at_edge}
 
 
 def evaluate(pairs: Sequence[Pair], scores: np.ndarray, threshold: float) -> Dict[str, object]:
@@ -146,4 +153,5 @@ def run_contradoc(path, scorer, *, neg_per_doc: int = 3, seed: int = 13) -> Dict
     c = calibrate(s_cal, np.array([p.label for p in cal]))
     return {"scorer": getattr(scorer, "name", type(scorer).__name__), "pair_stats": stats,
             "calibration_pairs": len(cal), "test_pairs": len(test), "threshold": c["threshold"],
+            "threshold_at_grid_edge": c["threshold_at_grid_edge"],
             "calibration": c["calibration"], "curve": c["curve"], "test": evaluate(test, s_test, c["threshold"])}

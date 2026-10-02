@@ -109,3 +109,21 @@ class TestNLIAudit(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCalibrationEdgeAndLift(unittest.TestCase):
+    def test_grid_extends_beyond_095_and_flags_edges(self):
+        scores = np.array([0.999, 0.998, 0.97, 0.96, 0.955, 0.2])
+        labels = np.array([1, 1, 0, 0, 0, 0])
+        c = calibrate(scores, labels)
+        self.assertGreater(c["threshold"], 0.97)                 # the old grid capped this at 0.95
+        self.assertEqual(c["calibration"]["f1"], 1.0)
+        self.assertIn("threshold_at_grid_edge", c)
+
+    def test_audit_reports_lift(self):
+        from tests.test_erb import DOCS, QROWS
+        from eval.erb_setup import build
+        s = build(DOCS, parse_questions(QROWS), ingest_time=T)
+        r = run_nli_audit(s, LexicalNLI(), threshold=0.0, at=T, max_pairs=200)
+        for k in ("flag_rate_all_doc_pairs", "flag_rate_conflicting_question_doc_pairs", "lift"):
+            self.assertIn(k, r["lift"])

@@ -56,6 +56,12 @@ def main() -> None:
     print(f"  conflict-question recall:  typed {rec_t['hit']}/{rec_t['n_conflicting_questions']}   "
           f"NLI {r['conflict_question_recall']['hit']}/{r['conflict_question_recall']['n_conflicting_questions']}   "
           f"union {rec_u['hit']}/{rec_u['n_conflicting_questions']}")
+    lf = r["lift"]
+    print(f"  lift check: flagged {lf['flag_rate_all_doc_pairs']:.1%} of all {lf['doc_pairs_with_candidates']} candidate "
+          f"document pairs vs {lf['flag_rate_conflicting_question_doc_pairs']:.1%} of the "
+          f"{lf['conflicting_question_doc_pairs_with_candidates']} conflicting-question document pairs  ->  lift {lf['lift']}")
+    if lf["lift"] is not None and lf["lift"] < 1.5:
+        print("  NOTE: lift < 1.5 — recall on the conflicting questions is largely what flagging at this rate would give by chance")
     new = sorted(set(rec_u["hit_ids"]) - set(rec_t["hit_ids"]))
     print(f"  questions found ONLY by NLI: {new or 'none'}")
     res = {k: v for k, v in r.items() if k != "conflicts"}
