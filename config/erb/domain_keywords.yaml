@@ -1,0 +1,7 @@
+# Keyword classifier for domain routing (no metadata in the corpus). Score = keyword hits;
+# ties/no hits -> general. Precision check: hand-label 100 docs, report accuracy.
+infra_sre: [latency, p95, p99, slo, sla, uptime, incident, runbook, rollback, deploy, canary, failover, gpu, cluster, region, throughput, on-call, oncall, outage, autoscal]
+billing_pricing: [billing, invoice, pricing, price, chargeback, refund, per million tokens, credit, discount, overage, quota, payment, cost]
+sales: [deal, pipeline, opportunity, prospect, arr, contract value, renewal, quote, procurement, hubspot, closed won, closed lost]
+customer_success: [onboarding, go-live, cutover, customer success, csm, cse, stabilization, adoption, health score, escalation, playbook]
+security_compliance: [soc 2, soc2, hipaa, gdpr, compliance, audit, encryption, kms, sso, scim, zero-trust, penetration, vulnerability, access review, retention]

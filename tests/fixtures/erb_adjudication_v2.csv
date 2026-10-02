@@ -1,0 +1,18 @@
+row,title_a,title_b,source_a,source_b,attribute,value_a,value_b,label,winner,notes
+1,GPU Warm-Pool Cross-Account Handoff Runbook (2025),Inter-account GPU Warm-Pool Handoff Protocol (Oncall Runbook),confluence,confluence,latency_p99,450 ms,500 ms,y,a,text says (was 500ms)
+2,Unified Capacity Transition (Migration PRD) — SLO-aligned Consumption + Dedicated Migration (Drive draft),Unified Capacity Transition PRD: SLO-aligned Consumption and Dedicated Migration,google_drive,confluence,rate_limit,20000 requests_per_second,500 requests_per_second,unsure,,draft vs published; sentence not visible (export bug)
+3,Resiliency standup briefing — Feb 14 2027,VPC multitenant failure-domain hardened operator playbook,google_drive,confluence,latency_p95,210 ms,800 ms,n,,b is a safemode trigger threshold
+4,Post-POC Readout — Quantify & Decision Paths,Connector roadmap: OpenAI-compatible endpoints & structured-output scoping with Nimbus Systems,google_drive,fireflies,latency_p95,350 ms,450 ms,n,,different customers
+5,Perchway Diagnostics private deploy daybook,Throughput-Latency Phase Portrait — mini benchmark heuristic,google_drive,google_drive,latency,20 ms,25 ms,n,,unrelated contexts
+6,Restoration Orchestra Playbook for LLM Serving Epsilon Events,Operational Rotas and Skill Lattice for Model-Serving Incident Ops,confluence,confluence,latency_p99,300 ms,250 ms,n,,unrelated pages
+7,Cerulean Support Networks,Orbit Helpline AI,hubspot,hubspot,latency_p95,200 ms,300 ms,n,,different customers
+8,EchoHarbor Sales Automation,"Edgecraft Inference scoping — model choice, context, multilingual",hubspot,fireflies,latency,400 ms,200 ms,n,,different customers
+9,Tenant Observability & Evidence Contract for Regulated VPC Deploys,Crypto access patterns & retention — follow-up and clarifying questions,confluence,gmail,retention,90 days,18 months,n,,different data classes
+10,Saffron Helix Platform,Copperfield IteraTech,hubspot,hubspot,latency_p95,350 ms,150 ms,n,,different customers
+11,"PRD (2025): Cohort-driven evaluation harness, graduated A/B gates, and staged failover for Optimize","PRD: Cohort-driven evaluation harness, graduated A/B gates, and staged failover for Optimize",confluence,linear,retention,180 days,90 days,unsure,,same PRD in two sources; likely real
+12,Operator fallback experiment matrix and cost penalty catalog,Fallback experiment matrix + cost penalty catalog (working notes),confluence,google_drive,latency_p95,600 ms,650 ms,unsure,,final vs working notes; likely real
+13,Runbook Writing and Telemetry Bootcamp Curriculum — Operator Training,adr-traffic-tagging-cost-allocation-2026,confluence,confluence,retention,30 days,400 days,n,,unrelated
+14,Tokenized workload profiling for dynamic batcher heuristics,Differential timeout stitching experiment log,google_drive,google_drive,timeout,2 ms,10 ms,n,,different experiments
+15,Enterprise deal acceleration playbook + security FAQ (working draft),Deal acceleration playbook and enterprise messaging + security FAQ,google_drive,confluence,discount,30 %,35 %,unsure,,draft vs published; likely real
+16,Horizon Quay AI Infrastructure,SRE cross-shift handoff + SLO triage briefing - 2026-09-14,hubspot,google_drive,latency_p95,80 ms,250 ms,n,,different contexts
+17,slo-stress-harness-telemetry-replay-and-synthetic-load-2027,"Incident Cadence Architects: Field Guide to On-call Rhythm, Drills, and Customer Notices",confluence,confluence,latency_p95,300 ms,200 ms,n,,unrelated

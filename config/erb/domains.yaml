@@ -1,0 +1,7 @@
+# Per-domain profiles for the Redwood Inference corpus. Illustrative — calibrate in week 11.
+general:        {tau: 0.85, gamma: 0.90, criticality: 0.4, recency_lambda: 0.005, min_trust_to_update: 0.60, auto_resolve_min_margin: 0.15, escalate_below_margin: 0.05, owner: kb-admins}
+infra_sre: {tau: 0.90, gamma: 0.95, criticality: 0.8, recency_lambda: 0.01,  min_trust_to_update: 0.65, auto_resolve_min_margin: 0.20, escalate_below_margin: 0.06, owner: sre}
+billing_pricing: {tau: 0.95, gamma: 0.98, criticality: 0.9, recency_lambda: 0.003, min_trust_to_update: 0.70, auto_resolve_min_margin: 0.25, escalate_below_margin: 0.08, owner: billing-ops}
+sales:          {tau: 0.85, gamma: 0.90, criticality: 0.6, recency_lambda: 0.01,  min_trust_to_update: 0.60, auto_resolve_min_margin: 0.15, escalate_below_margin: 0.05, owner: sales-ops}
+customer_success: {tau: 0.85, gamma: 0.90, criticality: 0.6, recency_lambda: 0.008, min_trust_to_update: 0.60, auto_resolve_min_margin: 0.15, escalate_below_margin: 0.05, owner: cs-ops}
+security_compliance: {tau: 0.95, gamma: 0.98, criticality: 0.9, recency_lambda: 0.002, min_trust_to_update: 0.75, auto_resolve_min_margin: 0.25, escalate_below_margin: 0.08, owner: security}

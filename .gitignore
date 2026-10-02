@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Data, caches and run outputs (downloaded / generated — never commit)
+data/
+*.sqlite
+*.npy
+*.parquet
+.cache/
+hf_cache/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets
+.env
+*.token

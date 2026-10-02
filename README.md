@@ -1,1 +1,398 @@
-# fyp
+# kgevo — Conflict-Aware, Trust-Constrained Knowledge Maintenance for Enterprise RAG
+
+> **Working title:** *Conflict-Aware Selective Knowledge Maintenance: Resolving Cross-Source Inconsistency in Enterprise RAG as a Trust-Constrained Optimisation Problem.*
+
+Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
+
+**Status:** research prototype, final-year CSE project. ~8,700 lines of Python, **155 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+
+---
+
+## Contents
+1. [Headline results](#1-headline-results)
+2. [Quick start](#2-quick-start)
+3. [Repository layout](#3-repository-layout)
+4. [Architecture mapping](#4-architecture-mapping) — every box of the design diagram → module and status
+5. [Additions beyond the original design](#5-additions-beyond-the-original-design)
+6. [How the system improved, step by step](#6-how-the-system-improved-step-by-step) — real outputs from each iteration
+7. [Evaluation methodology](#7-evaluation-methodology)
+8. [Limitations and threats to validity](#8-limitations-and-threats-to-validity)
+9. [Remaining work](#9-remaining-work)
+10. [References](#10-references)
+
+---
+
+## 1. Headline results
+
+All numbers are **paired** comparisons on identical mutation cases (95% bootstrap CI), CRAG scoring (correct +1, refusal 0, stale/wrong −1), BM25 top-5 retrieval, controlled extractive reader. "Exposed" = a stale copy reaches the top-5 without maintenance, i.e. maintenance can matter at all.
+
+| Claim | Result | Evidence |
+|---|---|---|
+| **Repairing the store beats every alternative after a legitimate change** | M6 − M0 = **+0.77** (0.46, 1.08), p < 0.001; same vs full reindex (M1), EraRAG-style (M4) and threshold (M5); **+0.85** vs query-time filtering (M7) | FACT_LEVEL, seeds 21–22, n = 26 exposed; replicated on seeds 11–15 (+0.73, n = 59) and at 20k documents (+0.70, p = 0.001) |
+| **…at a tiny fraction of the cost** | M6 ≈ **2.3** cost units per change vs **24.8** (M4), **11,254** (M1, 5k docs), **45,074** (M1, 20k docs) | Full reindex changed **no** answer: rebuilding an index does not repair content |
+| **Stale answers almost eliminated** | stale answers 41/59 → **4/59** (5 seeds); 17/26 → **0/26** (seeds 21–22) | FACT_LEVEL exposed |
+| **Store repair and query-time filtering are complementary** | INJECTED: M8 (M6 + M7) − M6 = **+0.52** (0.26, 0.84) | Chat/email copies naming no entity can't be linked at store level; the filter catches them |
+| **Action efficacy is measurable and stable** | UPDATE **0.67–0.88**, INVALIDATE **0.33–0.39** across independent runs | 90–184 single-action interventions per run (priors had assumed 0.90 / 0.60) |
+| **Suppression needs its own safety rule** | Under a one-tier-below poisoning attack, authority dominance lifts M6 by **+0.34** (0.23, 0.45); M6 − M0 = **+0.08** (0.03, 0.15), p = 0.001, all 150 cases | Without it, M6 deleted the truth: correct 19 → 7 |
+| **Limitation: peer-authority attacks** | M6 − M0 = **−0.43** (−0.55, −0.32), all 150 cases; `M6-strict` recovers safety (+0.25) but loses every legitimate-update gain (−1.00) | Source authority cannot separate a correction from an attack: needs edit provenance |
+
+---
+
+## 2. Quick start
+
+```bash
+git clone https://github.com/<you>/kgevo.git && cd kgevo
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install -r requirements.txt
+
+python -m unittest discover -s tests -t .      # 155 tests, ~12 s
+python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
+```
+
+**On EnterpriseRAG-Bench** (first run downloads ~1.4 GB from Hugging Face):
+
+```bash
+python -m scripts.inspect_erb                                   # verify schema assumptions
+python -m scripts.run_erb_audit --n-docs 5000                   # subset + cache + consistency audit
+python -m scripts.run_erb_audit --from-cache --cache-from data/erb --e1-cases 200 --out data/erb_e1          # E1 (unsupervised)
+python -m scripts.run_erb_audit --from-cache --cache-from data/erb --e1-train 300 --e1-test 150 --out data/erb_e1s  # E1 + B9
+python -m scripts.run_maintenance_eval --seeds 5                # E2/E6: all strategies, 5 seeds, paired tests
+```
+
+Useful options for `run_maintenance_eval`:
+
+| Option | Purpose |
+|---|---|
+| `--modes FACT_LEVEL,INJECTED,ADVERSARIAL_LOW,ADVERSARIAL` | normal changes, unlinked chat copies, poisoning one tier below, peer-authority poisoning |
+| `--ablations all` | the full ablation matrix (§7) |
+| `--trust-sweep 0.0,0.3,0.45,0.6,0.75,0.9` | trust-gate threshold sweep |
+| `--tau-sweep 0.5,0.6,0.7,0.8,0.9,0.95` | cost–quality Pareto sweep (writes `pareto.csv` / `pareto.png`) |
+| `--efficacy-in data/erb_eval/efficacy.json --seed-start 21` | use efficacy calibrated on *other* seeds (leakage-safe) |
+| `--embed bge --semantic-links` | embedding links + semantic estimator (`pip install sentence-transformers`) |
+| `--reader ollama` | local LLM reader at temperature 0 (`ollama serve`) |
+| `--cache-from data/erb20k` | run on a 20k-document subset |
+
+Outputs per run: `records.csv` (one row per case × strategy), `summary.json` (rates, CIs, paired tests, action totals, memory stats), `pareto.csv`, `efficacy.json`.
+
+---
+
+## 3. Repository layout
+
+```
+contracts/models.py            frozen v2 data contracts (Fact, Edge, Conflict, Directive, MaintenancePlan, …)
+config/ , config/erb/          source registry (authority tiers), domain profiles (τ, γ, thresholds), costs
+p1_data/                       P1 — data & infrastructure
+  graph_store.py               bi-temporal fact graph (world + system time), invalidate-never-delete, SQLite, fork()
+  loaders/enterprise_rag_bench.py   HF loader, stratified subset, JSONL cache, world-time proxy
+  mutation_engine.py           controlled change stream with gold labels (FACT_LEVEL, INJECTED, planted poison)
+  executor.py                  write-ahead journal, topological order, idempotent, full rollback, span-based UPDATE
+  memory.py                    episodic log, precedent store, oscillation guard
+  source_registry.py           registry + stricter-profile merge
+p2_estimation/                 P2 — NLP
+  fact_extractor.py            typed (subject, attribute, value, unit) extraction + precision policy
+  erb_lexicon.py               corpus lexicon, entity whitelist, title similarity, domain classifier
+  conflict_detector.py         blocking (key, MinHash-LSH, context), typed test, succession vs conflict
+  edge_builder.py              inferred DUPLICATES / CITES links (MinHash and embedding-based)
+  chunker.py                   256/32 sentence-aware chunking
+  lgbm_estimator.py            supervised impact estimator (B9): candidates, leakage-safe features, model
+p3_optimization/               P3 — decision core
+  impact.py                    TRACE, PPR (sparse), co-retrieval, aggregator, impact metrics
+  truth_discovery.py           CRH: copy-aware, time-aware, superseded-value signal
+  trust_scorer.py              centred logistic trust, calibration metrics
+  priority_resolver.py         priority + RankNet fit + resolution policy (authority rules)
+  optimizer.py                 MILP (HiGHS / CP-SAT), relaxation ladder, greedy fallback, threshold baseline
+  conflict_graph.py            exposure, KII, efficacy calibration
+  pipeline.py                  audit + apply_change / plan_change orchestration
+serving/                       L8 — retrieval and reading
+  bm25.py, dense.py            incremental BM25; bge-small dense index; BM25 / semantic estimators
+  view.py                      EvalView: index state vs reader content, checkpoint/revert, virtual docs
+  readers.py                   extractive reader, Ollama reader, query-time authority filter (M7)
+eval/                          experiments
+  maintenance_eval.py          strategies M0–M8, ablations, sweeps, adversarial modes, paired bootstrap
+  probes.py                    probe questions + exact oracle (CRAG scoring)
+  erb_setup.py                 corpus build, audit, adjudication export, E1
+  adjudication_benchmark.py    replay of labelled real conflicts
+  e1_supervised.py             E1 with B9 and a document-level train/test split
+scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval
+demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
+tests/                         155 tests incl. regression fixtures built from real corpus sentences
+docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
+```
+
+---
+
+## 4. Architecture mapping
+
+Legend: ✅ implemented and run on the corpus · 🟢 implemented and tested, not yet run on the corpus · 🟡 partial · ❌ not implemented · ➕ addition not in the original diagram
+
+```mermaid
+flowchart TB
+  subgraph L01["L0–L1 · Sources & ingestion"]
+    A1["✅ EnterpriseRAG-Bench loader<br/>stratified subset"]:::ok --> A2["✅ chunker 256/32"]:::ok --> A3["✅ typed fact extractor<br/>➕ precision policy"]:::ok
+    A4["✅ source registry + domain profiles"]:::ok -.-> A3
+  end
+  subgraph L2["L2 · Stores"]
+    B1["✅ bi-temporal fact graph<br/>➕ fork()"]:::ok
+    B2["🟢 dense index (bge-small)"]:::tested
+    B3["➕ inferred DUPLICATES/CITES links"]:::add
+  end
+  subgraph L3["L3 · Consistency audit"]
+    C1["🟡 blocking<br/>key + MinHash + ➕ context"]:::part --> C2["🟡 conflict detector<br/>typed ✅ · NLI ❌"]:::part --> C3["✅ conflict set + backlog<br/>➕ clusters, same-object rule,<br/>in-text stale copies"]:::ok
+  end
+  subgraph L45["L4–L5 · Change path & impact"]
+    D1["✅ mutation engine<br/>➕ adversarial modes"]:::ok --> D2["🟡 change detection"]:::part
+    D3["✅ TRACE · ✅ PPR · ✅ BM25 · ➕ co-retrieval<br/>🟢 semantic · 🟢 LightGBM (B9)"]:::ok --> D4["✅ aggregator<br/>➕ max-relatedness filter"]:::ok
+  end
+  subgraph L6["L6 · Trust & resolution"]
+    E1["✅ CRH truth discovery<br/>➕ copy/update aware"]:::ok --> E2["🟡 priority resolver<br/>weights not fitted"]:::part --> E3["✅ trust gate"]:::ok --> E4["✅ resolution policy<br/>➕ authority-of-change<br/>➕ authority dominance"]:::ok
+  end
+  subgraph L7["L7 · Decision & execution"]
+    F1["✅ MILP optimiser (HiGHS)<br/>➕ efficacy-weighted γ<br/>➕ conflict-local τ"]:::ok --> F2["✅ executor + WAL + rollback"]:::ok
+  end
+  subgraph L8["L8 · Serving & evaluation"]
+    G1["✅ probes + oracle (CRAG)"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests"]:::ok
+    G3["❌ router + ACL"]:::no
+  end
+  subgraph MEM["Agent memory"]
+    H1["✅ episodic · ✅ semantic<br/>🟡 procedural"]:::ok
+  end
+  L01 --> L2 --> L3 --> L6
+  L2 --> L45 --> L6 --> L7 --> L8
+  L7 -.-> MEM
+  classDef ok fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef tested fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef part fill:#FAEEDA,stroke:#854F0B,color:#412402
+  classDef no fill:#F1EFE8,stroke:#5F5E5A,color:#2C2C2A,stroke-dasharray:4
+  classDef add fill:#EEEDFE,stroke:#534AB7,color:#26215C
+```
+
+### Box-by-box
+
+| Layer | Diagram box | Module(s) | Status | Notes |
+|---|---|---|---|---|
+| L0–L1 | Sources and datasets | `p1_data/loaders/enterprise_rag_bench.py` | 🟡 | EnterpriseRAG-Bench only; RAGBench, TemporalWiki, ContraDoc, CRAG not loaded |
+| | Ingestion and chunking | `p2_estimation/chunker.py` | ✅ | 256 tokens, 32 overlap, sentence-aware, keeps line breaks |
+| | Typed fact extractor | `fact_extractor.py`, `erb_lexicon.py` | ✅ | Deterministic; spaCy replaced by a corpus-derived entity whitelist |
+| | Source registry + domain profiles | `source_registry.py`, `config/erb/*.yaml` | ✅ | Tiers and profiles are declared assumptions |
+| L2 | Bi-temporal fact graph | `p1_data/graph_store.py` | ✅ | World/system time, `as_of`, invalidate-never-delete, SQLite, `fork()` |
+| | Vector index (FAISS) | `serving/dense.py` | 🟢 | Exact inner product (≡ IndexFlatIP); bge-small not yet run on corpus |
+| | Graph schema | `contracts/models.py`, `edge_builder.py` | 🟡 | Facts in a table, not nodes; CONTRADICTS not materialised; links inferred |
+| L3 | Blocking | `conflict_detector.py` | 🟡 | Key + MinHash-LSH + context window; recall on 200 labelled pairs not measured |
+| | Conflict detector | `conflict_detector.py` | 🟡 | Typed path + succession ✅; NLI path is a heuristic stand-in, switched off |
+| | Conflict set + debt backlog | `conflict_graph.py`, `eval/erb_setup.py` | ✅ | Exposure, KII, clusters, adjudication export |
+| L4–L5 | Change sources | `p1_data/mutation_engine.py` | ✅ | FACT_LEVEL, INJECTED, planted adversarial; TemporalWiki ❌ |
+| | Change detection / event queue | `pipeline.apply_change` | 🟡 / ❌ | No standalone source differ; direct calls instead of a queue |
+| | TRACE | `p3_optimization/impact.py` | ✅ | Typed, weighted, `as_of`; starved by sparse links on this corpus |
+| | Semantic similarity | `serving/dense.py` (`SemanticEstimator`) | 🟢 | Built; needs `--embed bge` run |
+| | PPR | `impact.py` | ✅ | Sparse power iteration, top-500 output |
+| | LightGBM | `p2_estimation/lgbm_estimator.py`, `eval/e1_supervised.py` | 🟢 | Document-level split; LightGBM or HistGB fallback; with/without fact features |
+| | GraphSAGE | — | ❌ | Stretch goal, as planned |
+| | Baselines B0–B5 | `eval/erb_setup.run_e1` | ✅ | B0 none, B1 all, B2 random, B3 MinHash, B4 BM25, B5 co-retrieval (+ B6 semantic) |
+| | Aggregator + agreement | `impact.aggregate` | ✅ | Plus max-relatedness evidence for the conflict filter |
+| L6 | Truth discovery (CRH) | `truth_discovery.py` | ✅ | Copy-aware, time-aware, superseded-value signal, support |
+| | Priority resolver | `priority_resolver.py` | 🟡 | RankNet fit implemented; weights not fitted (needs labels) |
+| | Trust score + gate | `trust_scorer.py` | ✅ | Gate active and ablated; β not fitted; Brier/ECE implemented, not reported |
+| | Resolution policy | `priority_resolver.ResolutionPolicy` | ✅ | Emits constraints, not actions; authority rules |
+| L7 | Cost–quality optimiser | `optimizer.py` | ✅ | HiGHS used for all results; CP-SAT backend written, not run |
+| | MaintenancePlan / executor / action space | `contracts`, `executor.py` | ✅ | REBUILD restricted to derived artifacts |
+| L8 | Gold queries + scoring | `eval/probes.py` | 🟡 | Mutation probes ✅; native 500-question EM/F1 ❌ |
+| | Query router + ACL | — | ❌ | |
+| | Baseline RAG | `serving/*` | 🟡 | BM25 + extractive reader ✅; dense + LLM reader 🟢 |
+| | Oracle | `eval/probes.py` | 🟡 | Correct/stale/poisoned/refused + CRAG ✅; EM/F1, NLI-in-top-k ❌ |
+| | Evaluation harness | `eval/maintenance_eval.py` | ✅ | M0–M8, 5 seeds, paired bootstrap, ablations, τ/θ sweeps |
+| | Feedback + learning | `--efficacy-in` | 🟡 | Efficacy calibration loop ✅; model retraining ❌ |
+| Memory | Episodic / semantic / procedural | `p1_data/memory.py` | ✅ / ✅ / 🟡 | Precedents persist across a run; procedural store still in config |
+
+---
+
+## 5. Additions beyond the original design
+
+Each was introduced to fix a measured problem; details and evidence in `docs/VALIDITY_REVIEW.md`.
+
+| Addition | Where | Why it was needed |
+|---|---|---|
+| **Copy-aware, time-aware CRH** + superseded-value signal | `truth_discovery.py` | Plain CRH crowned the stale value (copies outvote the updated source) — flaw B1, reproduced in the demo and on unlinked copies |
+| **Precision extraction policy** (normative-only facts, masks, units, clause splitting) | `fact_extractor.py` | First real-data audit was ~2% precise (98/100 false conflicts) |
+| **Corpus entity whitelist** (instead of spaCy) | `erb_lexicon.py` | Generic hyphenated words ("per-token", "us-east") were merging unrelated facts |
+| **Same-object rule** (sibling documents or marked entity) | `eval/erb_setup.same_object` | All true conflicts were near-duplicate documents; all false ones were unrelated |
+| **In-text update evidence** ("450 ms (was 500 ms)") | `fact_extractor.InTextUpdate` | The only direct staleness evidence on an undated corpus (2% of docs dated) |
+| **Conflict clusters** | `erb_setup.conflict_clusters` | Pairwise conflicts grow quadratically (15k pairs from 13 disagreements) |
+| **Inferred DUPLICATES / CITES links** (MinHash, embeddings) | `edge_builder.py` | The corpus has no links at all |
+| **Conflict-local, achievable-normalised τ** | `optimizer.py` | Domain-level τ was diluted by thousands of chunks and never bound (0 UPDATEs in 300 cases) |
+| **Efficacy-weighted consistency** | `optimizer.py` | Treating suppression as a full fix made INVALIDATE always win |
+| **Authority of the change** | `pipeline._change_is_authoritative` | Protections that assumed every change is trustworthy amplified poisoned edits |
+| **Authority dominance** | `ResolutionPolicy` | Suppression is not safe when the evidence is wrong; the trust gate only guards rewrites |
+| **Adversarial evaluation modes** | `mutation_engine.make_poison_case` | The trust gate can only show a benefit when the winning evidence is wrong |
+| **Persistent memory with per-ablation snapshots** | `eval/maintenance_eval.py` | Memory was reset per change, so precedents could never fire |
+| **Strategies M2, M3, ablation matrix, `M6-strict`, `M6-v1`/`M6-v8`** | `maintenance_eval.py` | Measure every mechanism on identical cases |
+| **EvalView** (index vs content, virtual docs) | `serving/view.py` | Makes "UPDATE without re-embed" and append-only indexes measurable |
+| **Graph `fork()`**, change-scoped detection, honest solver status | `graph_store.py`, `optimizer.py` | 12.4 h → 2 min per 5-seed run; time-limited solves were labelled OPTIMAL |
+
+---
+
+## 6. How the system improved, step by step
+
+Each row is a real run on the 5k-document subset unless noted. This is the honest trajectory, including the failures that drove each change.
+
+### Increment 1 — foundations and the demo
+Built contracts, bi-temporal graph, audit, CRH, trust, resolution, MILP optimiser, executor. Demo output:
+
+```
+plain CRH       truth=500 USD   reliability={hr_policy_master: 0.02, intranet_faq: 0.04, …}
+copy-aware CRH  truth=750 USD   reliability={hr_policy_master: 1.00, intranet_faq: 0.07, …}
+KII(t0) = 0.090 → after maintenance 0.000 → after rollback 0.918
+```
+**Finding:** plain truth discovery punishes the one source that was updated. **Tests: 50.**
+
+### Increment 2 — real corpus
+EnterpriseRAG-Bench loader, inferred links, BM25, mutation engine.
+
+```
+conflicts: 8249   clusters: 1213   conflict-question recall: 6/20
+provisional adjudication of top 100 (labelled by the AI assistant; human labels pending): 2 true / 98 false  →  precision ≈ 2%
+```
+**Finding:** the audit was almost entirely noise. **Tests: 71.**
+
+### Increment 3 — precision fix
+```
+conflicts: 30   clusters: 17   recall: 5/20   replay of the 100 labelled pairs: 0/98 false positives
+```
+**Tests: 85.**
+
+### Increment 4 — same-object rule
+```
+conflicts: 11   clusters: 5   recall: 5/20   stale-copy candidates: 316 → 1
+17-row sheet: sibling rule keeps 5/5 true-or-likely, drops 12/12 false
+```
+**Tests: 90.**
+
+### Increment 5 — measured answers (L8)
+Probes, oracle, retrieval, readers, harness.
+
+| FACT_LEVEL, 12 exposed, 1 seed | correct | stale | CRAG | cost |
+|---|---|---|---|---|
+| M0 none | 1 | 10 | −0.83 | 0 |
+| M1 full reindex | 1 | 10 | −0.83 | 11,253 |
+| **M6** | 6 | **0** | **+0.42** | **2.1** |
+
+**Fixed:** UPDATE was a silent no-op for non-currency values; recency used ingest time; EvalView leaked state across strategies. **Tests: 102.**
+
+### Increment 6 — 5 seeds, ablation, efficacy, M4
+```
+FACT_LEVEL (n=59 exposed): M6 − M0 = +0.73 (0.51, 0.95), p<0.001  — also vs M1, M4, M5, M7
+efficacy: UPDATE 0.77, INVALIDATE 0.34
+M6 actions: INVALIDATE 348, UPDATE 0      ← suppression only; τ sweep flat; run took 12.4 h
+```
+**Tests: 115.**
+
+### Increment 7 — make repair possible, make it fast
+Efficacy-weighted γ, conflict-local τ, honest solver status, ESCALATE per handoff spec.
+```
+run time: 12.4 h → 120 s     all solves OPTIMAL
+replication on new seeds 21–22 (n=26): M6 − M0 = +0.77, p<0.001
+trust-gate ablation: M6-ng +0.42 vs M6 +0.23   ← the gate is now the binding constraint
+```
+**Tests: 122.**
+
+### Increment 8 — a fair test for the trust gate
+Adversarial modes, authority-of-change rule, max-relatedness conflict filter.
+```
+FACT_LEVEL trust sweep: θ ≤ 0.30 → +0.42 (5 UPDATEs);  θ ≥ 0.45 → +0.23
+ADVERSARIAL (first version): M6 − M0 = −1.11   ← M6 was suppressing the TRUE documents
+```
+**Tests: 131.**
+
+### Increment 9 — suppression needs its own guard
+Authority dominance; corrected adversarial exposure; one-sided escalation target.
+```
+ADVERSARIAL_LOW, 5 seeds, all 150 cases:  M6 − M0 = +0.08 (0.03, 0.15)   M6 − M6-v8 = +0.34
+ADVERSARIAL (peer), all 150 cases:          M6 − M0 = −0.43 (−0.55, −0.32)  ← documented limitation
+20k documents, FACT_LEVEL:                 M6 − M0 = +0.70 (0.30, 1.20), p = 0.001
+```
+**Tests: 137.**
+
+### Step 1 (increment 10) — ablation matrix
+| Ablation | Effect vs M6 | Reading |
+|---|---|---|
+| `M6-strict` (distrust peer edits) | FACT_LEVEL −1.23; peer attack +0.55 | Safe under attack, but useless for legitimate updates |
+| −trust gate | FACT_LEVEL +0.19 | Gate blocks beneficial rewrites; no attack benefited |
+| −authority dominance | attack −0.30 | Essential under attack |
+| TRACE or PPR alone | same quality, ⅓ cost under attack | BM25 alone over-links (−0.30) |
+| −learned reliability, plain CRH, −memory, −γ, −closure | ≈ 0 | Inert at this corpus scale (few claims per fact, short change streams) |
+
+**Tests: 144.**
+
+### Step 2 — remaining baselines
+M2 periodic batch reindex, M3 append-only (LightRAG-style), B1 update-all, B5 co-retrieval.
+```
+FACT_LEVEL exposed:  M2 = M3 = M0 = −0.54   (cost 469 / 0.5 / 0)      M6 − each = +0.77, p<0.001
+E1, 200 cases:       BM25 PR-AUC 0.688 · TRACE/PPR F1 0.438 · co-retrieval ≈ 0 · B1 recall 1.0 (precision ~1/20,000)
+```
+**Finding:** every reindexing / append-only variant leaves stale content in place. **Tests: 149.**
+
+### Step 3 — supervised impact estimator (B9)
+LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-level split, leakage-safe features, with and without fact features. **Tests: 155.**
+
+---
+
+## 7. Evaluation methodology
+
+* **Mutation cases.** FACT_LEVEL edits the most authoritative holder of a fact and scores against its natural copies; INJECTED plants chat/email copies; ADVERSARIAL_LOW / ADVERSARIAL plant a wrong edit one tier below / at the same tier as the truth.
+* **Probes and oracle.** One question per changed fact; exact numeric comparison with canonical units — no LLM judge. Labels: CORRECT, STALE (POISONED in adversarial modes), MIXED, WRONG, REFUSED; CRAG score +1 / −1 / −1 / −1 / 0.
+* **Strategies.** M0 none · M1 full reindex · M2 periodic batch · M3 append-only · M4 EraRAG-style bucket re-embed · M5 threshold rule · **M6 this system** · M7 query-time authority filter · M8 M6 + M7.
+* **Statistics.** 2–5 seeds, paired bootstrap on identical cases (M6 minus X), 95% CI and share of resamples where M6 is not better.
+* **Leakage rules.** Exposure weights from a question split disjoint from evaluation; efficacy calibrated on seeds 11–15 and applied to 21+; mutation gold never derived from inferred links.
+
+---
+
+## 8. Limitations and threats to validity
+
+* **Subset.** 5k (and 20k) of 511,962 documents, as the project brief prescribes for laptop hardware. Retrieval is easier than in the full corpus (fewer distractors), and the stratified quotas oversample Confluence/Drive. At 20k, fewer cases are exposed (10/60 vs 26/60) while the paired effect holds.
+* **Controlled reader.** Results use a deterministic extractive reader; LLM-reader results are not yet reported.
+* **Peer-authority attacks** are not defended: an equal-authority malicious edit is indistinguishable from a legitimate update by source authority alone.
+* **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
+* **Audit recall** is low (3–5 of 20 planted contradictions); free-text conflicts need the NLI path; human labels for audit precision are pending.
+* **Synthetic changes.** All change events come from a mutation engine; real change streams (TemporalWiki) are not yet evaluated.
+* **Placeholders** remain for some thresholds and weights (documented in the validity review).
+
+---
+
+## 9. Remaining work
+
+| Step | Item |
+|---|---|
+| 4 | Native QA scoring of the 500 questions (EM/F1, answer facts); contradiction-in-top-k |
+| 5 | Fit trust β and priority weights; report Brier/ECE; procedural store; feedback loop |
+| 6 | Change detector, change-event queue, query router + ACL |
+| 7 | NLI conflict detection + ContraDoc calibration (E3) |
+| 8 | TemporalWiki (E5) and RAGBench (E4) |
+| 9 | CP-SAT verification, group-level REBUILD with a regenerator |
+| runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
+
+---
+
+## 10. References
+
+Core references (identifiers verified; see `docs/VALIDITY_REVIEW.md` §A for the full audit):
+
+* Li, Q. et al. (2014). *Resolving Conflicts in Heterogeneous Data by Truth Discovery and Source Reliability Estimation* (CRH). SIGMOD.
+* Dong, X. L., Berti-Equille, L., Srivastava, D. (2009). *Integrating Conflicting Data: The Role of Source Dependence*; and *Truth Discovery and Copying Detection in a Dynamic World*. PVLDB 2(1).
+* Rasmussen, P. et al. (2025). *Zep: A Temporal Knowledge Graph Architecture for Agent Memory*. arXiv:2501.13956.
+* Sun et al. (2026). *EnterpriseRAG-Bench*. arXiv:2605.05253.
+* Yan, S.-Q. et al. (2024). *Corrective Retrieval Augmented Generation*. arXiv:2401.15884.
+* Asai, A. et al. (2023). *Self-RAG*. arXiv:2310.11511.
+* Yang, X. et al. (2024). *CRAG — Comprehensive RAG Benchmark*. arXiv:2406.04744.
+* Guo, Z. et al. (2024). *LightRAG*. arXiv:2410.05779.
+* Zhang, F. et al. (2025). *EraRAG*. arXiv:2506.20963.
+* Cohen, R. et al. (2024). *Evaluating the Ripple Effects of Knowledge Editing*. TACL. arXiv:2307.12976.
+* Jang, J. et al. (2022). *TemporalWiki*. EMNLP. arXiv:2204.14211.
+* An, S. et al. (2026). *FRESCO*. arXiv:2604.14227.
+* Broder, A. (1997). *On the Resemblance and Containment of Documents*.
+* Robertson, S., Zaragoza, H. (2009). *The Probabilistic Relevance Framework: BM25 and Beyond*.
+* Page, L. et al. (1999). *The PageRank Citation Ranking*.
+* Burges, C. et al. (2005). *Learning to Rank using Gradient Descent* (RankNet). ICML.
+* Sumers, T. et al. (2023). *Cognitive Architectures for Language Agents*. arXiv:2309.02427.
+
+---
+
+*Dataset licence:* EnterpriseRAG-Bench is distributed under its own licence on Hugging Face; the data is downloaded at run time and **not** included in this repository.

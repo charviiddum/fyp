@@ -1,0 +1,17 @@
+# EnterpriseRAG-Bench source registry (arXiv:2605.05253). The dataset provides only
+# `source_type`; authority tiers below are a DECLARED ASSUMPTION ([DESIGN — no
+# citation]) about how a company like "Redwood Inference" would treat each system.
+# Rationale: curated documentation is the system of record; CRM is the system of
+# record for customer facts; tickets/PRs are authoritative for their own state but
+# not for policy; conversation (email, chat, transcripts) is least authoritative.
+# Learned CRH reliability is compared against these tiers — divergence is a finding.
+# `type` drives immutability: CHAT/EMAIL/TICKET/TRANSCRIPT cannot be rewritten.
+- {source_id: confluence,   type: WIKI,       authority_tier: 1, domain: general, criticality: 0.9, default_reliability: 0.90, update_channel: wiki_edit}
+- {source_id: google_drive, type: DOCUMENT,   authority_tier: 2, domain: general, criticality: 0.8, default_reliability: 0.80, update_channel: doc_edit}
+- {source_id: hubspot,      type: CRM,        authority_tier: 2, domain: sales,   criticality: 0.7, default_reliability: 0.80, update_channel: crm_update}
+- {source_id: linear,       type: TICKET,     authority_tier: 3, domain: general, criticality: 0.5, default_reliability: 0.70, update_channel: ticket}
+- {source_id: jira,         type: TICKET,     authority_tier: 3, domain: general, criticality: 0.5, default_reliability: 0.70, update_channel: ticket}
+- {source_id: github,       type: TICKET,     authority_tier: 3, domain: general, criticality: 0.5, default_reliability: 0.70, update_channel: pull_request}
+- {source_id: gmail,        type: EMAIL,      authority_tier: 4, domain: general, criticality: 0.4, default_reliability: 0.55, update_channel: email}
+- {source_id: fireflies,    type: TRANSCRIPT, authority_tier: 4, domain: general, criticality: 0.3, default_reliability: 0.50, update_channel: transcript}
+- {source_id: slack,        type: CHAT,       authority_tier: 5, domain: general, criticality: 0.2, default_reliability: 0.45, update_channel: chat_export}

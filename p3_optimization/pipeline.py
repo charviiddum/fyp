@@ -1,0 +1,371 @@
+"""
+p3_optimization/pipeline.py — wires L3 (audit) and the online loop L4→L5→L6→L7 (handoff §7).
+
+Owner: P3 (integration). Offline loop (L8 feedback) lives in eval/ and is out of
+scope for this first increment.
+
+Design additions ([DESIGN — no citation], see docs/VALIDITY_REVIEW.md §C):
+  * Immutable source types (CHAT, EMAIL, TICKET): you cannot rewrite someone's
+    Slack message, so UPDATE is infeasible there regardless of trust; the only
+    repair is suppression. This is also the cleanest demonstration of N4.
+  * The optimiser sees every quality-bearing chunk of each affected domain
+    (impact 0 if untouched), so τ is measured against the domain, not only
+    against the impacted subset.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+from contracts.models import (ChangeEvent, Conflict, Fact, MaintenancePlan, Resolution,
+                              ResolutionDirective, SolveReport, Supersession)
+from p1_data.graph_store import BiTemporalGraph, content_hash
+from p1_data.memory import EpisodicLog, OscillationGuard, PrecedentStore
+from p1_data.source_registry import Registry
+from p2_estimation.conflict_detector import ConflictDetector
+from p2_estimation.fact_extractor import FactExtractor
+from p3_optimization.conflict_graph import RetrievalRecord, debt_backlog, exposure, kii
+from p3_optimization.impact import PPREstimator, TraceEstimator, aggregate
+from p3_optimization.optimizer import (ArtifactInput, ConflictInput, OptimizerInput, QUALITY_TYPES,
+                                       optimize)
+from p3_optimization.priority_resolver import PolicyConfig, PriorityResolver, PriorityWeights, ResolutionPolicy
+from p3_optimization.truth_discovery import CRHResult, estimate_reliability
+from p3_optimization.trust_scorer import TrustModel
+
+IMMUTABLE_SOURCE_TYPES = {"CHAT", "EMAIL", "TICKET"}
+# Staleness probability for a confirmed conflict loser. Fact-level evidence (a typed
+# mismatch that lost resolution) dominates structural impact scores, which are
+# ranking scores, not probabilities. Calibrate on mutation-engine labels (isotonic)
+# before reporting; TRACE/PPR outputs are NOT calibrated probabilities.
+LOSER_STALENESS = 0.9
+
+
+@dataclass
+class AuditReport:
+    conflicts: List[Conflict]
+    supersessions: List[Supersession]
+    exposure: Dict[str, float]
+    kii: float
+    backlog: List[Conflict]
+
+
+@dataclass
+class ChangeOutcome:
+    event: ChangeEvent
+    impacts: Dict[str, float]
+    crh: CRHResult
+    conflicts: List[Conflict]
+    resolutions: List[Resolution]
+    directives: List[ResolutionDirective]
+    plans: List[MaintenancePlan]
+    report: SolveReport
+    new_values: Dict[str, Tuple[str, str]]
+    optimizer_input: OptimizerInput
+
+
+class MaintenancePipeline:
+    def __init__(self, graph: BiTemporalGraph, registry: Registry, *,
+                 extractor: Optional[FactExtractor] = None, detector: Optional[ConflictDetector] = None,
+                 log: Optional[EpisodicLog] = None, precedents: Optional[PrecedentStore] = None,
+                 oscillation: Optional[OscillationGuard] = None, trust_model: Optional[TrustModel] = None,
+                 weights: Optional[PriorityWeights] = None, policy_cfg: Optional[PolicyConfig] = None,
+                 copy_aware: bool = True, backend: Optional[str] = None):
+        self.g, self.reg = graph, registry
+        self.extractor = extractor or FactExtractor()
+        self.detector = detector or ConflictDetector()
+        self.log = log or EpisodicLog()
+        self.prec = precedents or PrecedentStore()
+        self.osc = oscillation or OscillationGuard()
+        self.tm = trust_model or TrustModel()
+        self.weights = weights or PriorityWeights()
+        self.policy_cfg = policy_cfg or PolicyConfig()
+        self.copy_aware = copy_aware
+        self.backend = backend
+        self.efficacy = None          # calibrated efficacy table (eval/efficacy.json); None = priors
+
+    # ─────────────────────────────── ingestion ───────────────────────────────
+    def extract_all(self, t_valid_by_artifact: Optional[Mapping[str, datetime]] = None, *,
+                    subject_hints: Optional[Mapping[str, str]] = None,
+                    default_t_valid_to_created: bool = True) -> int:
+        """default_t_valid_to_created=False for undated corpora (EnterpriseRAG-Bench): an
+        unknown world time stays None (unbounded) instead of pretending ingest time is
+        when the fact became true."""
+        n = 0
+        tv_map = t_valid_by_artifact or {}
+        for node in self.g.nodes("CHUNK") + self.g.nodes("GENERATED"):
+            if self.g.facts_for(node.artifact_id, as_of=None):
+                continue
+            tv = tv_map.get(node.artifact_id, node.t_created if default_t_valid_to_created else None)
+            for f in self.extractor.extract(node.content, artifact_id=node.artifact_id, source_id=node.source_id,
+                                            domain=node.domain, t_created=node.t_created, t_valid=tv,
+                                            subject_hint=(subject_hints or {}).get(node.artifact_id)):
+                self.g.add_fact(f)
+                n += 1
+        return n
+
+    # ─────────────────────────────── L3 audit ───────────────────────────────
+    def audit(self, now: datetime, retrieval_log: Sequence[RetrievalRecord]) -> AuditReport:
+        facts = self.g.all_facts(as_of=None)
+        conflicts, sups = self.detector.detect(facts, now)
+        for s in sups:
+            self.g.invalidate_fact(s.older_fact, s.t_boundary)
+            self.log.append("SUPERSESSION", now, s)
+        exp = exposure(conflicts, retrieval_log, retrievable=lambda a: self.g.get_node(a).retrievable)
+        total_w = sum(r.weight for r in retrieval_log)
+        crit = lambda c: self.reg.profile_for([c.domain_a, c.domain_b]).criticality  # noqa: E731
+        k = kii(conflicts, exp, crit, total_w)
+        self.log.append("AUDIT", now, {"n_conflicts": len(conflicts), "kii": k})
+        return AuditReport(conflicts, sups, exp, k, debt_backlog(conflicts, exp))
+
+    # ─────────────────────────────── online loop ───────────────────────────────
+    def handle_change(self, event: ChangeEvent, new_content: str, effective: datetime, now: datetime,
+                      retrieval_log: Sequence[RetrievalRecord], budget: Optional[float] = None,
+                      **plan_kw) -> ChangeOutcome:
+        """apply_change + plan_change. Defaults reproduce increments 1-4 exactly."""
+        self.apply_change(event, new_content, effective, now)
+        return self.plan_change(event, now, retrieval_log, budget, **plan_kw)
+
+    def apply_change(self, event: ChangeEvent, new_content: str, effective: datetime, now: datetime,
+                     subject_hint: Optional[str] = None) -> None:
+        """L4: the authoritative change itself. Old facts of the artifact end at the effective date."""
+        aid = event.source_artifact_id
+        node = self.g.get_node(aid)
+        self.log.append("CHANGE", now, event)
+        for f in self.g.facts_for(aid):
+            self.g.invalidate_fact(f.fact_id, effective)
+        self.g.update_node_content(aid, new_content, now)
+        for f in self.extractor.extract(new_content, artifact_id=aid, source_id=node.source_id, domain=node.domain,
+                                        t_created=now, t_valid=effective, subject_hint=subject_hint):
+            fid = f"{f.fact_id}@{event.event_id}"
+            if not self.g.has_fact(fid):
+                self.g.add_fact(Fact(**{**f.__dict__, "fact_id": fid}))
+
+    def plan_change(self, event: ChangeEvent, now: datetime, retrieval_log: Sequence[RetrievalRecord],
+                    budget: Optional[float] = None, *, typed_only: bool = False,
+                    conflict_filter: Optional[Callable[[Fact, Fact, Dict[str, float]], bool]] = None,
+                    extra_estimators: Sequence = (), invalidate_superseded: bool = True,
+                    conflict_scope: str = "all", fold_quality: bool = False,
+                    exposure_prior: float = 0.0, quality_scope: str = "domain",
+                    base_estimators: Sequence[str] = ("TRACE", "PPR"),
+                    reliability_mode: str = "learned") -> ChangeOutcome:
+        """L5 -> L7. With invalidate_superseded=False this is READ-ONLY on the graph, so several
+        strategies can plan from one post-change state (maintenance evaluation).
+          typed_only       ignore TEXT facts (no NLI model yet)
+          conflict_filter  (fact_a, fact_b, impacts) -> keep?  e.g. the ERB same-object rule
+          conflict_scope   'all' (audit debt too) | 'change' (conflicts touching the changed artifact)
+          fold_quality     untouched chunks enter tau as constants (large corpora)
+          base_estimators  which of TRACE / PPR to run (estimator-swap ablation)
+          reliability_mode 'learned' (copy/time-aware CRH) | 'plain' (CRH without copy/supersession awareness,
+                           flaw B1) | 'uniform' (no truth discovery: every source 0.5 — the handoff's original
+                           equal-weights design; handoff §10.3 calls this the most important ablation)"""
+        aid = event.source_artifact_id
+        ests, names = [], []
+        if "TRACE" in base_estimators:
+            ests += TraceEstimator(self.g).estimate(event.event_id, aid)
+            names.append("TRACE")
+        if "PPR" in base_estimators:
+            ests += PPREstimator(self.g).estimate(event.event_id, aid)
+            names.append("PPR")
+        for est in extra_estimators:
+            ests += est.estimate(event.event_id, aid)
+            names.append(est.name)
+        agg = aggregate(ests, names)
+        impacts = {a: v.impact for a, v in agg.items()}
+        # Relatedness evidence for the conflict filter: the STRONGEST single estimator, not the
+        # confidence-weighted mean. The mean is right for staleness (agreement matters), but estimators
+        # blind to a copy (TRACE/PPR without links) dragged a clear BM25 match (0.88) down to 0.22 and
+        # the conflict was dropped — in INJECTED and ADVERSARIAL modes alike (increment 8).
+        related: Dict[str, float] = {}
+        for e in ests:
+            related[e.artifact_id] = max(related.get(e.artifact_id, 0.0), e.impact_score)
+        agreement = {a: v.agreement for a, v in agg.items()}
+        facts = self.g.all_facts(as_of=None)
+        if typed_only:
+            facts = [f for f in facts if f.value_type != "TEXT"]
+        if conflict_scope == "change":
+            # Only conflicts touching the changed artifact are kept below, and key blocking only pairs
+            # facts with equal (subject, attribute) — so detecting on those keys alone is identical.
+            keys = {f.key for f in self.g.facts_for(aid)}
+            conflicts, sups = self.detector.detect([f for f in facts if f.key in keys], now)
+        else:
+            conflicts, sups = self.detector.detect(facts, now)
+        if invalidate_superseded:
+            for sp in sups:
+                self.g.invalidate_fact(sp.older_fact, sp.t_boundary)
+            facts = [f for f in self.g.all_facts(as_of=None) if not typed_only or f.value_type != "TEXT"]
+        fmap = {f.fact_id: f for f in facts}
+        conflicts = [c for c in conflicts if c.fact_a in fmap and c.fact_b in fmap]
+        if conflict_scope == "change":
+            conflicts = [c for c in conflicts if aid in (c.artifact_a, c.artifact_b)]
+        # Authority of the change (increment 8, ADVERSARIAL mode): an edit is presumptively valid only if its
+        # source is at least as authoritative as every source it contradicts. Otherwise it gets none of the
+        # protections that assume a trustworthy change: no forced RETAIN, and no superseded-value copy signal
+        # (which would treat claims of the old, TRUE value as stale copies and pull CRH toward the edit).
+        protect_change = self._change_is_authoritative(aid, conflicts, fmap,
+                                                       strict=self.policy_cfg.distrust_peer_edits)
+        superseded = self._superseded_values(aid) if (protect_change and reliability_mode == "learned") else {}
+        if conflict_filter is not None:
+            def keep(c):
+                fa, fb = fmap[c.fact_a], fmap[c.fact_b]
+                other = fb if fa.artifact_id == aid else fa
+                if other.value.strip().lower() in superseded.get(other.key, {}):
+                    return True          # states exactly the value this change replaced: same fact by construction
+                return conflict_filter(fa, fb, related)
+            conflicts = [c for c in conflicts if keep(c)]
+        if reliability_mode == "uniform":
+            from p3_optimization.truth_discovery import CRHResult
+            srcs = sorted({f.source_id for f in facts})
+            crh = CRHResult({x: 0.5 for x in srcs}, {x: 0.5 for x in srcs}, {}, {}, 0, True, False)
+        else:
+            crh = estimate_reliability(facts, graph=self.g, prior=self.reg.reliability_prior(),
+                                       copy_aware=self.copy_aware and reliability_mode == "learned",
+                                       superseded=superseded)
+        resolver = PriorityResolver(self.reg, crh.reliability, self.weights)
+        policy = ResolutionPolicy(self.reg, resolver, self.tm, crh.truths, self.prec, self.osc, self.log,
+                                  self.policy_cfg, truth_support=crh.support)
+        policy.changed = aid
+        resolutions, directives = [], []
+        new_values: Dict[str, Tuple[str, str]] = {}
+        update_trust: Dict[str, float] = {}
+        for c in conflicts:
+            r, d = policy.resolve(c, fmap[c.fact_a], fmap[c.fact_b], now,
+                                  agreement=min(agreement.get(c.artifact_a, 1.0), agreement.get(c.artifact_b, 1.0)))
+            resolutions.append(r)
+            if d.loser_artifact and self._immutable(d.loser_artifact) and d.policy == "AUTO_REWRITE":
+                d = ResolutionDirective(d.conflict_id, "AUTO_SUPPRESS", d.winner_artifact, d.loser_artifact,
+                                        forbid_update=(d.loser_artifact,), forbid_retain=(d.loser_artifact,),
+                                        winning_value=d.winning_value)
+            directives.append(d)
+            if d.policy == "AUTO_REWRITE" and d.loser_artifact:
+                loser_fact = fmap[r.loser_fact]
+                new_values[d.loser_artifact] = (loser_fact.value, d.winning_value)
+                update_trust[d.loser_artifact] = max(update_trust.get(d.loser_artifact, 0.0),
+                                                     r.rationale["update_trust"])
+        exp = exposure(conflicts, retrieval_log, retrievable=lambda a: self.g.get_node(a).retrievable)
+        if exposure_prior > 0:
+            # Smoothing: 'not seen in a sparse query log' is not 'never retrieved'. Prior mass is
+            # proportional to both chunks' retrieval weights ([DESIGN]; sweep exposure_prior).
+            for c in conflicts:
+                wa = self._retrieval_weight(self.g.get_node(c.artifact_a))
+                wb = self._retrieval_weight(self.g.get_node(c.artifact_b))
+                exp[c.conflict_id] = exp.get(c.conflict_id, 0.0) + exposure_prior * wa * wb
+        losers = {d.loser_artifact for d in directives if d.loser_artifact}
+        inp = self._build_input(conflicts, directives, impacts, update_trust, exp, budget, losers, aid,
+                                fold_quality=fold_quality, protect_change=protect_change)
+        if quality_scope != "domain":
+            inp.quality_scope = quality_scope
+            inp.local_quality = frozenset({c.artifact_a for c in conflicts} | {c.artifact_b for c in conflicts})
+        plans, report = optimize(inp, backend=self.backend)
+        self.log.append("PLAN", now, {"event": event.event_id, "report": report,
+                                      "plans": [p.__dict__ for p in plans if p.action != "RETAIN"]})
+        return ChangeOutcome(event, impacts, crh, conflicts, resolutions, directives, plans, report,
+                             new_values, inp)
+
+    # ─────────────────────────────── helpers ───────────────────────────────
+    def _change_is_authoritative(self, aid: str, conflicts, fmap, strict: bool = False) -> bool:
+        tier = lambda a: (self.reg.source(self.g.get_node(a).source_id).authority_tier  # noqa: E731
+                          if self.reg.source(self.g.get_node(a).source_id) else 9)
+        t = tier(aid)
+        others = {c.artifact_b if c.artifact_a == aid else c.artifact_a for c in conflicts
+                  if aid in (c.artifact_a, c.artifact_b)}
+        return all((t < tier(o)) if strict else (t <= tier(o)) for o in others)
+
+    def _superseded_values(self, aid: str) -> Dict[Tuple[str, str], Dict[str, str]]:
+        """{key: {old value: aid}} for facts of `aid` that were invalidated and replaced by a
+        different value for the same key."""
+        current = {f.key: f.value.strip().lower() for f in self.g.facts_for(aid)}
+        out: Dict[Tuple[str, str], Dict[str, str]] = {}
+        for f in self.g.all_facts(include_invalid=True):
+            if f.artifact_id == aid and f.t_invalid is not None and f.key in current:
+                v = f.value.strip().lower()
+                if v != current[f.key]:
+                    out.setdefault(f.key, {})[v] = aid
+        return out
+
+    def _immutable(self, artifact_id: str) -> bool:
+        src = self.reg.source(self.g.get_node(artifact_id).source_id)
+        return bool(src and src.type in IMMUTABLE_SOURCE_TYPES)
+
+    def _build_input(self, conflicts, directives, impacts, update_trust, exp, budget,
+                     losers=frozenset(), changed: Optional[str] = None, fold_quality: bool = False,
+                     min_impact: float = 0.05, protect_change: bool = True) -> OptimizerInput:
+        touched = set(impacts) | {c.artifact_a for c in conflicts} | {c.artifact_b for c in conflicts}
+        if changed:
+            touched.add(changed)
+        domains = {self.g.get_node(a).domain for a in touched if self.g.has_node(a)}
+        in_conflict = {c.artifact_a for c in conflicts} | {c.artifact_b for c in conflicts}
+        if fold_quality:                        # drop negligible impacts; they are folded below
+            touched = {a for a in touched if impacts.get(a, 0.0) >= min_impact or a == changed or a in in_conflict}
+        chosen = set(touched)
+        fixed: Dict[str, List[float]] = {}
+        for n in self.g.nodes(retrievable_only=True):
+            if n.domain in domains and n.artifact_type in QUALITY_TYPES:
+                if fold_quality and n.artifact_id not in touched:
+                    w = self._retrieval_weight(n)
+                    acc = fixed.setdefault(n.domain, [0.0, 0.0])
+                    acc[0] += w
+                    acc[1] += w * 1.0                # untouched + retained => expected quality 1
+                else:
+                    chosen.add(n.artifact_id)
+        embeds = [(e.src, e.dst) for e in self.g.edges("EMBEDS")]
+        for chk, emb in embeds:
+            if chk in chosen:
+                chosen.add(emb)
+        arts = []
+        for a in sorted(chosen):
+            n = self.g.get_node(a)
+            if n.artifact_type not in ("CHUNK", "GENERATED", "EMBEDDING"):
+                continue                      # DOCUMENT/SOURCE are containers, not retrieved content
+            imp = 0.0 if (a == changed and protect_change) else impacts.get(a, 0.0)
+            if a in losers and (a != changed or not protect_change):   # a trusted change is the FRESH value
+                imp = max(imp, LOSER_STALENESS)
+            if n.artifact_type == "EMBEDDING":
+                chk = next((c for c, e in embeds if e == a), None)
+                if chk:
+                    imp = max(imp, impacts.get(chk, 0.0) if chk != changed else 0.0)
+                if chk in losers:
+                    imp = max(imp, LOSER_STALENESS)
+            weight = self._retrieval_weight(n)
+            arts.append(ArtifactInput(a, n.artifact_type, n.domain, round(min(1.0, imp), 6), weight,
+                                      None if self._immutable(a) else update_trust.get(a)))
+        cins = []
+        for c in conflicts:
+            d_c = next((d for d in directives if d.conflict_id == c.conflict_id), None)
+            loser = d_c.loser_artifact if d_c else None
+            if loser is None and d_c is not None and len(d_c.forbid_retain) == 1:
+                # An escalation that withholds ONE side (authority dominance) is resolved by acting on that side.
+                # Targeting both made gamma push to suppress the system of record while the local tau kept it
+                # (jointly infeasible: GREEDY in 58/60 corpus ADVERSARIAL_LOW cases, increment 9).
+                loser = d_c.forbid_retain[0]
+            dom = max([c.domain_a, c.domain_b], key=lambda d: (self.reg.profile(d).gamma, d))
+            cins.append(ConflictInput(c.conflict_id, c.artifact_a, c.artifact_b, loser, exp.get(c.conflict_id, 0.0), dom))
+        ds = {a.domain for a in arts}
+        forced = {}
+        restricted: Dict[str, Tuple[str, ...]] = {}
+        if changed and protect_change:
+            forced[changed] = "RETAIN"                      # already rewritten by the change itself
+            for c, e in embeds:
+                if c == changed and e in chosen:
+                    forced[e] = "RE_EMBED"                  # closure for the triggering change
+        elif changed:
+            # Untrusted edit: keep it (RETAIN), suppress it pending review (INVALIDATE), or revert it (UPDATE,
+            # only if it LOST a confident resolution). Its vector must be refreshed or removed either way.
+            for c, e in embeds:
+                if c == changed and e in chosen:
+                    restricted[e] = ("RE_EMBED", "INVALIDATE")
+        return OptimizerInput(
+            restricted=restricted,
+            fixed_quality={d: (v[0], v[1]) for d, v in fixed.items()},
+            forced=forced, artifacts=arts, conflicts=cins, embeds=[(c, e) for c, e in embeds if c in chosen and e in chosen],
+            directives=directives, tau={d: self.reg.profile(d).tau for d in ds},
+            gamma={d: self.reg.profile(d).gamma for d in ds}, cost=self.reg.cost,
+            theta_low=(0.0 if self.policy_cfg.ignore_trust_gate else
+                       self.policy_cfg.trust_threshold if self.policy_cfg.trust_threshold is not None
+                       else self.policy_cfg.trust_low),
+            theta_high=self.policy_cfg.theta_high_impact, budget=budget,
+            **({"efficacy": self.efficacy} if self.efficacy else {}))
+
+    def _retrieval_weight(self, n) -> float:
+        src = self.reg.source(n.source_id)
+        return src.criticality if src else 0.5

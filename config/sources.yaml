@@ -1,0 +1,40 @@
+# Source registry (handoff §5.4).
+# authority_tier: declared organisational fact (1 = system of record).
+# default_reliability: PRIOR for CRH truth discovery — overwritten once learned.
+# Keep these separate: a tier-1 source can turn out empirically unreliable,
+# and discovering that divergence is a reportable finding.
+- source_id: hr_policy_master
+  type: DOCUMENT
+  authority_tier: 1
+  domain: finance
+  criticality: 0.9
+  update_channel: manual_publish
+  default_reliability: 0.95
+- source_id: intranet_faq
+  type: WIKI
+  authority_tier: 3
+  domain: finance
+  criticality: 0.4
+  update_channel: wiki_edit
+  default_reliability: 0.6
+- source_id: support_slack
+  type: CHAT
+  authority_tier: 4
+  domain: finance
+  criticality: 0.2
+  update_channel: chat_export
+  default_reliability: 0.4
+- source_id: it_wiki
+  type: WIKI
+  authority_tier: 2
+  domain: it_howto
+  criticality: 0.3
+  update_channel: wiki_edit
+  default_reliability: 0.8
+- source_id: hr_leave_policy
+  type: DOCUMENT
+  authority_tier: 1
+  domain: hr_leave
+  criticality: 0.7
+  update_channel: manual_publish
+  default_reliability: 0.9

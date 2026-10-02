@@ -1,0 +1,30 @@
+# Per-domain profiles (handoff §6). Illustrative values — calibrate in week 11.
+# One framework, many profiles. For cross-domain conflicts the STRICTER profile
+# applies ([DESIGN — no citation]).
+finance:
+  tau: 0.95
+  gamma: 0.98
+  criticality: 0.9
+  recency_lambda: 0.002        # per day; slow decay, effective dates matter more than age
+  min_trust_to_update: 0.70
+  auto_resolve_min_margin: 0.25
+  escalate_below_margin: 0.08
+  owner: finance-policy-team
+hr_leave:
+  tau: 0.90
+  gamma: 0.95
+  criticality: 0.7
+  recency_lambda: 0.004
+  min_trust_to_update: 0.60
+  auto_resolve_min_margin: 0.15
+  escalate_below_margin: 0.05
+  owner: hr-policy-team
+it_howto:
+  tau: 0.75
+  gamma: 0.85
+  criticality: 0.3
+  recency_lambda: 0.01
+  min_trust_to_update: 0.50
+  auto_resolve_min_margin: 0.10
+  escalate_below_margin: 0.03
+  owner: it-helpdesk
