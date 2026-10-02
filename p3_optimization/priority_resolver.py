@@ -68,14 +68,18 @@ class PriorityWeights:
 
 
 def fit_priority_weights(pairs: Sequence[Tuple[Sequence[float], Sequence[float]]],
-                         iters: int = 3000, lr: float = 0.5, l2: float = 1e-3) -> PriorityWeights:
-    """RankNet-style: each pair = (features_winner, features_loser); minimise
-    −log σ(w·(x_w − x_l)). Non-negativity via projection, then sum-normalised."""
+                         iters: int = 3000, lr: float = 0.5, l2: float = 1e-3,
+                         sample_weight: Optional[Sequence[float]] = None) -> PriorityWeights:
+    """RankNet-style: each pair = (features_winner, features_loser); minimise the (weighted)
+    −log σ(w·(x_w − x_l)). Non-negativity via projection, then sum-normalised.
+    sample_weight: e.g. mode-balancing, so a rare but decisive regime (attacks) is not drowned out."""
     D = np.array([np.subtract(a, b) for a, b in pairs], float)
+    sw = np.ones(len(D)) if sample_weight is None else np.asarray(sample_weight, float)
+    sw = sw / sw.sum()
     w = np.full(D.shape[1], 1.0 / D.shape[1])
     for _ in range(iters):
         s = 1 / (1 + np.exp(D @ w))          # = 1 − σ(D·w)
-        g = -(D * s[:, None]).mean(axis=0) + l2 * w
+        g = -(D * (s * sw)[:, None]).sum(axis=0) + l2 * w
         w = np.clip(w - lr * g, 0, None)
     return PriorityWeights.from_array(w)
 
@@ -103,6 +107,12 @@ class PolicyConfig:
     # escalated and withheld pending review instead of acted on. Trades legitimate-update gains
     # (FACT_LEVEL) for robustness to peer-authority attacks (ADVERSARIAL). False = trust peer edits.
     distrust_peer_edits: bool = False
+    # Trust-gated RESOLUTION (step 5d). The trust gate of the handoff only blocks REWRITES; the attack damage
+    # came from accepting a poisoned edit as the winner and suppressing the truth. Corpus diagnostic (held-out,
+    # default beta): attack winners' trust median 0.33 (q75 0.33), legitimate winners' median 0.38 (q25 0.36),
+    # AUC 0.88. If set: an automatic resolution whose winning evidence has trust < theta is escalated instead,
+    # and if that winner is the triggering edit, the edit itself is withheld pending review.
+    trust_gate_resolution: Optional[float] = None
 
 
 class PriorityResolver:
@@ -166,6 +176,10 @@ class ResolutionPolicy:
         self.cfg = cfg or PolicyConfig()
         self.escalation_queue: List[Tuple[str, str]] = []   # (conflict_id, owner)
         self.changed: Optional[str] = None     # set by the pipeline: the artifact of the triggering change
+        # Step 5: one record per resolution (inputs + choice), for fitting priority weights and trust beta.
+        # Observational only — nothing here changes a decision.
+        self.decisions: List[Dict[str, object]] = []
+        self.withheld_changes: set = set()     # triggering edits withheld by the trust-gated resolution
 
     def resolve(self, c: Conflict, fa: Fact, fb: Fact, now: datetime,
                 agreement: float = 1.0) -> Tuple[Resolution, ResolutionDirective]:
@@ -182,6 +196,13 @@ class ResolutionPolicy:
         t = update_trust(self.tm, lose.artifact_id, evidence_source_reliability=ev_rel,
                          agreement=agreement, history=hist, n_corroborating=1 + int(truth_agrees))
         rationale["update_trust"] = t.value
+        self.decisions.append({
+            "conflict_id": c.conflict_id, "key": list(win.key),
+            "a": {"artifact": fa.artifact_id, "value": fa.value, "features": [float(v) for v in self.res.features(fa, now)]},
+            "b": {"artifact": fb.artifact_id, "value": fb.value, "features": [float(v) for v in self.res.features(fb, now)]},
+            "winner": win.artifact_id, "margin": float(margin), "trust": float(t.value),
+            "trust_components": [float(t.components[k]) for k in ("reliability", "agreement", "history",
+                                                                   "evidence_density")]})
         if self.cfg.ignore_trust_gate:
             theta = 0.0
         elif self.cfg.trust_threshold is not None:
@@ -219,6 +240,20 @@ class ResolutionPolicy:
             policy = "ESCALATE"
             rationale["peer_edit_unconfirmed"] = 1.0
             peer_withhold = (self.changed,)
+        gate = self.cfg.trust_gate_resolution
+        if gate is not None and t.value < gate:
+            if win.artifact_id == self.changed and policy in ("AUTO_REWRITE", "AUTO_SUPPRESS", "ESCALATE"):
+                # The low-trust winner is the unconfirmed triggering edit. Withhold the EDIT, never its counterpart.
+                # Includes tied escalations: there 'withhold both' + the edit's forced RETAIN used to leave only
+                # the true document withheld — the peer-attack damage mechanism.
+                policy = "ESCALATE"
+                rationale["trust_gated_resolution"] = 1.0
+                peer_withhold = (self.changed,)
+                self.withheld_changes.add(self.changed)
+            elif policy in ("AUTO_REWRITE", "AUTO_SUPPRESS"):
+                policy = "ESCALATE"                      # don't act on the loser on low-trust evidence
+                rationale["trust_gated_resolution"] = 1.0
+                peer_withhold = ()
 
         if policy == "AUTO_REWRITE":
             d = ResolutionDirective(c.conflict_id, policy, win.artifact_id, lose.artifact_id,

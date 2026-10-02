@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from p2_estimation.fact_extractor import extract_values
 
@@ -109,3 +109,21 @@ def score(probe: Probe, answer: Optional[str]) -> str:
     if hit_stale:
         return "STALE"
     return "WRONG"
+
+
+def context_values(probe: Probe, candidate_values: Sequence[str]) -> Dict[str, object]:
+    """Contradiction-in-top-k for typed facts (handoff §7 L8 oracle). `candidate_values` are the values of
+    the probed attribute found in the retrieved context. Returns whether the context holds the gold value,
+    the stale value, BOTH (the contradiction maintenance should remove), and how many distinct values it
+    holds (looser: can include other subjects' values for the same attribute)."""
+    parsed = [v for text in candidate_values for v in parse_values(text)]
+    gold = parse_values(probe.gold)
+    stale = parse_values(probe.stale) if probe.stale else []
+    has_gold = any(_same(v, g) for v in parsed for g in gold)
+    has_stale = any(_same(v, s) for v in parsed for s in stale)
+    distinct = []
+    for v in parsed:
+        if not any(_same(v, d) for d in distinct):
+            distinct.append(v)
+    return {"has_gold": has_gold, "has_stale": has_stale, "mixed": has_gold and has_stale,
+            "distinct_values": len(distinct)}

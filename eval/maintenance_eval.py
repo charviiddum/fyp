@@ -47,7 +47,7 @@ from serving.bm25 import BM25Estimator
 from serving.readers import ExtractiveReader
 from serving.view import EvalView
 from eval.erb_setup import doc_of, same_object
-from eval.probes import CRAG, LABELS, make_probe, score
+from eval.probes import context_values, CRAG, LABELS, make_probe, score
 
 STRATEGIES = ("M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8")
 # Ablation matrix (handoff §10.3) + the peer-edit operating point. name -> strategy label
@@ -82,6 +82,9 @@ class CaseRecord:
     n_injected_with_facts: int = 0
     actions: str = ""
     case_seconds: float = 0.0
+    ctx_mixed: bool = False          # top-k holds BOTH the stale and the current value (contradiction in context)
+    ctx_has_stale: bool = False
+    ctx_distinct_values: int = 0
 
 
 def make_conflict_filter(setup) -> Callable:
@@ -194,7 +197,9 @@ def summarise(records: Sequence[CaseRecord]) -> Dict[str, Dict[str, Dict[str, fl
                                   "correct_rate": round(c.get("CORRECT", 0) / len(rs), 4),
                                   "stale_rate": round(c.get("STALE", 0) / len(rs), 4),
                                   "crag_mean": round(sum(cr) / len(rs), 4), "crag_ci95": (round(lo, 4), round(hi, 4)),
-                                  "cost_mean": round(sum(r.cost for r in rs) / len(rs), 3)}
+                                  "cost_mean": round(sum(r.cost for r in rs) / len(rs), 3),
+                                  "ctx_mixed_rate": round(sum(r.ctx_mixed for r in rs) / len(rs), 4),
+                                  "ctx_stale_rate": round(sum(r.ctx_has_stale for r in rs) / len(rs), 4)}
     return out
 
 
@@ -220,6 +225,12 @@ class LSHBuckets:
         return int((np.asarray(vec) @ self.P > 0) @ (1 << np.arange(self.P.shape[1])))
 
 
+def same_value(a: str, b: str) -> bool:
+    """Canonical value equality (units, currency, number formats) — the oracle's own comparison."""
+    from eval.probes import _same, parse_values
+    return any(_same(x, y) for x in parse_values(a) for y in parse_values(b))
+
+
 def _actions(plans) -> str:
     c = Counter(f"{p.action}" for p in plans if p.action != "RETAIN")
     return ",".join(f"{k}:{v}" for k, v in sorted(c.items()))
@@ -233,6 +244,8 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
         quality_scope: str = "conflicts", include_v1: bool = True, trust_sweep: Sequence[float] = (),
         poison_sources: Sequence[str] = ("jira", "linear", "slack"),
         ablations: Sequence[str] = (), batch_period: int = 24,
+        decision_log: Optional[list] = None, procedural=None,
+        trust_resolution_sweep: Sequence[float] = (),
         progress: Optional[Callable[[int, int], None]] = None,
         trace: Optional[list] = None) -> List[CaseRecord]:
     from p3_optimization.priority_resolver import PolicyConfig
@@ -280,7 +293,8 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
         raise ValueError(f"unknown ablations {sorted(unknown)}; choose from {sorted(ABLATIONS)}")
     order = (list(strategies) + (["M6-v1", "M6-v8"] if include_v1 else []) + (["M6-ng"] if ablation else [])
              + [ABLATIONS[a] for a in ablations]
-             + [f"M6@{t:.2f}" for t in tau_sweep] + [f"M6@th{t:.2f}" for t in trust_sweep])
+             + [f"M6@{t:.2f}" for t in tau_sweep] + [f"M6@th{t:.2f}" for t in trust_sweep]
+             + [f"M6-tr@{t:.2f}" for t in trust_resolution_sweep])
     records: List[CaseRecord] = []
     skipped: List[str] = []
     run.last_skipped = skipped
@@ -322,6 +336,10 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
             pp = MaintenancePipeline(g, setup.registry, extractor=erb_extractor(setup.whitelist), log=EpisodicLog(),
                                      backend=backend, policy_cfg=cfg, precedents=prec, oscillation=osc)
             pp.efficacy = efficacy_table
+            if procedural is not None:                 # fitted weights / trust beta / efficacy (step 5)
+                procedural.apply(pp)
+                if efficacy_table is not None:         # an explicit --efficacy-in wins over the store's
+                    pp.efficacy = efficacy_table
             return pp
         pipe = new_pipe(memory="shared")
         view = EvalView(g, index, base_text=base_text)
@@ -339,6 +357,11 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
                        conflict_scope="change", fold_quality=True, exposure_prior=exposure_prior,
                        quality_scope=quality_scope)
         outcome = pipe.plan_change(case.event, at, setup.exposure_log, **plan_kw)
+        if decision_log is not None:            # step 5: label M6's resolutions with the known truth
+            from p3_optimization.calibration import label_decisions
+            truth = case.old_value if adversarial else case.new_value
+            decision_log.extend(label_decisions(outcome.decisions, key=case.key, truth=truth, same=same_value,
+                                                meta={"mode": mode, "seed": seed, "case": i}))
         probe = make_probe(case)
         if adversarial:                         # truth is the OLD value; the new value is the poison
             probe = type(probe)(probe.case_id, probe.question, probe.attribute, probe.subject,
@@ -420,6 +443,10 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
                     kw["extra_estimators"] = [e for e in ests if e.name == which]
             out_a = new_pipe(cfg, memory=mem).plan_change(case.event, at, setup.exposure_log, **kw)
             plans_for[name] = (out_a.plans, out_a.new_values)
+        for t in trust_resolution_sweep:
+            tr = new_pipe(PolicyConfig(trust_gate_resolution=t)).plan_change(case.event, at, setup.exposure_log,
+                                                                            **plan_kw)
+            plans_for[f"M6-tr@{t:.2f}"] = (tr.plans, tr.new_values)
         for t in trust_sweep:
             th = new_pipe(PolicyConfig(trust_threshold=t)).plan_change(case.event, at, setup.exposure_log, **plan_kw)
             plans_for[f"M6@th{t:.2f}"] = (th.plans, th.new_values)
@@ -435,6 +462,9 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
             n_act = apply_plans(view, g, plans, nv)
             hits = view.search(probe.question, k)
             res = reader.read(probe, hits, authority=tier if strat in FILTERING else None)
+            extractive = reader if hasattr(reader, "candidates") else getattr(reader, "extractive", None)
+            cv = (context_values(probe, [v for _, v, _, _ in extractive.candidates(probe.attribute, hits)])
+                  if extractive is not None else {"mixed": False, "has_stale": False, "distinct_values": 0})
             label = score(probe, res.answer)
             if strat == "M1":
                 cost = m1_cost
@@ -449,7 +479,8 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
                                       ",".join(sorted(d.policy for d in outcome.directives)), outcome.report.status,
                                       sum(1 for inj in case.injected if g.facts_for(inj)),
                                       "all cost" if strat in ("M1", "M2") else _actions(plans),
-                                      round(time.perf_counter() - t_case, 2)))
+                                      round(time.perf_counter() - t_case, 2),
+                                      cv["mixed"], cv["has_stale"], cv["distinct_values"]))
             view.revert()
         if efficacy_obs is not None and exposed and not adversarial:
             s0 = CRAG[score(probe, reader.read(probe, m0_hits).answer)]

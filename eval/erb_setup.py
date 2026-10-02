@@ -57,6 +57,7 @@ class ErbSetup:
     precision_mode: bool = True
     marked: Set[str] = field(default_factory=set)
     dense: Optional[object] = None            # serving.dense.DenseIndex when an embedder was given
+    questions: List[ErbQuestion] = field(default_factory=list)
 
 
 def build(docs: Sequence[ErbDocument], questions: Sequence[ErbQuestion], *, ingest_time: datetime,
@@ -97,7 +98,7 @@ def build(docs: Sequence[ErbDocument], questions: Sequence[ErbQuestion], *, inge
     exp_ids, eval_ids = split_queries([q.question_id for q in questions])
     log = retrieval_log(bm25, [(q.question_id, q.question) for q in questions if q.question_id in exp_ids], k=k)
     return ErbSetup(g, reg, pipe, stats, es, titles, n_facts, typed_coverage(g.all_facts()), log, eval_ids, bm25,
-                    set(wl), precision_mode, set(marked), dense)
+                    set(wl), precision_mode, set(marked), dense, list(questions))
 
 
 def typed_only_audit(s: ErbSetup, now: datetime, use_context_blocking: bool = True,

@@ -70,3 +70,28 @@ class TestE1Supervised(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBackendFallback(unittest.TestCase):
+    def test_broken_lightgbm_install_falls_back(self):
+        """A lightgbm that is installed but cannot load its native library (macOS without libomp raises
+        OSError at import) must fall back to scikit-learn instead of crashing."""
+        import builtins
+        real_import = builtins.__import__
+
+        def broken(name, *a, **k):
+            if name == "lightgbm":
+                raise OSError("Library not loaded: @rpath/libomp.dylib")
+            return real_import(name, *a, **k)
+        names = BASE_FEATURES + FACT_FEATURES
+        rng = np.random.default_rng(1)
+        cases = []
+        for i in range(10):
+            X = rng.random((20, len(names))).astype(np.float32)
+            cases.append(CaseFeatures(f"c{i}", [f"x{j}" for j in range(20)], X, (X[:, 3] > 0.5).astype(np.int8), names))
+        builtins.__import__ = broken
+        try:
+            m = ImpactModel().fit(cases)
+        finally:
+            builtins.__import__ = real_import
+        self.assertEqual(m.backend, "sklearn-histgb")

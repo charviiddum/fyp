@@ -4,7 +4,7 @@
 
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~8,700 lines of Python, **155 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **178 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -34,7 +34,8 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 | **Store repair and query-time filtering are complementary** | INJECTED: M8 (M6 + M7) − M6 = **+0.52** (0.26, 0.84) | Chat/email copies naming no entity can't be linked at store level; the filter catches them |
 | **Action efficacy is measurable and stable** | UPDATE **0.67–0.88**, INVALIDATE **0.33–0.39** across independent runs | 90–184 single-action interventions per run (priors had assumed 0.90 / 0.60) |
 | **Suppression needs its own safety rule** | Under a one-tier-below poisoning attack, authority dominance lifts M6 by **+0.34** (0.23, 0.45); M6 − M0 = **+0.08** (0.03, 0.15), p = 0.001, all 150 cases | Without it, M6 deleted the truth: correct 19 → 7 |
-| **Limitation: peer-authority attacks** | M6 − M0 = **−0.43** (−0.55, −0.32), all 150 cases; `M6-strict` recovers safety (+0.25) but loses every legitimate-update gain (−1.00) | Source authority cannot separate a correction from an attack: needs edit provenance |
+| **Peer-authority attacks: mitigated by trust-gated resolution** | Plain M6 − M0 = −0.37 (all 150 cases). **M6-TR (θ = 0.345, fixed in advance, fresh seeds 31–35): +0.14 vs M0 +0.11**; M6-TR − M6 = **+0.39** (0.29, 0.50); poisoned answers 10 (M0) → **5**; FACT_LEVEL gain kept (M6 − M6-TR = +0.06, n.s.) | Tier-based `M6-strict` could only trade one for the other (−1.00 on legitimate updates); trust separates correct from incorrect resolutions (AUC 0.89) |
+| **The full system never does worse than no maintenance** | M6-TR vs M0: legitimate updates **+0.68**, unlinked chat copies **+0.17**, one-tier-below attack **+0.05**, peer attack **≈ +0.03** | Same 5 fresh seeds; narrow θ plateau (0.34–0.35) must be re-selected when the trust model or corpus changes |
 
 ---
 
@@ -45,7 +46,7 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 155 tests, ~12 s
+python -m unittest discover -s tests -t .      # 178 tests, ~13 s
 python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
 ```
 
@@ -57,6 +58,8 @@ python -m scripts.run_erb_audit --n-docs 5000                   # subset + cache
 python -m scripts.run_erb_audit --from-cache --cache-from data/erb --e1-cases 200 --out data/erb_e1          # E1 (unsupervised)
 python -m scripts.run_erb_audit --from-cache --cache-from data/erb --e1-train 300 --e1-test 150 --out data/erb_e1s  # E1 + B9
 python -m scripts.run_maintenance_eval --seeds 5                # E2/E6: all strategies, 5 seeds, paired tests
+python -m scripts.run_native_qa --cache-from data/erb --collateral 60   # native questions + collateral damage
+python -m scripts.run_calibration --cache-from data/erb                 # fit weights + trust beta -> data/procedural.json
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -68,6 +71,8 @@ Useful options for `run_maintenance_eval`:
 | `--trust-sweep 0.0,0.3,0.45,0.6,0.75,0.9` | trust-gate threshold sweep |
 | `--tau-sweep 0.5,0.6,0.7,0.8,0.9,0.95` | cost–quality Pareto sweep (writes `pareto.csv` / `pareto.png`) |
 | `--efficacy-in data/erb_eval/efficacy.json --seed-start 21` | use efficacy calibrated on *other* seeds (leakage-safe) |
+| `--procedural data/procedural.json` | use fitted priority weights, trust β and efficacy from `run_calibration` |
+| `--trust-resolution-sweep 0.30,0.33,0.35,0.38,0.40` | trust-gated resolution (`M6-tr@θ`): withhold low-trust edits instead of acting on them |
 | `--embed bge --semantic-links` | embedding links + semantic estimator (`pip install sentence-transformers`) |
 | `--reader ollama` | local LLM reader at temperature 0 (`ollama serve`) |
 | `--cache-from data/erb20k` | run on a 20k-document subset |
@@ -87,6 +92,7 @@ p1_data/                       P1 — data & infrastructure
   mutation_engine.py           controlled change stream with gold labels (FACT_LEVEL, INJECTED, planted poison)
   executor.py                  write-ahead journal, topological order, idempotent, full rollback, span-based UPDATE
   memory.py                    episodic log, precedent store, oscillation guard
+  procedural.py                versioned procedural memory (fitted weights, trust beta, efficacy + provenance)
   source_registry.py           registry + stricter-profile merge
 p2_estimation/                 P2 — NLP
   fact_extractor.py            typed (subject, attribute, value, unit) extraction + precision policy
@@ -102,6 +108,7 @@ p3_optimization/               P3 — decision core
   priority_resolver.py         priority + RankNet fit + resolution policy (authority rules)
   optimizer.py                 MILP (HiGHS / CP-SAT), relaxation ladder, greedy fallback, threshold baseline
   conflict_graph.py            exposure, KII, efficacy calibration
+  calibration.py               label decisions, fit priority (RankNet, mode-balanced) and trust beta, Brier/ECE
   pipeline.py                  audit + apply_change / plan_change orchestration
 serving/                       L8 — retrieval and reading
   bm25.py, dense.py            incremental BM25; bge-small dense index; BM25 / semantic estimators
@@ -113,9 +120,10 @@ eval/                          experiments
   erb_setup.py                 corpus build, audit, adjudication export, E1
   adjudication_benchmark.py    replay of labelled real conflicts
   e1_supervised.py             E1 with B9 and a document-level train/test split
-scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval
+  native_qa.py                 native-question scoring (EM/F1, answer facts) + collateral-damage experiment
+scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration
 demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         155 tests incl. regression fixtures built from real corpus sentences
+tests/                         178 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
@@ -144,17 +152,17 @@ flowchart TB
     D3["✅ TRACE · ✅ PPR · ✅ BM25 · ➕ co-retrieval<br/>🟢 semantic · 🟢 LightGBM (B9)"]:::ok --> D4["✅ aggregator<br/>➕ max-relatedness filter"]:::ok
   end
   subgraph L6["L6 · Trust & resolution"]
-    E1["✅ CRH truth discovery<br/>➕ copy/update aware"]:::ok --> E2["🟡 priority resolver<br/>weights not fitted"]:::part --> E3["✅ trust gate"]:::ok --> E4["✅ resolution policy<br/>➕ authority-of-change<br/>➕ authority dominance"]:::ok
+    E1["✅ CRH truth discovery<br/>➕ copy/update aware"]:::ok --> E2["🟢 priority resolver<br/>➕ mode-balanced RankNet fit"]:::tested --> E3["✅ trust gate<br/>🟢 fitted β, Brier/ECE"]:::ok --> E4["✅ resolution policy<br/>➕ authority-of-change<br/>➕ authority dominance"]:::ok
   end
   subgraph L7["L7 · Decision & execution"]
     F1["✅ MILP optimiser (HiGHS)<br/>➕ efficacy-weighted γ<br/>➕ conflict-local τ"]:::ok --> F2["✅ executor + WAL + rollback"]:::ok
   end
   subgraph L8["L8 · Serving & evaluation"]
-    G1["✅ probes + oracle (CRAG)"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests"]:::ok
+    G1["✅ probes + oracle (CRAG)<br/>✅ contradiction-in-top-k<br/>🟢 native QA EM/F1"]:::ok --> G2["✅ harness M0–M8<br/>➕ ablations, sweeps, paired tests<br/>➕ collateral damage"]:::ok
     G3["❌ router + ACL"]:::no
   end
   subgraph MEM["Agent memory"]
-    H1["✅ episodic · ✅ semantic<br/>🟡 procedural"]:::ok
+    H1["✅ episodic · ✅ semantic<br/>🟢 procedural store"]:::ok
   end
   L01 --> L2 --> L3 --> L6
   L2 --> L45 --> L6 --> L7 --> L8
@@ -190,18 +198,18 @@ flowchart TB
 | | Baselines B0–B5 | `eval/erb_setup.run_e1` | ✅ | B0 none, B1 all, B2 random, B3 MinHash, B4 BM25, B5 co-retrieval (+ B6 semantic) |
 | | Aggregator + agreement | `impact.aggregate` | ✅ | Plus max-relatedness evidence for the conflict filter |
 | L6 | Truth discovery (CRH) | `truth_discovery.py` | ✅ | Copy-aware, time-aware, superseded-value signal, support |
-| | Priority resolver | `priority_resolver.py` | 🟡 | RankNet fit implemented; weights not fitted (needs labels) |
-| | Trust score + gate | `trust_scorer.py` | ✅ | Gate active and ablated; β not fitted; Brier/ECE implemented, not reported |
+| | Priority resolver | `priority_resolver.py`, `calibration.py` | 🟢 | Mode-balanced RankNet fit on labelled decisions (`run_calibration`) |
+| | Trust score + gate | `trust_scorer.py`, `calibration.py` | ✅ / 🟢 | Gate active and ablated; β fitted by logistic regression; Brier/ECE reported held-out |
 | | Resolution policy | `priority_resolver.ResolutionPolicy` | ✅ | Emits constraints, not actions; authority rules |
 | L7 | Cost–quality optimiser | `optimizer.py` | ✅ | HiGHS used for all results; CP-SAT backend written, not run |
 | | MaintenancePlan / executor / action space | `contracts`, `executor.py` | ✅ | REBUILD restricted to derived artifacts |
 | L8 | Gold queries + scoring | `eval/probes.py` | 🟡 | Mutation probes ✅; native 500-question EM/F1 ❌ |
 | | Query router + ACL | — | ❌ | |
 | | Baseline RAG | `serving/*` | 🟡 | BM25 + extractive reader ✅; dense + LLM reader 🟢 |
-| | Oracle | `eval/probes.py` | 🟡 | Correct/stale/poisoned/refused + CRAG ✅; EM/F1, NLI-in-top-k ❌ |
+| | Oracle | `eval/probes.py` | ✅ / 🟡 | Correct/stale/poisoned/refused + CRAG; contradiction-in-top-k (typed) ✅; NLI for free text ❌ |
 | | Evaluation harness | `eval/maintenance_eval.py` | ✅ | M0–M8, 5 seeds, paired bootstrap, ablations, τ/θ sweeps |
-| | Feedback + learning | `--efficacy-in` | 🟡 | Efficacy calibration loop ✅; model retraining ❌ |
-| Memory | Episodic / semantic / procedural | `p1_data/memory.py` | ✅ / ✅ / 🟡 | Precedents persist across a run; procedural store still in config |
+| | Feedback + learning | `scripts/run_calibration.py`, `--procedural` | 🟢 | Collect → fit → evaluate held-out → versioned store → load |
+| Memory | Episodic / semantic / procedural | `p1_data/memory.py`, `procedural.py` | ✅ / ✅ / 🟢 | Precedents persist across a run; procedural store is versioned with provenance |
 
 ---
 
@@ -232,7 +240,7 @@ Each was introduced to fix a measured problem; details and evidence in `docs/VAL
 
 ## 6. How the system improved, step by step
 
-Each row is a real run on the 5k-document subset unless noted. This is the honest trajectory, including the failures that drove each change.
+Each row is a real run on the 5k-document subset unless noted. **Final system:** M6 with trust-gated resolution at θ = 0.345 (`--trust-resolution-sweep 0.345`, reported as `M6-tr@0.34`). This is the honest trajectory, including the failures that drove each change.
 
 ### Increment 1 — foundations and the demo
 Built contracts, bi-temporal graph, audit, CRH, trust, resolution, MILP optimiser, executor. Demo output:
@@ -331,7 +339,35 @@ E1, 200 cases:       BM25 PR-AUC 0.688 · TRACE/PPR F1 0.438 · co-retrieval ≈
 **Finding:** every reindexing / append-only variant leaves stale content in place. **Tests: 149.**
 
 ### Step 3 — supervised impact estimator (B9)
-LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-level split, leakage-safe features, with and without fact features. **Tests: 155.**
+LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-level split, leakage-safe features, with and without fact features. **Tests: 156.**
+
+### Step 4 — native questions, collateral damage, contradiction-in-top-k
+Scores the benchmark's own questions (retrieval, answer-fact recall, EM/F1 with an LLM reader); applies change streams cumulatively to measure side effects of maintenance on unrelated questions; adds contradiction-in-top-k to the oracle. On the fixture, query-time filtering (M7) leaves both values in the context in 100% of cases, M6 in 0%.
+```
+corpus: contradiction-in-top-k (FACT_LEVEL exposed)  M0/M1/M2/M4/M5/M7 50%  →  M6 4%      INJECTED: M3 append-only 45% > M0 42%
+native questions (258): doc_hit@5 0.791 · answer-fact recall in context 0.620
+collateral damage: 60 cumulative changes, 130 suppressions — 254 unrelated questions identical before/after
+```
+**Tests: 165.**
+
+### Step 5 — calibration, procedural memory, the feedback loop
+Labelled resolution decisions → mode-balanced RankNet priority weights and logistic trust β → Brier/ECE and resolution accuracy before/after on held-out seeds → versioned procedural store loaded with `--procedural`. ```
+corpus, held-out resolution accuracy:  0.41 → 0.69   (ADVERSARIAL_LOW 0.00 → 1.00; FACT_LEVEL, INJECTED stay 1.00; peer stays 0.00)
+fitted weights: authority 0.93 · reliability 0.00 · recency 0.07        — learning rediscovers authority dominance
+trust β: Brier 0.213 → 0.177 but ECE 0.103 → 0.279  → guarded by validation-seed selection (default β kept)
+trust AUC 0.89: attack winners median 0.33, legitimate winners median 0.38  — trust carries the signal, wired to the wrong decision
+```
+**Tests: 173.**
+
+### Step 5d — trust-gated resolution
+The handoff's trust gate only blocks rewrites; attacks did their damage through *accepted winners and suppressions*. `M6-tr@θ` escalates any resolution whose winning claim has trust < θ and, when that winner is the triggering edit, withholds the edit itself (lifting its protection) — including tied escalations, the mechanism behind M6's peer-attack damage. ```
+sweep, seeds 21–22:      plateau θ = 0.34–0.35 — FACT_LEVEL = M6; peer attack −0.30 → +0.13; θ ≥ 0.36 erodes FACT_LEVEL
+confirmed, seeds 31–35 (θ = 0.345 fixed in advance, 150 cases/mode):
+  peer attack, all cases   M0 +0.11 · M6 −0.25 · M6-TR +0.14     poisoned answers 10 · 16 · 5
+  FACT_LEVEL exposed       M6 − M0 = +0.74 (p<0.001) · M6 − M6-TR = +0.06 (n.s.)  →  ~92% of the gain kept
+  one tier below / INJECTED   M6-TR ≡ M6
+```
+**Tests: 178.**
 
 ---
 
@@ -349,7 +385,7 @@ LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-
 
 * **Subset.** 5k (and 20k) of 511,962 documents, as the project brief prescribes for laptop hardware. Retrieval is easier than in the full corpus (fewer distractors), and the stratified quotas oversample Confluence/Drive. At 20k, fewer cases are exposed (10/60 vs 26/60) while the paired effect holds.
 * **Controlled reader.** Results use a deterministic extractive reader; LLM-reader results are not yet reported.
-* **Peer-authority attacks** are not defended: an equal-authority malicious edit is indistinguishable from a legitimate update by source authority alone.
+* **Peer-authority attacks** are mitigated, not eliminated: trust-gated resolution relies on a narrow threshold plateau (θ = 0.34–0.35) tied to the current trust model; authority alone cannot separate them.
 * **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
 * **Audit recall** is low (3–5 of 20 planted contradictions); free-text conflicts need the NLI path; human labels for audit precision are pending.
 * **Synthetic changes.** All change events come from a mutation engine; real change streams (TemporalWiki) are not yet evaluated.
@@ -361,8 +397,6 @@ LightGBM (or HistGradientBoosting fallback) on mutation-engine labels, document-
 
 | Step | Item |
 |---|---|
-| 4 | Native QA scoring of the 500 questions (EM/F1, answer facts); contradiction-in-top-k |
-| 5 | Fit trust β and priority weights; report Brier/ECE; procedural store; feedback loop |
 | 6 | Change detector, change-event queue, query router + ACL |
 | 7 | NLI conflict detection + ContraDoc calibration (E3) |
 | 8 | TemporalWiki (E5) and RAGBench (E4) |

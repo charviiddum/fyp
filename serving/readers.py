@@ -91,3 +91,16 @@ class OllamaReader:
         if not text or "don't know" in text.lower() or "do not know" in text.lower():
             return ReadResult(None, filtered=filtered)
         return ReadResult(text, filtered=filtered)
+
+
+def answer_question(reader: "OllamaReader", question: str, hits: Sequence[Hit]) -> Optional[str]:
+    """Free-form answer for native benchmark questions (not probes). Same frozen settings as
+    OllamaReader.read (temperature 0, fixed seed); returns None for a refusal."""
+    ctx = "\n\n".join(f"[{i + 1}] {content[: reader.max_chars]}" for i, (_, content, _) in enumerate(hits))
+    prompt = ("Answer the question using only the context below, in one or two sentences. If the context does "
+              "not contain the answer, reply exactly: I don't know.\n\n"
+              f"Context:\n{ctx}\n\nQuestion: {question}\nAnswer:")
+    text = reader._generate(prompt).strip()
+    if not text or "don't know" in text.lower() or "do not know" in text.lower():
+        return None
+    return text

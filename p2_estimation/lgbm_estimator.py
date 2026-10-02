@@ -133,7 +133,8 @@ class ImpactModel:
             self.model = lgb.LGBMClassifier(n_estimators=300, learning_rate=0.05, num_leaves=31,
                                             class_weight="balanced", random_state=self.seed, verbose=-1)
             self.backend = "lightgbm"
-        except ImportError:
+        except (ImportError, OSError):     # OSError: lightgbm installed but its native lib (e.g. macOS
+                                           # libomp) is missing -> fall back instead of crashing
             from sklearn.ensemble import HistGradientBoostingClassifier
             self.model = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, class_weight="balanced",
                                                         random_state=self.seed)

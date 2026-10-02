@@ -62,6 +62,7 @@ class ChangeOutcome:
     report: SolveReport
     new_values: Dict[str, Tuple[str, str]]
     optimizer_input: OptimizerInput
+    decisions: List[Dict[str, object]] = field(default_factory=list)   # step 5: resolution records
 
 
 class MaintenancePipeline:
@@ -251,6 +252,11 @@ class MaintenancePipeline:
                 wb = self._retrieval_weight(self.g.get_node(c.artifact_b))
                 exp[c.conflict_id] = exp.get(c.conflict_id, 0.0) + exposure_prior * wa * wb
         losers = {d.loser_artifact for d in directives if d.loser_artifact}
+        self.last_withheld = set(policy.withheld_changes)
+        if aid in policy.withheld_changes:
+            # the trust-gated resolution withheld the triggering edit: it must not keep its forced RETAIN, or the
+            # withholding directive is silently overridden (forced actions beat directives)
+            protect_change = False
         inp = self._build_input(conflicts, directives, impacts, update_trust, exp, budget, losers, aid,
                                 fold_quality=fold_quality, protect_change=protect_change)
         if quality_scope != "domain":
@@ -260,7 +266,7 @@ class MaintenancePipeline:
         self.log.append("PLAN", now, {"event": event.event_id, "report": report,
                                       "plans": [p.__dict__ for p in plans if p.action != "RETAIN"]})
         return ChangeOutcome(event, impacts, crh, conflicts, resolutions, directives, plans, report,
-                             new_values, inp)
+                             new_values, inp, list(policy.decisions))
 
     # ─────────────────────────────── helpers ───────────────────────────────
     def _change_is_authoritative(self, aid: str, conflicts, fmap, strict: bool = False) -> bool:

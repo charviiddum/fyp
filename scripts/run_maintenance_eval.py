@@ -84,12 +84,16 @@ def main() -> None:
     ap.add_argument("--exposure-prior", type=float, default=0.1)
     ap.add_argument("--tau-sweep", default="", help='e.g. "0.5,0.6,0.7,0.8,0.9,0.95" (off by default)')
     ap.add_argument("--trust-sweep", default="", help='gate thresholds, e.g. "0.0,0.3,0.45,0.6,0.75,0.9"')
+    ap.add_argument("--trust-resolution-sweep", default="",
+                    help='trust-gated resolution thresholds, e.g. "0.30,0.33,0.345,0.36,0.40" (step 5d)')
     ap.add_argument("--no-ablation", action="store_true")
     ap.add_argument("--ablations", default="",
                     help='"all" or comma list of: strict, uniform_rel, plain_crh, no_memory, no_closure, no_gamma, '
                          'est_trace, est_ppr, est_bm25, est_semantic')
     ap.add_argument("--no-efficacy-probes", action="store_true")
     ap.add_argument("--efficacy-in", default=None, help="efficacy.json from a previous run (calibration split!)")
+    ap.add_argument("--procedural", default=None,
+                    help="procedural store from scripts.run_calibration (fitted weights, trust beta, efficacy)")
     a = ap.parse_args()
 
     src, out = Path(a.cache_from), Path(a.out)
@@ -126,8 +130,18 @@ def main() -> None:
     extractive = ExtractiveReader(lambda: erb_extractor(s.whitelist))
     reader = OllamaReader(a.ollama_model, extractive=extractive) if a.reader == "ollama" else extractive
     eff_table = load_efficacy(Path(a.efficacy_in)) if a.efficacy_in else None
+    procedural = None
+    if a.procedural:
+        from p1_data.procedural import ProceduralStore
+        procedural = ProceduralStore(a.procedural)
+        v = procedural.latest()
+        if v is None:
+            raise SystemExit(f"{a.procedural} has no fitted version — run `python -m scripts.run_calibration` first")
+        print(f"procedural store v{v['version']} ({v['created_at']}): priority {v['priority_weights']}, "
+              f"fitted on {v['provenance'].get('calibration_seeds')}")
     taus = [float(x) for x in a.tau_sweep.split(",") if x.strip()]
     thetas = [float(x) for x in a.trust_sweep.split(",") if x.strip()]
+    tr_thetas = [float(x) for x in a.trust_resolution_sweep.split(",") if x.strip()]
     from eval.maintenance_eval import ABLATIONS
     abl = list(ABLATIONS) if a.ablations.strip() == "all" else [x.strip() for x in a.ablations.split(",") if x.strip()]
     memory_stats = defaultdict(list)
@@ -146,7 +160,8 @@ def main() -> None:
                            max_source_tier=a.max_source_tier, exposure_prior=a.exposure_prior,
                            ablation=not a.no_ablation, tau_sweep=taus, trust_sweep=thetas, efficacy_table=eff_table,
                            efficacy_obs=None if a.no_efficacy_probes else obs, progress=prog,
-                           quality_scope=a.quality_scope, ablations=abl, batch_period=a.batch_period)
+                           quality_scope=a.quality_scope, ablations=abl, batch_period=a.batch_period,
+                           procedural=procedural, trust_resolution_sweep=tr_thetas)
             print()
             memory_stats[mode].append(getattr(run, "last_memory_stats", {}))
             if getattr(run, "last_skipped", None):
@@ -204,12 +219,13 @@ def main() -> None:
         # (suppressing true documents). Print ALL cases too for adversarial modes.
         subsets = ("exposed", "all") if mode.startswith("ADVERSARIAL") else ("exposed",)
         for subset in subsets:
-          print(f"  [{subset:7s}] strategy      correct {bad:>6s} wrong refused  CRAG (95% CI)        cost      actions")
+          print(f"  [{subset:7s}] strategy      correct {bad:>6s} wrong refused  CRAG (95% CI)        cost  ctx-mix  actions")
           for strat, v in b.get(subset, {}).items():
             acts = ",".join(f"{k}:{n}" for k, n in sorted(b["action_totals"].get(strat, {}).items()))
             ci = v["crag_ci95"]
             print(f"            {strat:12s} {v['correct']:6d} {v['stale']:6d} {v['wrong'] + v['mixed']:5d} {v['refused']:7d}"
-                  f"  {v['crag_mean']:+.2f} ({ci[0]:+.2f},{ci[1]:+.2f})  {v['cost_mean']:9.2f}  {acts}")
+                  f"  {v['crag_mean']:+.2f} ({ci[0]:+.2f},{ci[1]:+.2f})  {v['cost_mean']:9.2f}  "
+                  f"{v.get('ctx_mixed_rate', 0):6.0%}  {acts}")
         for subset in subsets:
             print(f"  paired, {subset} cases: M6 minus X   (mean CRAG diff, 95% CI, p[M6 not better])")
             for strat, v in b[f"paired_vs_M6_{subset}"].items():
