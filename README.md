@@ -2,9 +2,11 @@
 
 > **Working title:** *Conflict-Aware Selective Knowledge Maintenance: Resolving Cross-Source Inconsistency in Enterprise RAG as a Trust-Constrained Optimisation Problem.*
 
+> **Scope note (from the real-data demo):** on EnterpriseRAG-Bench every naturally occurring copy of a fact sits in the *same document* (partial edits); cross-source copies were evaluated with planted copies only. See `docs/VALIDITY_REVIEW.md` §Y.
+
 Enterprise knowledge is duplicated across wikis, drives, tickets, CRM records, email and chat. When a fact changes in its authoritative source, copies elsewhere keep serving the old value (**propagated staleness**); and copies often disagree before anything changes (**pre-existing inconsistency**). Query-time methods (Corrective RAG, Self-RAG) fix the *answer* and leave the store wrong. This project fixes the **store**: it detects conflicts, estimates which artifacts a change affects, decides which value is right, and chooses the cheapest maintenance action per artifact (update, re-embed, invalidate, retain) under quality and consistency floors, solved as a mixed-integer program.
 
-**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **215 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
+**Status:** research prototype, final-year CSE project. ~9,700 lines of Python, **220 passing tests**, evaluated on [EnterpriseRAG-Bench](https://huggingface.co/datasets/onyx-dot-app/EnterpriseRAG-Bench) (511,962 documents; 5k- and 20k-document stratified subsets). Every design decision, defect and correction is documented in [`docs/VALIDITY_REVIEW.md`](docs/VALIDITY_REVIEW.md).
 
 ---
 
@@ -28,7 +30,7 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 
 | Claim | Result | Evidence |
 |---|---|---|
-| **Repairing the store beats every alternative after a legitimate change** | M6 − M0 = **+0.77** (0.46, 1.08), p < 0.001; same vs full reindex (M1), EraRAG-style (M4) and threshold (M5); **+0.85** vs query-time filtering (M7) | FACT_LEVEL, seeds 21–22, n = 26 exposed; replicated on seeds 11–15 (+0.73, n = 59) and at 20k documents (+0.70, p = 0.001) |
+| **Repairing the store beats every alternative after a legitimate change** *(on this corpus: a partial edit inside one document — every FACT_LEVEL copy is a within-document repeat; see VALIDITY_REVIEW §Y)* | M6 − M0 = **+0.77** (0.46, 1.08), p < 0.001; same vs full reindex (M1), EraRAG-style (M4) and threshold (M5); **+0.85** vs query-time filtering (M7) | FACT_LEVEL, seeds 21–22, n = 26 exposed; replicated on seeds 11–15 (+0.73, n = 59) and at 20k documents (+0.70, p = 0.001) |
 | **…at a tiny fraction of the cost** | M6 ≈ **2.3** cost units per change vs **24.8** (M4), **11,254** (M1, 5k docs), **45,074** (M1, 20k docs) | Full reindex changed **no** answer: rebuilding an index does not repair content |
 | **Stale answers almost eliminated** | stale answers 41/59 → **4/59** (5 seeds); 17/26 → **0/26** (seeds 21–22) | FACT_LEVEL exposed |
 | **Store repair and query-time filtering are complementary** | INJECTED: M8 (M6 + M7) − M6 = **+0.52** (0.26, 0.84) | Chat/email copies naming no entity can't be linked at store level; the filter catches them |
@@ -47,8 +49,8 @@ git clone https://github.com/charviiddum/fyp.git && cd fyp
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -t .      # 215 tests, ~15 s
-python -m demo.run_demo                          # canonical $500 -> $750 walkthrough (no download needed)
+python -m unittest discover -s tests -t .      # 220 tests, ~16 s
+python -m demo.run_demo                          # hand-built $500 -> $750 walkthrough (illustration; no download needed)
 ```
 
 **On EnterpriseRAG-Bench** (first run downloads ~1.4 GB from Hugging Face):
@@ -70,6 +72,8 @@ python -m scripts.inspect_twiki --zip data/temporalwiki/TWiki_Probes.zip  # E5: 
 python -m scripts.run_temporal_eval --zip data/temporalwiki/TWiki_Probes.zip --additions 300   # E5: real additions
 python -m scripts.verify_cpsat --instances 200                          # CP-SAT vs HiGHS (pip install ortools)
 python -m scripts.make_report_tables                                    # all result tables -> docs/RESULTS.md
+python -m scripts.run_real_demo --cache-from data/erb                   # end-to-end demo on a REAL corpus fact
+python -m scripts.visualize_graph --cache-from data/erb --conflict-cluster 0   # interactive graph views
 ```
 
 Useful options for `run_maintenance_eval`:
@@ -146,8 +150,8 @@ eval/                          experiments
 scripts/                       inspect_erb, run_erb_audit, run_maintenance_eval, run_native_qa, run_calibration,
                                run_stream, run_contradoc, run_nli_audit, run_ragbench_audit, inspect_twiki,
                                run_temporal_eval, verify_cpsat, make_report_tables
-demo/                          canonical scenario ($500 → $750, FAQ + Slack copies)
-tests/                         215 tests incl. regression fixtures built from real corpus sentences
+demo/                          hand-built illustration ($500 → $750); scripts/run_real_demo.py is the real-data version
+tests/                         220 tests incl. regression fixtures built from real corpus sentences
 docs/VALIDITY_REVIEW.md        every finding, defect, fix and limitation, with citations
 ```
 
