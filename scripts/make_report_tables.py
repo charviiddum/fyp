@@ -69,6 +69,18 @@ def main() -> None:
     else:
         missing.append("main confirmation (data/erb_eval_confirm/summary.json)")
 
+    fin = _j(d / "erb_eval_intradoc" / "summary.json")
+    if fin:
+        out.append("## 1b. Final system M6-TR-ID (trust-gated resolution + intra-document propagation; seeds 41–45)\n")
+        names = MAIN + tuple(s_ for s_ in next(iter(fin["by_mode"].values()))["all"] if s_.startswith(("M6-tr", "M6-TR")))
+        for mode, subset in (("FACT_LEVEL", "exposed"), ("INJECTED", "exposed"), ("ADVERSARIAL_LOW", "all"),
+                             ("ADVERSARIAL", "all")):
+            t = strategy_table(fin, mode, subset, names, "Strategies")
+            if t:
+                out += [t, ""]
+    else:
+        missing.append("final system (data/erb_eval_intradoc/summary.json)")
+
     abl = _j(d / "erb_eval_step1" / "summary.json")
     if abl:
         out.append("## 2. Ablations (seeds 21–22)\n")

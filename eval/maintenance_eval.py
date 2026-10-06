@@ -60,6 +60,8 @@ ABLATIONS = {
     "no_gamma": "M6-nogamma",       # -conflict constraint
     "est_trace": "M6-est:TRACE", "est_ppr": "M6-est:PPR", "est_bm25": "M6-est:BM25", "est_semantic": "M6-est:SEM",
     "est_coret": "M6-est:CORET",
+    "intra_doc": "M6-ID",           # + intra-document edit propagation
+    "intra_doc_tr": "M6-TR-ID",     # final system (trust-gated resolution, theta 0.345) + intra-document propagation
 }
 FILTERING = {"M7", "M8"}
 
@@ -426,6 +428,10 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
             mem = "snapshot"
             if a == "strict":
                 cfg = PolicyConfig(distrust_peer_edits=True)
+            elif a == "intra_doc":
+                cfg = PolicyConfig(intra_document_propagation=True)
+            elif a == "intra_doc_tr":
+                cfg = PolicyConfig(intra_document_propagation=True, trust_gate_resolution=0.345)
             elif a == "uniform_rel":
                 kw["reliability_mode"] = "uniform"
             elif a == "plain_crh":

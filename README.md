@@ -37,8 +37,9 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 | **Learned impact estimation helps only where content carries the signal** | FACT_LEVEL: B9 (estimator scores only) PR-AUC **0.742** vs BM25 0.701, TRACE 0.608; INJECTED: **0.142** vs BM25 0.146 — no gain | Document-level split; two leaks found and removed on the way (`same_key` restates the label; planted copies identifiable by provenance) |
 | **Action efficacy is measurable and stable** | UPDATE **0.67–0.88**, INVALIDATE **0.33–0.39** across independent runs | 90–184 single-action interventions per run (priors had assumed 0.90 / 0.60) |
 | **Suppression needs its own safety rule** | Under a one-tier-below poisoning attack, authority dominance lifts M6 by **+0.34** (0.23, 0.45); M6 − M0 = **+0.08** (0.03, 0.15), p = 0.001, all 150 cases | Without it, M6 deleted the truth: correct 19 → 7 |
+| **Partial edits are repaired, not suppressed (final system M6-TR-ID)** | FACT_LEVEL exposed (fresh seeds 41–45, n = 69): **+0.86 CRAG, 64/69 correct, 0 stale, 0 refused** vs M6 −0.03 and M0 −0.65; paired +0.88 (0.68, 1.10) over M6; 178 rewrites, 0 suppressions | Intra-document edit propagation; attack modes identical to M6-TR; cost 4.7 per change |
 | **Peer-authority attacks: mitigated by trust-gated resolution** | Plain M6 − M0 = −0.37 (all 150 cases). **M6-TR (θ = 0.345, fixed in advance, fresh seeds 31–35): +0.14 vs M0 +0.11**; M6-TR − M6 = **+0.39** (0.29, 0.50); poisoned answers 10 (M0) → **5**; FACT_LEVEL gain kept (M6 − M6-TR = +0.06, n.s.) | Tier-based `M6-strict` could only trade one for the other (−1.00 on legitimate updates); trust separates correct from incorrect resolutions (AUC 0.89) |
-| **The full system never does worse than no maintenance** | M6-TR vs M0: legitimate updates **+0.68**, unlinked chat copies **+0.17**, one-tier-below attack **+0.05**, peer attack **≈ +0.03** | Same 5 fresh seeds; narrow θ plateau (0.34–0.35) must be re-selected when the trust model or corpus changes |
+| **Final system M6-TR-ID vs no maintenance (seeds 41–45)** | legitimate updates **≈ +1.51**, unlinked chat copies **+0.28**, one-tier-below attack **+0.04**, peer attack **−0.08** (recovers 84% of plain M6's loss; across seed sets 83%–100%+) | Peer attack: mitigated to near no-maintenance level, not reliably above it; narrow θ plateau |
 
 ---
 
@@ -269,7 +270,7 @@ Each was introduced to fix a measured problem; details and evidence in `docs/VAL
 
 ## 6. How the system improved, step by step
 
-Each row is a real run on the 5k-document subset unless noted. **Final system:** M6 with trust-gated resolution at θ = 0.345 (`--trust-resolution-sweep 0.345`, reported as `M6-tr@0.34`). This is the honest trajectory, including the failures that drove each change.
+Each row is a real run on the 5k-document subset unless noted. **Final system: M6-TR-ID** — M6 with trust-gated resolution at θ = 0.345 and intra-document edit propagation (`--trust-resolution-sweep 0.345 --ablations intra_doc_tr`, reported as `M6-TR-ID`). This is the honest trajectory, including the failures that drove each change.
 
 ### Increment 1 — foundations and the demo
 Built contracts, bi-temporal graph, audit, CRH, trust, resolution, MILP optimiser, executor. Demo output:

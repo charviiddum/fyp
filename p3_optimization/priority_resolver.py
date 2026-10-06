@@ -113,6 +113,13 @@ class PolicyConfig:
     # AUC 0.88. If set: an automatic resolution whose winning evidence has trust < theta is escalated instead,
     # and if that winner is the triggering edit, the edit itself is withheld pending review.
     trust_gate_resolution: Optional[float] = None
+    # Intra-document edit propagation (real-data demo): every natural FACT_LEVEL copy on EnterpriseRAG-Bench is a
+    # repeat inside the SAME document (a partial edit: one mention changed, the others forgotten). Same-document
+    # mentions are one author's statements, not independent witnesses, so they must not count as corroboration AGAINST
+    # the newest one. If set: when the triggering edit conflicts with another mention of its own document, the edit
+    # supersedes it; trust is recomputed without that false counter-evidence and the trust gate still decides between
+    # REWRITE and SUPPRESS. Planted copies live in their own documents and are never affected.
+    intra_document_propagation: bool = False
 
 
 class PriorityResolver:
@@ -180,6 +187,7 @@ class ResolutionPolicy:
         # Observational only — nothing here changes a decision.
         self.decisions: List[Dict[str, object]] = []
         self.withheld_changes: set = set()     # triggering edits withheld by the trust-gated resolution
+        self.intra_rewrites: Dict[str, float] = {}   # loser artifact -> gate used by the intra-document rule
 
     def resolve(self, c: Conflict, fa: Fact, fb: Fact, now: datetime,
                 agreement: float = 1.0) -> Tuple[Resolution, ResolutionDirective]:
@@ -231,6 +239,22 @@ class ResolutionPolicy:
         # Legitimate updates come from the most authoritative holder, so they are unaffected by construction.
         tier = lambda f: (self.reg.source(f.source_id).authority_tier  # noqa: E731
                           if self.reg.source(f.source_id) else 9)
+        same_doc = fa.artifact_id.split("#c")[0] == fb.artifact_id.split("#c")[0]
+        if self.cfg.intra_document_propagation and same_doc and self.changed is not None \
+                and self.changed in (fa.artifact_id, fb.artifact_id):
+            edit, other = (fa, fb) if fa.artifact_id == self.changed else (fb, fa)
+            t = update_trust(self.tm, other.artifact_id, evidence_source_reliability=self.res.rel.get(edit.source_id, 0.5),
+                             agreement=agreement, history=hist, n_corroborating=2)
+            win, lose = edit, other
+            # Gate: the CALIBRATED resolution threshold when configured (trust >= 0.345 marked mostly-correct
+            # resolutions, AUC 0.89), else the update gate. The uncalibrated 0.60 update-gate prior blocked the real
+            # partial edit (trust 0.38 / 0.47) and the stale mentions were suppressed instead of rewritten.
+            gate_intra = self.cfg.trust_gate_resolution if self.cfg.trust_gate_resolution is not None else theta
+            policy = "AUTO_REWRITE" if t.value >= gate_intra else "AUTO_SUPPRESS"
+            if policy == "AUTO_REWRITE":
+                self.intra_rewrites[other.artifact_id] = gate_intra
+            rationale["intra_document"] = 1.0
+            rationale["update_trust"] = t.value
         if policy in ("AUTO_REWRITE", "AUTO_SUPPRESS") and self.cfg.authority_dominance and tier(win) > tier(lose):
             policy = "ESCALATE"
             rationale["authority_dominance"] = 1.0

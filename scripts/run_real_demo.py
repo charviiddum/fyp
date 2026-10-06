@@ -82,7 +82,8 @@ def select_case(s, seed: int, k: int, *, require_other_document: bool = True, ma
     raise LookupError(stats)
 
 
-def run(s, *, seed: int = 7, k: int = 5, theta: float = 0.345, out: Path = Path("data/real_demo")):
+def run(s, *, seed: int = 7, k: int = 5, theta: float = 0.345, out: Path = Path("data/real_demo"),
+        intra_document: bool = False):
     base = s.graph
     relaxed, strict_stats = False, None
     try:
@@ -112,7 +113,9 @@ def run(s, *, seed: int = 7, k: int = 5, theta: float = 0.345, out: Path = Path(
         g = base.fork()
         idx = BM25({n.artifact_id: n.content for n in g.nodes("CHUNK", retrievable_only=True)})
         pipe = MaintenancePipeline(g, s.registry, extractor=erb_extractor(s.whitelist), log=EpisodicLog(),
-                                   policy_cfg=PolicyConfig(trust_gate_resolution=theta) if maintain else None)
+                                   policy_cfg=PolicyConfig(trust_gate_resolution=theta,
+                                                           intra_document_propagation=intra_document)
+                                   if maintain else None)
         plan_kw = dict(typed_only=True, conflict_filter=make_conflict_filter(s),
                        extra_estimators=[BM25Estimator(idx, g)], invalidate_superseded=False, conflict_scope="change",
                        fold_quality=True, exposure_prior=0.1, quality_scope="conflicts")
@@ -170,7 +173,7 @@ def run(s, *, seed: int = 7, k: int = 5, theta: float = 0.345, out: Path = Path(
                        for d in (o.directives if o else [])],
         "plan": [{"artifact": p.artifact_id, "action": p.action, "reason": p.reason, "cost": p.cost}
                  for p in (o.plans if o else []) if p.action != "RETAIN"],
-        "solver": o.report.status if o else None,
+        "solver": o.report.status if o else None, "intra_document_propagation": intra_document,
         "question": probe.question, "results": {k2: {kk: vv for kk, vv in v.items() if kk != "graph"}
                                                for k2, v in results.items()}}
     out.mkdir(parents=True, exist_ok=True)
@@ -254,6 +257,8 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--theta", type=float, default=0.345)
+    ap.add_argument("--intra-document", action="store_true",
+                    help="propagate the edit to the other mentions of its own document (intra-document propagation)")
     a = ap.parse_args()
     src = Path(a.cache_from)
     if not (src / "subset_docs.jsonl").exists():
@@ -261,7 +266,7 @@ def main() -> None:
     t0 = time.time()
     s = build(load_documents_jsonl(src / "subset_docs.jsonl"), load_questions_jsonl(src / "questions.jsonl"),
               ingest_time=INGEST)
-    t = run(s, seed=a.seed, k=a.k, theta=a.theta, out=Path(a.out))
+    t = run(s, seed=a.seed, k=a.k, theta=a.theta, out=Path(a.out), intra_document=a.intra_document)
     print(render(t))
     print(f"\nwrote {a.out}/real_demo.md, real_demo.json, graph_before.html, graph_after.html  ({time.time() - t0:.1f}s)")
 

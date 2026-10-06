@@ -291,6 +291,7 @@ class MaintenancePipeline:
                 exp[c.conflict_id] = exp.get(c.conflict_id, 0.0) + exposure_prior * wa * wb
         losers = {d.loser_artifact for d in directives if d.loser_artifact}
         self.last_withheld = set(policy.withheld_changes)
+        self._intra_gates = dict(policy.intra_rewrites)
         if aid in policy.withheld_changes:
             # the trust-gated resolution withheld the triggering edit: it must not keep its forced RETAIN, or the
             # withholding directive is silently overridden (forced actions beat directives)
@@ -400,6 +401,7 @@ class MaintenancePipeline:
                     restricted[e] = ("RE_EMBED", "INVALIDATE")
         return OptimizerInput(
             restricted=restricted, allow_rebuild_generated=self.regenerator is not None,
+            gate_overrides=dict(getattr(self, "_intra_gates", {})),
             fixed_quality={d: (v[0], v[1]) for d, v in fixed.items()},
             forced=forced, artifacts=arts, conflicts=cins, embeds=[(c, e) for c, e in embeds if c in chosen and e in chosen],
             directives=directives, tau={d: self.reg.profile(d).tau for d in ds},

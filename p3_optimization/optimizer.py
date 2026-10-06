@@ -127,6 +127,9 @@ class OptimizerInput:
     consistency: bool = True
     # Step 9: REBUILD of GENERATED artifacts is offered only when a regenerator can actually perform it.
     allow_rebuild_generated: bool = False
+    # Per-artifact trust gate for UPDATE (default: theta_low). Rewrites approved by the intra-document rule carry the
+    # calibrated resolution gate, so the optimiser does not veto with a second, uncalibrated threshold.
+    gate_overrides: Mapping[str, float] = field(default_factory=dict)
 
 
 # ─────────────────────────────── linear model ───────────────────────────────
@@ -184,7 +187,7 @@ def build_model(inp: OptimizerInput, tau_shift: float = 0.0, gamma_shift: float 
     for a, ai in arts.items():
         if (a, "UPDATE") in x:
             blocked = (ai.update_trust is None or a in forbid_u or
-                       (ai.update_trust < inp.theta_low and ai.impact > inp.theta_high))
+                       (ai.update_trust < inp.gate_overrides.get(a, inp.theta_low) and ai.impact > inp.theta_high))
             if blocked:
                 m.fix0(x[a, "UPDATE"])
         if a in forbid_r:
