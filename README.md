@@ -1,6 +1,4 @@
-# kgevo — Conflict-Aware, Trust-Constrained Knowledge Maintenance for Enterprise RAG
-
-> **Working title:** *Conflict-Aware Selective Knowledge Maintenance: Resolving Cross-Source Inconsistency in Enterprise RAG as a Trust-Constrained Optimisation Problem.*
+# Conflict-Aware, Trust-Constrained Knowledge Maintenance for Enterprise RAG
 
 > **Scope note (from the real-data demo):** on EnterpriseRAG-Bench every naturally occurring copy of a fact sits in the *same document* (partial edits); cross-source copies were evaluated with planted copies only. See `docs/VALIDITY_REVIEW.md` §Y.
 
