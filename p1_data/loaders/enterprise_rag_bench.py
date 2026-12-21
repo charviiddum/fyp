@@ -180,7 +180,42 @@ def save_jsonl(path: Path, records: Iterable) -> int:
 
 
 def load_documents_jsonl(path: Path) -> List[ErbDocument]:
+    activate_cache_profile(Path(path).parent)
     return [ErbDocument(**json.loads(l)) for l in Path(path).read_text().splitlines() if l.strip()]
+
+
+def cache_profile(folder: Path) -> Optional[str]:
+    """The extraction profile a cache folder was built for (subset_plan.json), None for EnterpriseRAG-Bench."""
+    plan_path = Path(folder) / "subset_plan.json"
+    if not plan_path.exists():
+        return None
+    try:
+        plan = json.loads(plan_path.read_text())
+    except (json.JSONDecodeError, OSError):
+        return None
+    if plan.get("profile"):
+        return str(plan["profile"])
+    if plan.get("hf_repo") == "Wix/WixQA":          # WixQA caches written before the profile was recorded
+        return "wixqa"
+    return None
+
+
+def activate_cache_profile(folder: Path) -> Optional[str]:
+    """Every --cache-from script loads documents through load_documents_jsonl, so the corpus profile is switched
+    on here: running a WixQA or Handbook cache with the ERB vocabulary by accident silently finds ~10x fewer facts.
+    An explicit KGEVO_CORPUS that disagrees with the cache is an error."""
+    import os
+    prof = cache_profile(folder)
+    if prof is None:
+        return None
+    cur = os.environ.get("KGEVO_CORPUS", "").strip().lower()
+    if cur and cur != prof:
+        raise SystemExit(f"KGEVO_CORPUS={cur!r} but the cache in {folder} was built for profile {prof!r}; "
+                         f"unset KGEVO_CORPUS or set it to {prof!r}")
+    if not cur:
+        os.environ["KGEVO_CORPUS"] = prof
+        print(f"[corpus profile] {prof} (from {folder / 'subset_plan.json'})")
+    return prof
 
 
 def load_questions_jsonl(path: Path) -> List[ErbQuestion]:

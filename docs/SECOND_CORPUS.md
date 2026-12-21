@@ -16,9 +16,9 @@ EnterpriseRAG-Bench (ERB) is LLM-generated, and all of its change events come fr
 ```bash
 # WixQA
 python -m scripts.build_wixqa_cache                                            # -> data/wixqa/
-KGEVO_CORPUS=wixqa python -m scripts.run_erb_audit --from-cache --cache-from data/wixqa --out data/wixqa --e1-cases 100
-KGEVO_CORPUS=wixqa python -m scripts.run_maintenance_eval --cache-from data/wixqa --out data/wixqa_eval --seeds 5
-KGEVO_CORPUS=wixqa python -m scripts.run_native_qa --cache-from data/wixqa --out data/wixqa_qa
+python -m scripts.run_erb_audit --from-cache --cache-from data/wixqa --out data/wixqa --e1-cases 100
+python -m scripts.run_maintenance_eval --cache-from data/wixqa --out data/wixqa_eval --seeds 5
+python -m scripts.run_native_qa --cache-from data/wixqa --out data/wixqa_qa
 
 # GitLab Handbook
 git clone --shallow-since=2023-01-01 --filter=blob:limit=512k --no-checkout --single-branch \
@@ -27,7 +27,7 @@ python -m scripts.build_handbook_cache --repo data/gitlab-handbook --t0 2025-05-
 python -m scripts.run_real_history_eval --cache-from data/ghb --out data/ghb_eval
 ```
 
-`KGEVO_CORPUS` selects an extraction profile (`p2_estimation/corpus_profiles.py`). Unset, extraction is exactly the ERB extractor, so no ERB number changes. The two handbook scripts set `handbook` themselves.
+`KGEVO_CORPUS` selects an extraction profile (`p2_estimation/corpus_profiles.py`). A cache folder switches its own profile on: `load_documents_jsonl` reads it from `subset_plan.json`, and a clashing `KGEVO_CORPUS` is an error. ERB caches have no profile, so extraction there is unchanged. For the Handbook, the profile is chosen when the cache is built (`--profile handbook` or `handbook_lines`). The line-fact results below need `--profile handbook_lines --windows …`; the default builds the typed, single-window cache.
 
 Choose T0 at least ~4 months after the clone's `--shallow-since` date: a shallow clone's first-parent chain starts later than the date given. The handbook repository only received most pages from 2024 onwards (2,620 pages in Dec 2023, 3,146 in Feb 2024), so T0 should not be before 2024-02.
 
@@ -42,19 +42,24 @@ Choose T0 at least ~4 months after the clone's `--shallow-since` date: a shallow
 
 ### WixQA: the headline result replicates on real text
 
-Extraction with the ERB vocabulary: **38 typed facts in 6,216 articles**. With the `wixqa` profile it finds **250 facts**. In a random sample of 14 accepted facts, all were real policy values; one had the wrong unit (`$0.15 CAD` read as USD).
+Extraction with the ERB vocabulary finds **38 typed facts in 6,216 articles**. With the `wixqa` profile it finds **250**. In a random sample of 14 accepted facts, all were real policy values; one had the wrong unit (`$0.15 CAD` read as USD). Runs without the profile are **not valid**. With only 38 facts, FACT_LEVEL has a pool of 6 facts, and the same cases repeat across seeds. A WixQA cache now switches the profile on by itself (from `subset_plan.json`).
 
-Maintenance eval, seeds 11–12, 30 cases per mode per seed, BM25 top-5, extractive reader:
+Maintenance eval, **5 seeds (11–15)**, 30 cases per mode per seed, BM25 top-5, extractive reader:
 
-| Mode (exposed cases) | M0 CRAG | M6 CRAG | M6 − M0 paired (95% CI) | stale answers M0 → M6 | M6 cost / M1 cost |
+| Mode (exposed cases) | M0 CRAG | M6 CRAG | M6 − M0 paired (95% CI) | answers M0 → M6 (correct / stale / refused) | M6 cost / M1 cost |
 |---|---|---|---|---|---|
-| FACT_LEVEL (n = 33) | −0.52 | **+0.45** | **+0.97 (0.67, 1.27)**, p < 0.001 | 23 → 4 | 3.8 / 6,804 |
-| INJECTED (n = 28) | +0.14 | **+0.39** | **+0.25 (0.04, 0.50)**, p = 0.015 | 7 → 2 | 1.7 / 6,804 |
+| FACT_LEVEL (n = 84) | −0.60 | **+0.29** | **+0.88 (0.71, 1.05)**, p < 0.001 | 17/63/0 → 38/8/32 | 3.8 / 6,804 |
+| INJECTED (n = 69) | +0.13 | **+0.39** | **+0.26 (0.13, 0.41)**, p < 0.001 | 32/21/14 → 37/7/22 | 1.9 / 6,804 |
 
-* Full reindex (M1), periodic batch (M2), EraRAG-style (M4) and query-time filtering (M7) all equal M0, as on ERB.
-* Measured action efficacy: UPDATE **0.76** (0.61, 0.88), INVALIDATE **0.39** (0.28, 0.51). This is inside the ERB range (0.67–0.88 / 0.33–0.39).
-* Difference from ERB: on INJECTED, M8 = M6 (on ERB, M8 − M6 = +0.52). Query-time filtering adds nothing here.
-* Natural conflicts: 7 typed conflicts, as on ERB (the "use injection" gate fires on both corpora).
+* **Same pattern as ERB.** Reindexing in any form (M1, M2, M4) and append-only merging (M3) equal or trail M0. Store repair is the only thing that removes stale answers (FACT_LEVEL 63 → 8). The size is close to ERB's (+0.77 there, +0.88 here).
+* **Most of M6's gain on FACT_LEVEL is refusals, not repaired answers.** 32 of 84 cases end refused: M6 invalidates stale copies more often than it can rewrite them. This is the increment-5 pattern on ERB, before intra-document propagation (M6-TR-ID) turned suppressions into rewrites. Running the final M6-TR-ID ablation on WixQA would test whether that transfers.
+* **Threshold baseline:** M5 recovers about a third of the gap (−0.31). M6 − M5 = +0.60 (0.45, 0.75). The increment-6 formulation is weaker (M6 − M6-v1 = +0.11, (0.04, 0.19)).
+* **Query-time filtering is complementary only weakly here.** On INJECTED, M7 = +0.16 vs M0 +0.13, and M8 − M6 = +0.03 (n.s.). On ERB, M8 − M6 = +0.52. WixQA has one source system for most facts, so authority filtering has little to choose between.
+* **Action efficacy** (210 single-action interventions): UPDATE **0.81** (0.73, 0.89), INVALIDATE **0.37** (0.30, 0.43). Both are inside the ERB range (0.67–0.88 / 0.33–0.39).
+* **Memory and the trust gate are inert** (0 precedent hits; M6-ng = M6 in CRAG), as on ERB.
+* **E1 impact estimation** (100 cases): FACT_LEVEL PR-AUC TRACE 0.64, PPR 0.62, BM25 0.53; INJECTED BM25 0.24, TRACE 0.06. The graph estimators help where copies share facts, and lexical search helps for planted chat copies. This is the same split as on ERB.
+* **Native QA retrieval is harder on real questions:** doc_hit@5 is 0.47 (expert-written 0.54, from real dialogues 0.40), vs 0.79 on ERB. State this, because it caps any end-to-end QA number.
+* **Natural conflicts:** 7 typed conflicts, so the "use injection" gate fires, as on ERB.
 
 ### GitLab Handbook: the pipeline runs on real history, but yields few cases
 
@@ -94,6 +99,6 @@ Same 5 windows, both extractors:
 
 ## What this means for the paper
 
-1. **Claim you can add:** the main FACT_LEVEL / INJECTED result replicates on a real enterprise knowledge base (WixQA), with similar effect sizes, costs and action efficacies.
+1. **Claim you can add:** on a real enterprise knowledge base (WixQA, 5 seeds), store repair beats every alternative after a change: FACT_LEVEL +0.88 (0.71, 1.05), n = 84, and INJECTED +0.26 (0.13, 0.41), n = 69. This comes at about 1/2,000 of the cost of a full reindex, with action efficacies inside the ERB range. Caveat: on FACT_LEVEL the gain is mostly stale answers turned into refusals (32/84), not repaired answers.
 2. **On real version history** (GitLab Handbook, line facts, 5 windows): M6 − M0 = +0.36 (0.00, 0.79) on 14 exposed real changes, at about 1/6,000 of the cost of a full reindex. The effect has the same direction as on ERB and WixQA, but the sample is small. The lexicon extractor alone gives only 5 cases.
 3. **Remaining limitation:** most real copies live on differently titled pages, and the extractor's subject comes from the page title. Cross-page matching of subjects is the next step for more cross-document cases.
