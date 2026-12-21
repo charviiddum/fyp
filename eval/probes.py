@@ -48,6 +48,8 @@ class Probe:
 
 
 def _phrase(attribute: str) -> str:
+    if attribute.startswith("ctx_"):             # line facts: the attribute IS the words around the value
+        return attribute[4:].replace("_", " ")
     base, _, q = attribute.partition("_p")
     if attribute.startswith("latency_p") and q.isdigit():
         return f"p{q} latency target"

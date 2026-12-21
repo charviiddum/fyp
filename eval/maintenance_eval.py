@@ -490,7 +490,7 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
                 cost = setup.registry.cost("EMBEDDING", "RE_EMBED")
             else:
                 cost = sum(p.cost for p in plans if p.action != "RETAIN")
-            records.append(CaseRecord(f"s{seed}-{mode[0]}{i:04d}", mode, strat, label, CRAG[label], round(cost, 3),
+            records.append(CaseRecord(case.case_id if cases is not None else f"s{seed}-{mode[0]}{i:04d}", mode, strat, label, CRAG[label], round(cost, 3),
                                       exposed, source_in, n_act, res.answer, len(outcome.conflicts),
                                       ",".join(sorted(d.policy for d in outcome.directives)), outcome.report.status,
                                       sum(1 for inj in case.injected if g.facts_for(inj)),

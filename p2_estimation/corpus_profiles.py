@@ -43,6 +43,8 @@ class CorpusProfile:
     # "within 3 business days" is a deadline in policy text, not a relative change; ERB's policy treats
     # "within" as relative. A profile can drop words from the relative-cue list (only for its own corpus).
     not_relative: FrozenSet[str] = frozenset()
+    # True: vocabulary-free line facts (p2_estimation/line_facts.py) INSTEAD of the lexicon extractor.
+    line_facts: bool = False
 
 
 WIXQA = CorpusProfile(
@@ -99,7 +101,10 @@ HANDBOOK = CorpusProfile(
     not_relative=frozenset({"within"}),
 )
 
-PROFILES: Dict[str, CorpusProfile] = {p.name: p for p in (WIXQA, HANDBOOK)}
+# Real-history variant: every typed value is a fact keyed by the words around it (no attribute lexicon).
+HANDBOOK_LINES = CorpusProfile(name="handbook_lines", attributes={}, allowed_units={}, line_facts=True)
+
+PROFILES: Dict[str, CorpusProfile] = {p.name: p for p in (WIXQA, HANDBOOK, HANDBOOK_LINES)}
 
 
 def active_profile() -> Optional[CorpusProfile]:

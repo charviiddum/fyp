@@ -143,9 +143,35 @@ class TestHandbookHistory(unittest.TestCase):
         recs = run(s, BM25(chunks), n_cases=len(cases), mode=MODE, at=at, strategies=("M0", "M6"), cases=cases,
                    include_v1=False, ablation=False)
         self.assertEqual(len(recs), 2 * len(cases))
+        self.assertEqual({r.case_id for r in recs}, {c.case_id for c in cases})     # records keep the case id
         with self.assertRaises(ValueError):
             run(s, BM25(chunks), n_cases=1, mode="ADVERSARIAL", at=at, cases=cases)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestLineFacts(unittest.TestCase):
+    def _ex(self, text):
+        from p2_estimation.line_facts import LineFactExtractor
+        return [(f.attribute, f.value) for f in LineFactExtractor().extract(
+            text, artifact_id="c", source_id="confluence", domain="g", subject_hint="page")]
+
+    def test_attribute_is_the_words_around_the_value(self):
+        self.assertEqual(self._ex("Up to $340/month for transit"), [("ctx_up_month_transit", "340 USD")])
+        self.assertEqual(self._ex("Up to $350/month for transit"), [("ctx_up_month_transit", "350 USD")])
+        self.assertEqual(self._ex("Due date: 2025-08-01"), [("ctx_due_date", "2025-08-01")])
+
+    def test_rows_versions_and_bare_numbers(self):
+        self.assertEqual(self._ex("Urgent | Emergency | 30 minutes | 4 hours"),
+                         [("ctx_urgent_emergency_1", "30 minutes"), ("ctx_urgent_emergency_2", "4 hours")])
+        self.assertEqual(self._ex("Upgrade from 17.4.1 to 17.5.0 within 3 days"), [("ctx_upgrade_within", "3 days")])
+        self.assertEqual(self._ex("Step 5"), [])
+        self.assertEqual(self._ex("5 days"), [])                       # no context words: no identity
+
+    def test_spans_point_at_the_value(self):
+        from p2_estimation.line_facts import LineFactExtractor
+        text = "intro line\nUp to $340/month for transit"
+        f = LineFactExtractor().extract(text, artifact_id="c", source_id="s", domain="g", subject_hint="p")[0]
+        self.assertEqual(text[f.span[0]:f.span[1]], "$340")
