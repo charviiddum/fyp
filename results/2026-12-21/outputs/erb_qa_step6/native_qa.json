@@ -1,0 +1,282 @@
+{
+  "baseline": {
+    "all": {
+      "n": 258,
+      "doc_hit": 0.8395,
+      "doc_hit_n": 243,
+      "doc_recall": 0.782,
+      "doc_recall_n": 243,
+      "ctx_fact_recall": 0.6201
+    },
+    "basic": {
+      "n": 90,
+      "doc_hit": 0.8667,
+      "doc_recall": 0.8667,
+      "ctx_fact_recall": 0.7635
+    },
+    "completeness": {
+      "n": 9,
+      "doc_hit": 0.8889,
+      "doc_recall": 0.5269,
+      "ctx_fact_recall": 0.7745
+    },
+    "conflicting_info": {
+      "n": 10,
+      "doc_hit": 1.0,
+      "doc_recall": 0.9,
+      "ctx_fact_recall": 0.3229
+    },
+    "constrained": {
+      "n": 17,
+      "doc_hit": 1.0,
+      "doc_recall": 0.9412,
+      "ctx_fact_recall": 0.4627
+    },
+    "high_level": {
+      "n": 6,
+      "ctx_fact_recall": 0.4
+    },
+    "info_not_found": {
+      "n": 9,
+      "ctx_fact_recall": 0.0
+    },
+    "intra_document_reasoning": {
+      "n": 19,
+      "doc_hit": 1.0,
+      "doc_recall": 1.0,
+      "ctx_fact_recall": 0.8421
+    },
+    "miscellaneous": {
+      "n": 10,
+      "doc_hit": 0.9,
+      "doc_recall": 0.9,
+      "ctx_fact_recall": 0.75
+    },
+    "project_related": {
+      "n": 26,
+      "doc_hit": 1.0,
+      "doc_recall": 0.6646,
+      "ctx_fact_recall": 0.618
+    },
+    "semantic": {
+      "n": 62,
+      "doc_hit": 0.5968,
+      "doc_recall": 0.5968,
+      "ctx_fact_recall": 0.5041
+    }
+  },
+  "access": {
+    "engineering": {
+      "pre": {
+        "questions": 258,
+        "answerable": 195,
+        "returned": 5.0,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8615,
+        "ctx_fact_recall": 0.6562
+      },
+      "post": {
+        "questions": 258,
+        "answerable": 195,
+        "returned": 4.066,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8564,
+        "ctx_fact_recall": 0.6334
+      },
+      "none": {
+        "questions": 258,
+        "answerable": 195,
+        "returned": 5.0,
+        "leak_rate": 0.1868,
+        "doc_hit": 0.8564,
+        "ctx_fact_recall": 0.6518
+      }
+    },
+    "sales": {
+      "pre": {
+        "questions": 258,
+        "answerable": 170,
+        "returned": 5.0,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8353,
+        "ctx_fact_recall": 0.633
+      },
+      "post": {
+        "questions": 258,
+        "answerable": 170,
+        "returned": 3.477,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8059,
+        "ctx_fact_recall": 0.5669
+      },
+      "none": {
+        "questions": 258,
+        "answerable": 170,
+        "returned": 5.0,
+        "leak_rate": 0.3047,
+        "doc_hit": 0.8412,
+        "ctx_fact_recall": 0.6387
+      }
+    },
+    "support": {
+      "pre": {
+        "questions": 258,
+        "answerable": 201,
+        "returned": 5.0,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8557,
+        "ctx_fact_recall": 0.6381
+      },
+      "post": {
+        "questions": 258,
+        "answerable": 201,
+        "returned": 4.341,
+        "leak_rate": 0.0,
+        "doc_hit": 0.8557,
+        "ctx_fact_recall": 0.6182
+      },
+      "none": {
+        "questions": 258,
+        "answerable": 201,
+        "returned": 5.0,
+        "leak_rate": 0.1318,
+        "doc_hit": 0.8557,
+        "ctx_fact_recall": 0.6349
+      }
+    }
+  },
+  "router": {
+    "off": {
+      "all": {
+        "n": 258,
+        "doc_hit": 0.8395,
+        "doc_hit_n": 243,
+        "doc_recall": 0.782,
+        "doc_recall_n": 243,
+        "ctx_fact_recall": 0.6201
+      },
+      "basic": {
+        "n": 90,
+        "doc_hit": 0.8667,
+        "doc_recall": 0.8667,
+        "ctx_fact_recall": 0.7635
+      },
+      "completeness": {
+        "n": 9,
+        "doc_hit": 0.8889,
+        "doc_recall": 0.5269,
+        "ctx_fact_recall": 0.7745
+      },
+      "conflicting_info": {
+        "n": 10,
+        "doc_hit": 1.0,
+        "doc_recall": 0.9,
+        "ctx_fact_recall": 0.3229
+      },
+      "constrained": {
+        "n": 17,
+        "doc_hit": 1.0,
+        "doc_recall": 0.9412,
+        "ctx_fact_recall": 0.4627
+      },
+      "high_level": {
+        "n": 6,
+        "ctx_fact_recall": 0.4
+      },
+      "info_not_found": {
+        "n": 9,
+        "ctx_fact_recall": 0.0
+      },
+      "intra_document_reasoning": {
+        "n": 19,
+        "doc_hit": 1.0,
+        "doc_recall": 1.0,
+        "ctx_fact_recall": 0.8421
+      },
+      "miscellaneous": {
+        "n": 10,
+        "doc_hit": 0.9,
+        "doc_recall": 0.9,
+        "ctx_fact_recall": 0.75
+      },
+      "project_related": {
+        "n": 26,
+        "doc_hit": 1.0,
+        "doc_recall": 0.6646,
+        "ctx_fact_recall": 0.618
+      },
+      "semantic": {
+        "n": 62,
+        "doc_hit": 0.5968,
+        "doc_recall": 0.5968,
+        "ctx_fact_recall": 0.5041
+      }
+    },
+    "on": {
+      "all": {
+        "n": 258,
+        "doc_hit": 0.8313,
+        "doc_hit_n": 243,
+        "doc_recall": 0.7722,
+        "doc_recall_n": 243,
+        "ctx_fact_recall": 0.6232
+      },
+      "basic": {
+        "n": 90,
+        "doc_hit": 0.8444,
+        "doc_recall": 0.8444,
+        "ctx_fact_recall": 0.7764
+      },
+      "completeness": {
+        "n": 9,
+        "doc_hit": 0.8889,
+        "doc_recall": 0.5269,
+        "ctx_fact_recall": 0.7301
+      },
+      "conflicting_info": {
+        "n": 10,
+        "doc_hit": 1.0,
+        "doc_recall": 0.85,
+        "ctx_fact_recall": 0.3029
+      },
+      "constrained": {
+        "n": 17,
+        "doc_hit": 1.0,
+        "doc_recall": 0.9412,
+        "ctx_fact_recall": 0.4588
+      },
+      "high_level": {
+        "n": 6,
+        "ctx_fact_recall": 0.4
+      },
+      "info_not_found": {
+        "n": 9,
+        "ctx_fact_recall": 0.0
+      },
+      "intra_document_reasoning": {
+        "n": 19,
+        "doc_hit": 1.0,
+        "doc_recall": 1.0,
+        "ctx_fact_recall": 0.8684
+      },
+      "miscellaneous": {
+        "n": 10,
+        "doc_hit": 0.9,
+        "doc_recall": 0.9,
+        "ctx_fact_recall": 0.75
+      },
+      "project_related": {
+        "n": 26,
+        "doc_hit": 1.0,
+        "doc_recall": 0.6694,
+        "ctx_fact_recall": 0.6148
+      },
+      "semantic": {
+        "n": 62,
+        "doc_hit": 0.5968,
+        "doc_recall": 0.5968,
+        "ctx_fact_recall": 0.5022
+      }
+    }
+  }
+}

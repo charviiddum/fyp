@@ -1,0 +1,163 @@
+note: Calibrated 2026-12-21T18:25:56 on DEV data only (data/erb). Freeze for held-out
+  runs.
+values:
+  trust_gate_resolution: 0.345
+  num_tol: 0.01
+  context_blocking: 0.4
+  minhash_duplicate: 0.5
+  semantic_duplicate: 0.9
+  containment_edge: 0.3
+  containment_estimator: 0.3
+  anchor: 0.8
+  edit_focus_k: 3
+  similarity_link: 0.8
+  entity_resolution: 0.8
+provenance:
+  trust_gate_resolution:
+    how: prior
+    reason: skipped (--skip-trust)
+  num_tol:
+    how: prior
+    reason: 'adjudicated false conflicts are subject errors, not near-equal values:
+      no signal for a tolerance'
+  context_blocking:
+    how: prior
+    reason: no labelled title-fallback pairs; adjudicate context-blocked pairs first
+  minhash_duplicate:
+    how: prior
+    reason: no labelled natural duplicates (ERB has ~2)
+  semantic_duplicate:
+    how: prior
+    reason: no labelled natural duplicates; needs bge + a labelled link sample
+  containment_edge:
+    how: calibrated (tied)
+    tied_to: containment_estimator
+    reason: same measure and data; a separate objective needs labelled natural links
+  containment_estimator:
+    how: calibrated
+    data: cross-source benchmark DEV split, UPDATE, seed 11, 100 cases
+    objective: 'knee: min added pool s.t. recall >= (1-0.02) x best'
+    grid: &id001
+    - 0.2
+    - 0.3
+    - 0.4
+    - 0.5
+    - 0.6
+    - 0.7
+    - 0.8
+    - 0.9
+    recall:
+    - 0.9733
+    - 0.9617
+    - 0.9142
+    - 0.8567
+    - 0.7288
+    - 0.593
+    - 0.448
+    - 0.319
+    added_candidates:
+    - 2.26
+    - 2.22
+    - 2.06
+    - 1.87
+    - 1.45
+    - 1.01
+    - 0.53
+    - 0.11
+    chosen: 0.3
+  anchor:
+    how: calibrated
+    data: cross-source benchmark DEV split, UPDATE, seed 11, 100 cases
+    objective: 'knee: min added pool s.t. recall >= (1-0.02) x best'
+    grid: *id001
+    recall:
+    - 0.5673
+    - 0.5673
+    - 0.5673
+    - 0.5673
+    - 0.5673
+    - 0.5673
+    - 0.564
+    - 0.564
+    added_candidates:
+    - 130.28
+    - 71.68
+    - 6.18
+    - 4.7
+    - 4.06
+    - 1.1
+    - 0.96
+    - 0.96
+    chosen: 0.8
+  edit_focus_k:
+    how: calibrated
+    data: cross-source benchmark DEV split, UPDATE, seed 11, 100 cases
+    objective: knee (tolerance 0.02)
+    grid:
+    - 1
+    - 2
+    - 3
+    - 5
+    - 10
+    - 20
+    - 50
+    recall:
+    - 0.5093
+    - 0.748
+    - 0.9933
+    - 0.9967
+    - 1.0
+    - 1.0
+    - 1.0
+    added_candidates:
+    - 0.75
+    - 1.54
+    - 2.34
+    - 3.74
+    - 7.86
+    - 16.61
+    - 30.07
+    chosen: 3
+  similarity_link:
+    how: prior
+    reason: needs bge embeddings + the labelled link sample
+  entity_resolution:
+    how: calibrated
+    data: alias benchmark DEV entities (207), seed 11
+    objective: max DEV pairwise F1 of the deployed resolver (prior weights); ties
+      -> nearest 0.5
+    grid:
+    - 0.3
+    - 0.4
+    - 0.5
+    - 0.6
+    - 0.7
+    - 0.8
+    - 0.9
+    f1:
+    - 0.7328
+    - 0.8157
+    - 0.8187
+    - 0.8321
+    - 0.838
+    - 0.8391
+    - 0.7979
+    chosen: 0.8
+    reference_f1_if_weights_refit:
+    - 0.8106
+    - 0.8212
+    - 0.8289
+    - 0.8336
+    - 0.8462
+    - 0.8528
+    - 0.8719
+    fitted_weights:
+    - -0.1953
+    - 21.0255
+    - 0.4492
+    - 8.303
+    - 0.0
+    - -9.112
+    - 0.0
+    - 0.0
+    fitted_bias: -9.1084

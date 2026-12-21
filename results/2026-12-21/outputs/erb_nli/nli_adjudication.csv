@@ -1,0 +1,74 @@
+p_contradiction,jaccard,chunk_a,sentence_a,chunk_b,sentence_b,"label (1 = real contradiction, 0 = not)"
+0.9999,0.333,dsid_0010c1fa777e49dca87b2e0538e503ce#c1,Asha (Partnerships): Quick checklist: 1) Priya open PR w/ fallback + telemetry.,dsid_a85f8334e19e4d2c89625a56c3b58c9a#c1,"Emma (Partnerships): Checklist for us (quick):
+```",
+0.9999,0.2,dsid_00162bf8504840c595d6b1bcccbe1504#c0,Emily Carter: Quick sync — marketplace go-live is next Wednesday 03:00 UTC.,dsid_a85f8334e19e4d2c89625a56c3b58c9a#c2,Raj (Marketing): Timeline ask: marketplace listing drops next Wednesday.,
+0.9998,0.2,dsid_001bb11a12af43f3b5afa765a75329b3#c0,"# rollback runtime
+/deploy rollback --service runtime --to v3.15.9 --reason ""mux-routing regressions""",dsid_a797e5e1ecd24507859fbec47f0fca9f#c0,"Command: `/deploy start --service runtime --version v2.3.0 --canary 2%`
+leo: runtime: LGTM on perf tests.",
+0.9998,0.2,dsid_001bb11a12af43f3b5afa765a75329b3#c1,"# rollback runtime
+/deploy rollback --service runtime --to v3.15.9 --reason ""mux-routing regressions""",dsid_a797e5e1ecd24507859fbec47f0fca9f#c0,"Command: `/deploy start --service runtime --version v2.3.0 --canary 2%`
+leo: runtime: LGTM on perf tests.",
+0.9998,0.2,dsid_00162bf8504840c595d6b1bcccbe1504#c0,Emily Carter: Quick sync — marketplace go-live is next Wednesday 03:00 UTC.,dsid_99a4e3ce3b234174ac17102fa93b6566#c0,Marco: Quick sync — partner microtrack at Atlas Summit next Tue.,
+0.9998,0.286,dsid_000d1cc0450846a1ac161263e03f0b00#c0,"Notes: last deploy 04:30 UTC, 95th latency for model-x ~ +2% but autoscale healthy.",dsid_0e008038ed604a8d99f71ffc2aec8931#c0,"Leaving notes: last deploy at 18:12 UTC (eng-releases/deploy-batch-42), no errors.",
+0.9998,0.214,dsid_7526298179224f5e8edd75ffb06a36d1#c0,sarah_sales: @mike_se quick sync — FinServX looking at an enterprise commit + 6-week POC.,dsid_d43abb6f9e0e48f58ce56fae9f80b658#c0,joanne: Quick sync - BetaCorp POC blocked.,
+0.9998,0.211,dsid_981f4a0281054f9aaaec7887156eebc4#c5,- 2026-02-20 — Added capacity knobs and CLI examples (review: Liam O'Connor).,dsid_b837e1140d1a4c3d8efd2f42d9b6a799#c7,Priya Natarajan (author): Updated the capacity table + CLI examples to shared-burst-v2 and added a changelog entry dated 2026-03-16.,
+0.9998,0.308,dsid_94283fe70f2f4ef2b490544687f4c2b7#c5,- 2026-12-10: Added packaging integrity controls (Marcus Chen review).,dsid_b53c59f072de44fcb2d41dc95bdc3803#c5,- 2025-06-01: Added Data Residency Matrix and SLOs (review: Marcus Chen).,
+0.9998,0.214,dsid_03042cec7a2344769bca5a624091092e#c1,- `SlowDown` / throttling: increase connector backoff; ask customer to review destination limits.,dsid_b96ce0f550a9437e902636a7628160ca#c1,"## 4) Validate destination objects
+Ask CS to coordinate customer confirmation.",
+0.9998,0.214,dsid_03042cec7a2344769bca5a624091092e#c2,- `SlowDown` / throttling: increase connector backoff; ask customer to review destination limits.,dsid_b96ce0f550a9437e902636a7628160ca#c1,"## 4) Validate destination objects
+Ask CS to coordinate customer confirmation.",
+0.9998,0.333,dsid_23c10bc09bb345d987d7464224247263#c4,"Event-specific fields (additions)
+For optimization_config.version.created",dsid_5efc026a36144721a82af3dfb2dcdea8#c3,- Emitted when an immutable config version is created.,
+0.9998,0.333,dsid_23c10bc09bb345d987d7464224247263#c4,"Event-specific fields (additions)
+For optimization_config.version.created",dsid_5efc026a36144721a82af3dfb2dcdea8#c4,- Emitted when an immutable config version is created.,
+0.9998,0.231,dsid_10559147d3014931898864f22c311e47#c7,- A: Hosted: standard support with published uptime targets.,dsid_1214ee9ab5e44de487c800f7a4771d7d#c6,Dedicated: SLA-backed uptime and latency targets; response and escalation per enterprise support tier.,
+0.9998,0.2,dsid_0090fb58d99a48808fd5feb476875580#c0,"Jordan (People Ops): Thanks for flagging, Alex.",dsid_60e8a2b11f494540b52ef59f5257bd30#c1,Devon (People Ops): Thanks everyone — appreciate quick turn here so we stay compliant. :heart:,
+0.9998,0.2,dsid_1d951dd4e7b145638cb7c4a7ac07d370#c1,- Jessica: draft CAIQ responses + evidence bundle (EOD Tue),dsid_7a007a1e7cdd42bcbdfa6bf0ce6b14d7#c1,- mike-sales: include 40h SE + credits 1200-1600 in SOW draft (due EOD Tue),
+0.9997,0.231,dsid_5d8b5110df3244d3a70a0f8d8f2a6fac#c0,Alice M.: Heads-up — I'm planning to cut release/1.12 tomorrow morning.,dsid_7c0157af909c4a6190e00e1fc6b92b73#c0,jake: Quick pre-release check — planning to publish v1.14.0 tomorrow morning (UTC).,
+0.9997,0.214,dsid_36cbf628074b414f9cd434274b467056#c0,Leah (People Ops): Thanks Ivy.,dsid_60e8a2b11f494540b52ef59f5257bd30#c1,Devon (People Ops): Thanks everyone — appreciate quick turn here so we stay compliant. :heart:,
+0.9997,0.214,dsid_03e22d519f9b40a5ac61a03e5c4620d3#c0,- Start end-to-end integration test: console -> control plane -> router -> decision event viewer.,dsid_7fc490f8522b486c8f4b665d5189066c#c0,- Start integration with runtime router (read-only evaluation).,
+0.9997,0.214,dsid_43b297bf5d1d40ce8beb5989a6f876c9#c0,Alex Kim: Anyone up for pickup soccer this Saturday?,dsid_d1d341864dcf4af9877d3dcd91e448bc#c0,Alex Kim: Anyone up for an office foosball tournament this Friday? :trophy: We could do a quick bracket at lunch.,
+0.9997,0.211,dsid_1cf752a63aa14ad6a509b8b0aacf811c#c1,"# kv-cache miss rate
+sum(rate(kv_cache_miss_total[5m])) by (model)
+```
+anya: can we add per-route per-model p99 panels to the Alerting dashboard?",dsid_69527d2329dc461196d1774f9664970d#c3,- add `sum(rate(requests_total[15m])) > 200` as a condition,
+0.9997,0.211,dsid_1cf752a63aa14ad6a509b8b0aacf811c#c2,"# kv-cache miss rate
+sum(rate(kv_cache_miss_total[5m])) by (model)
+```
+anya: can we add per-route per-model p99 panels to the Alerting dashboard?",dsid_69527d2329dc461196d1774f9664970d#c3,- add `sum(rate(requests_total[15m])) > 200` as a condition,
+0.9997,0.2,dsid_0d7ec9095f1b41fba11cca1c8887bc2c#c1,Maria CSM: I'll collate slides and send final deck by Fri 1800 PT.,dsid_464ff91aa0b642118f151f9e5901adc4#c1,"5) Alyssa — finalize QBR deck and send to AM by EOD Fri
+Alyssa Chen: Perfect.",
+0.9997,0.214,dsid_001af01d1513408295df6eafe7c1f247#c0,alex_cs: Heads-up: Nebula reserved pool onboarding is scheduled for Tue.,dsid_464ff91aa0b642118f151f9e5901adc4#c0,Alyssa Chen: Quick heads-up — NovaHealth QBR scheduled for Tue 10am PT.,
+0.9997,0.375,dsid_23c10bc09bb345d987d7464224247263#c1,5. optimization_config.version.deleted (NOTE: do we allow this?),dsid_5efc026a36144721a82af3dfb2dcdea8#c3,- `optimization_config_version_id` = newly created version.,
+0.9997,0.375,dsid_23c10bc09bb345d987d7464224247263#c1,5. optimization_config.version.deleted (NOTE: do we allow this?),dsid_5efc026a36144721a82af3dfb2dcdea8#c4,- `optimization_config_version_id` = newly created version.,
+0.9997,0.214,dsid_0e47679a4c5249ce944eaa59e3d67813#c9,"## Reason codes and explainability
+We emit structured reason codes for “why this profile was selected”, with cardinality controls.",dsid_dbacebbfca96474a91249e74e54605be#c1,- Troubleshoot “why did my effective profile change?” (reason codes / overload mode).,
+0.9997,0.444,dsid_43b297bf5d1d40ce8beb5989a6f876c9#c0,Jordan Lee: Maybe bring a small first-aid kit?,dsid_65582a0ef4ac42c290320bc81ad756a8#c0,Priya Patel: I'll bring a small first-aid kit.,
+0.9997,0.235,dsid_7526298179224f5e8edd75ffb06a36d1#c0,sarah_sales: @mike_se quick sync — FinServX looking at an enterprise commit + 6-week POC.,dsid_c59296b0d7c0440bbc6a7492e0f5ec4f#c0,anna (sales): Quick sync: NordBank signed the NDA and wants a 3-week POC.,
+0.9997,0.231,dsid_004f4c269a3b462aac7327794c2302fb#c1,"Marta - People Ops: draft accommodation template we can use (quick):
+```
+Accommodation plan (draft):",dsid_c2cef0a8079e48449305520859c1d3e8#c0,Elena (People Ops): Committed = what they plan to deliver this quarter.,
+0.9997,0.231,dsid_004f4c269a3b462aac7327794c2302fb#c1,"Marta - People Ops: draft accommodation template we can use (quick):
+```
+Accommodation plan (draft):",dsid_c2cef0a8079e48449305520859c1d3e8#c1,Elena (People Ops): Committed = what they plan to deliver this quarter.,
+0.9997,0.2,dsid_004260b1b2e7489b9f3c7110dc924c05#c1,- Sam: create tracker and include recurring_pattern column (due EOD Thu),dsid_37d4051aabd8468bac43c0cf458efe6b#c1,- Sam to draft postmortem and link runbook gaps (due EOD),
+0.9997,0.2,dsid_004260b1b2e7489b9f3c7110dc924c05#c1,- Sam: create tracker and include recurring_pattern column (due EOD Thu),dsid_37d4051aabd8468bac43c0cf458efe6b#c2,- Sam to draft postmortem and link runbook gaps (due EOD),
+0.9997,0.333,dsid_00496755722549c9bc08ee565083392b#c0,Need shipping addresses by Apr 20.,dsid_99a4e3ce3b234174ac17102fa93b6566#c0,Need final recipient list + shipping addresses by Thu EOD.,
+0.9997,0.3,dsid_8116cb3e580543d7bde1c57df351a3f3#c0,"- Eng: Alex Martinez (control plane), Maya Srinivasan (console), Jordan Blake (solutions), Rishi Malhotra (customer success)",dsid_a134a3fd3c244a52a8d3e1ff515fdf58#c0,"- Eng: Alex Martinez (platform), Connor OBrien (runtime routing), Maya Srinivasan (console)",
+0.9996,0.2,dsid_5bb8a925b2414de78011566238f8e4a8#c5,- 2025-04-22: Security review added emergency access flow (Daniel Kim).,dsid_e3e904223b4c4b01b6a0f396208aaa1d#c6,- 2025-02-12: Vendor onboarding tightened; added quarterly access review automation.,
+0.9996,0.2,dsid_5bb8a925b2414de78011566238f8e4a8#c5,- 2025-04-22: Security review added emergency access flow (Daniel Kim).,dsid_e3e904223b4c4b01b6a0f396208aaa1d#c7,- 2025-02-12: Vendor onboarding tightened; added quarterly access review automation.,
+0.9996,0.6,dsid_2f9c99fc8ec74495b4b08c49a6083ba8#c1,- `timestamp`: RFC3339 timestamp of original request,dsid_834de01417d04878b4257f0f03ccbb88#c1,- timestamp: ISO timestamp of original request,
+0.9996,0.6,dsid_2f9c99fc8ec74495b4b08c49a6083ba8#c2,- `timestamp`: RFC3339 timestamp of original request,dsid_834de01417d04878b4257f0f03ccbb88#c1,- timestamp: ISO timestamp of original request,
+0.9996,0.214,dsid_49fa5cfd95624dbeb6eaa535f9959470#c6,- 2025-12-10: Initial version drafted for hot-route protection MVP (enterprise vs best-effort split).,dsid_b744eb9c29304d0b8cccd439bccd74d5#c1,2) **Hot-route protection — Enterprise SLO detail (Per route group)**,
+0.9996,0.214,dsid_49fa5cfd95624dbeb6eaa535f9959470#c7,- 2025-12-10: Initial version drafted for hot-route protection MVP (enterprise vs best-effort split).,dsid_b744eb9c29304d0b8cccd439bccd74d5#c1,2) **Hot-route protection — Enterprise SLO detail (Per route group)**,
+0.9996,0.2,dsid_113f5cc6931640c3b82adcc07142d829#c2,"- Console: Guided migration wizard (preview, cost estimate, staging run, apply, rollback).",dsid_db1c1f64721b468dafb35c2e0080a8f8#c3,Run Estimate Engine to generate cost + SLO risk.,
+0.9996,0.2,dsid_113f5cc6931640c3b82adcc07142d829#c4,Run Estimate Engine to generate cost + SLO risk.,dsid_db1c1f64721b468dafb35c2e0080a8f8#c1,"- Console: Guided migration wizard (preview, cost estimate, staging run, apply, rollback).",
+0.9996,0.308,dsid_f877499fe0e946199ceb2486f0ad5ec3#c5,- `redwoodctl runtime-config set --pool <POOL_NAME> kv.compaction.budget_bytes_per_step=33554432`,dsid_f8b651a683044ad8964f34f881c63152#c2,- `kv.compaction.budget_bytes_per_step = 268435456` (256 MiB),
+0.9996,0.308,dsid_f877499fe0e946199ceb2486f0ad5ec3#c6,- `redwoodctl runtime-config set --pool <POOL_NAME> kv.compaction.budget_bytes_per_step=33554432`,dsid_f8b651a683044ad8964f34f881c63152#c2,- `kv.compaction.budget_bytes_per_step = 268435456` (256 MiB),
+0.9996,0.25,dsid_0008601832f64605b3b43b7715d837b5#c1,Closing thread for now. :white_check_mark:,dsid_90de1a2f172a4a998d04c36f940d323a#c0,Post any anomalies here and tag @oncall if customer-impacting. :white_check_mark:,
+0.9996,0.227,dsid_113f5cc6931640c3b82adcc07142d829#c0,- Billing dual-metering window reduced from 60 days to 45 days (Finance + Billing Eng) to reduce reconciliation tail.,dsid_db1c1f64721b468dafb35c2e0080a8f8#c1,"- Billing engine must support dual-metering window for up to 60 days: customers pay both legacy and new bundle for reconciliation, with credits applied automatically.",
+0.9996,0.273,dsid_00270ceea7fb4f91ae54bdd58e91f4ae#c0,"Will post detailed numbers.
+deploybot: Change window scheduled at 1729999999 (02:00 UTC).",dsid_d086079f04d74ff3a221fe164b628941#c0,Change window 2026-03-20 18:00-19:00 UTC.,
+0.9996,0.214,dsid_003467bfe54e4c2c9ac0033b721761c3#c0,maya: Starting a Terraform apply for multi-region IAM changes during the 04:00-06:00 UTC change window.,dsid_8b0d7470cca24153a9542e284ca85936#c0,Change window 02:00-03:00 UTC (overnight).,
+0.9996,0.214,dsid_008f8527c3aa4d76a0ed0d385a684958#c1,"Bench by cafe reserved and labeled ""Guest: Mei"".
+marta (People Ops): Awesome all thanks.",dsid_0090fb58d99a48808fd5feb476875580#c0,"Jordan (People Ops): Thanks for flagging, Alex.",

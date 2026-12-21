@@ -1,0 +1,28 @@
+{
+  "edges_by_type": {
+    "CITES": 100,
+    "CONTAINS": 62,
+    "DUPLICATES": 2,
+    "EMBEDS": 22507,
+    "PARENT_OF": 22507
+  },
+  "cross_document": {
+    "CITES": 0,
+    "CONTAINS": 62,
+    "DUPLICATES": 2,
+    "SAME_ENTITY": 0,
+    "SIMILAR_TO": 0
+  },
+  "chunks": 22507,
+  "edges_per_chunk": {
+    "DUPLICATES": 0.0002,
+    "CITES": 0.0,
+    "CONTAINS": 0.0055,
+    "SIMILAR_TO": 0.0,
+    "SAME_ENTITY": 0.0
+  },
+  "seconds": {
+    "CONTAINS": 17.91,
+    "SAME_ENTITY": 0.002
+  }
+}

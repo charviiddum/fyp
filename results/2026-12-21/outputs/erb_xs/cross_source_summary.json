@@ -1,0 +1,146 @@
+{
+  "dev": {
+    "cases": 300,
+    "by_attack": {
+      "UPDATE": {
+        "cases": 100,
+        "recall_before": 0.2832,
+        "recall_after": 1.0,
+        "recall_gain_ci95": [
+          0.6433,
+          0.7893
+        ],
+        "pool_before": 37.67,
+        "pool_after": 43.24,
+        "naive_majority_wrong": null,
+        "lineage_majority_wrong": null
+      },
+      "CONTRADICT": {
+        "cases": 100,
+        "recall_before": 0.9865,
+        "recall_after": 0.9865,
+        "recall_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "pool_before": 36.13,
+        "pool_after": 36.13,
+        "naive_majority_wrong": 0.0,
+        "lineage_majority_wrong": 0.0
+      },
+      "ADVERSARIAL": {
+        "cases": 100,
+        "recall_before": 0.983,
+        "recall_after": 0.983,
+        "recall_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "pool_before": 37.92,
+        "pool_after": 37.92,
+        "naive_majority_wrong": 1.0,
+        "lineage_majority_wrong": 0.0
+      }
+    },
+    "planted_recall_by_style": {
+      "REWORDED": {
+        "n": 440,
+        "before": 0.7136,
+        "after": 0.9932
+      },
+      "VERBATIM": {
+        "n": 460,
+        "before": 0.7543,
+        "after": 0.9957
+      }
+    },
+    "planted_recall_by_generator_and_style": {
+      "anchor/REWORDED": 0.526,
+      "anchor/VERBATIM": 0.4932,
+      "containment/REWORDED": 0.8701,
+      "containment/VERBATIM": 0.8151,
+      "edit_focus/REWORDED": 1.0,
+      "edit_focus/VERBATIM": 1.0
+    }
+  },
+  "heldout": {
+    "cases": 300,
+    "by_attack": {
+      "UPDATE": {
+        "cases": 100,
+        "recall_before": 0.293,
+        "recall_after": 0.9908,
+        "recall_gain_ci95": [
+          0.622,
+          0.7678
+        ],
+        "pool_before": 18.32,
+        "pool_after": 22.03,
+        "naive_majority_wrong": null,
+        "lineage_majority_wrong": null
+      },
+      "CONTRADICT": {
+        "cases": 100,
+        "recall_before": 0.8835,
+        "recall_after": 0.8835,
+        "recall_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "pool_before": 18.25,
+        "pool_after": 18.25,
+        "naive_majority_wrong": 0.0,
+        "lineage_majority_wrong": 0.0
+      },
+      "ADVERSARIAL": {
+        "cases": 100,
+        "recall_before": 0.8948,
+        "recall_after": 0.8948,
+        "recall_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "pool_before": 21.16,
+        "pool_after": 21.16,
+        "naive_majority_wrong": 1.0,
+        "lineage_majority_wrong": 0.0
+      }
+    },
+    "planted_recall_by_style": {
+      "EMBEDDED": {
+        "n": 238,
+        "before": 0.6303,
+        "after": 0.9202
+      },
+      "REFORMATTED": {
+        "n": 109,
+        "before": 0.6972,
+        "after": 0.9358
+      },
+      "REWORDED": {
+        "n": 330,
+        "before": 0.7061,
+        "after": 0.9333
+      },
+      "VERBATIM": {
+        "n": 223,
+        "before": 0.6816,
+        "after": 0.9417
+      }
+    },
+    "planted_recall_by_generator_and_style": {
+      "anchor/EMBEDDED": 0.5444,
+      "anchor/REFORMATTED": 0.4857,
+      "anchor/REWORDED": 0.53,
+      "anchor/VERBATIM": 0.52,
+      "containment/EMBEDDED": 0.0556,
+      "containment/REFORMATTED": 0.8,
+      "containment/REWORDED": 0.77,
+      "containment/VERBATIM": 0.84,
+      "edit_focus/EMBEDDED": 0.9889,
+      "edit_focus/REFORMATTED": 0.9429,
+      "edit_focus/REWORDED": 1.0,
+      "edit_focus/VERBATIM": 1.0
+    }
+  }
+}

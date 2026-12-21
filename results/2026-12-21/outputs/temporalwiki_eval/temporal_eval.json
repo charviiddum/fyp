@@ -1,0 +1,313 @@
+{
+  "cardinality_multi_valued": [
+    "academic degree",
+    "academic major",
+    "applies to part",
+    "author",
+    "award received",
+    "board member",
+    "calculated from",
+    "candidate",
+    "cast member",
+    "chairperson",
+    "character role",
+    "characters",
+    "chief executive officer",
+    "child",
+    "coach of sports team",
+    "collection creator",
+    "color",
+    "composer",
+    "conflict",
+    "connecting service",
+    "connects with",
+    "contains administrative territorial entity",
+    "content descriptor",
+    "country",
+    "country for sport",
+    "country of citizenship",
+    "criterion used",
+    "depicted by",
+    "depicts",
+    "developer",
+    "different from",
+    "direction",
+    "direction relative to location",
+    "director / manager",
+    "distribution format",
+    "doctoral advisor",
+    "educated at",
+    "employer",
+    "enemy of",
+    "ethnic group",
+    "facet of",
+    "field of work",
+    "follows",
+    "for work",
+    "founded by",
+    "funder",
+    "genre",
+    "given name",
+    "has part",
+    "has parts of the class",
+    "has quality",
+    "has works in the collection",
+    "has written for",
+    "head coach",
+    "head of state",
+    "headquarters location",
+    "host",
+    "indigenous to",
+    "inflows",
+    "influenced by",
+    "instance of",
+    "instrument",
+    "instrumentation",
+    "interested in",
+    "item operated",
+    "kinship to subject",
+    "language of work or name",
+    "language used",
+    "languages spoken written or signed",
+    "league",
+    "located in or next to body of water",
+    "located in the administrative territorial entity",
+    "located in/on physical feature",
+    "location",
+    "lyrics by",
+    "made from material",
+    "main subject",
+    "medical condition",
+    "member of",
+    "member of political party",
+    "member of sports team",
+    "military branch",
+    "military rank",
+    "narrative location",
+    "native language",
+    "noble title",
+    "notable work",
+    "occupation",
+    "of",
+    "operating area",
+    "operating system",
+    "operator",
+    "original language of film or tv show",
+    "owned by",
+    "owner of",
+    "parent organization",
+    "part of",
+    "partially coincident with",
+    "participant",
+    "participant in",
+    "place of birth",
+    "place of publication",
+    "platform",
+    "position held",
+    "present in work",
+    "product or material produced",
+    "published in",
+    "publisher",
+    "relative",
+    "replaced by",
+    "replaces",
+    "represents",
+    "residence",
+    "results",
+    "set in environment",
+    "set in period",
+    "shares border with",
+    "sibling",
+    "signatory",
+    "significant event",
+    "significant person",
+    "sourcing circumstances",
+    "sport",
+    "sports discipline competed in",
+    "spouse",
+    "stage reached",
+    "student",
+    "student of",
+    "subject has role",
+    "subsidiary",
+    "successful candidate",
+    "symbol represents",
+    "taxon range",
+    "taxon synonym",
+    "terminus location",
+    "towards",
+    "tracklist",
+    "unmarried partner",
+    "use",
+    "uses",
+    "voice actor",
+    "work location",
+    "writing system"
+  ],
+  "naive_pairs": 12,
+  "functional_pairs": 0,
+  "results": [
+    {
+      "additions": 146,
+      "events": 146,
+      "background_facts": 116,
+      "same_key_facts": 6,
+      "control_facts": 110,
+      "same_key_multi_valued": 6,
+      "strategies": {
+        "M0": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {},
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6": {
+          "new_retrievable": 0.8699,
+          "same_key_retained": 0.0,
+          "same_key_retained_multi_valued": 0.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146,
+              "INVALIDATE": 56
+            },
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6+card": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146
+            },
+            "errors": [],
+            "lag": 0
+          }
+        }
+      }
+    },
+    {
+      "additions": 146,
+      "events": 146,
+      "background_facts": 116,
+      "same_key_facts": 6,
+      "control_facts": 110,
+      "same_key_multi_valued": 6,
+      "strategies": {
+        "M0": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {},
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6": {
+          "new_retrievable": 0.8699,
+          "same_key_retained": 0.0,
+          "same_key_retained_multi_valued": 0.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146,
+              "INVALIDATE": 56
+            },
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6+card": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146
+            },
+            "errors": [],
+            "lag": 0
+          }
+        }
+      }
+    },
+    {
+      "additions": 146,
+      "events": 146,
+      "background_facts": 116,
+      "same_key_facts": 6,
+      "control_facts": 110,
+      "same_key_multi_valued": 6,
+      "strategies": {
+        "M0": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {},
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6": {
+          "new_retrievable": 0.8699,
+          "same_key_retained": 0.0,
+          "same_key_retained_multi_valued": 0.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146,
+              "INVALIDATE": 56
+            },
+            "errors": [],
+            "lag": 0
+          }
+        },
+        "M6+card": {
+          "new_retrievable": 0.9932,
+          "same_key_retained": 1.0,
+          "same_key_retained_multi_valued": 1.0,
+          "same_key_retained_functional": null,
+          "controls_retained": 1.0,
+          "worker": {
+            "processed": 146,
+            "actions": {
+              "RE_EMBED": 146
+            },
+            "errors": [],
+            "lag": 0
+          }
+        }
+      }
+    }
+  ]
+}

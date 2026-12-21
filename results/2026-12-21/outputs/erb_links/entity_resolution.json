@@ -1,0 +1,76 @@
+{
+  "systems": {
+    "exact": {
+      "precision": 1.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 3190,
+      "mentions": 1696
+    },
+    "normalised": {
+      "precision": 1.0,
+      "recall": 0.6,
+      "f1": 0.75,
+      "tp": 1914,
+      "fp": 0,
+      "fn": 1276,
+      "mentions": 1696
+    },
+    "prior": {
+      "precision": 0.9962,
+      "recall": 0.7451,
+      "f1": 0.8526,
+      "tp": 2377,
+      "fp": 9,
+      "fn": 813,
+      "mentions": 1696
+    },
+    "fitted": {
+      "precision": 0.9152,
+      "recall": 0.8157,
+      "f1": 0.8626,
+      "tp": 2602,
+      "fp": 241,
+      "fn": 588,
+      "mentions": 1696
+    }
+  },
+  "dev": {
+    "bases": 207,
+    "mentions": 1769,
+    "train_pairs": 102402,
+    "positives": 3310
+  },
+  "test": {
+    "bases": 193,
+    "mentions": 1696,
+    "gold_pairs": 3190,
+    "blocking_recall": 0.9881,
+    "candidate_pairs": 91812,
+    "skipped_blocks": 2
+  },
+  "threshold": 0.8,
+  "fitted_weights": [
+    -0.132,
+    22.016,
+    0.948,
+    5.829,
+    0.0,
+    -9.346,
+    0.0,
+    0.0
+  ],
+  "corpus": {
+    "mentions": 1020,
+    "entities": 1020,
+    "multi_mention_entities": 0,
+    "examples": {},
+    "blocking": {
+      "mentions": 1020,
+      "candidate_pairs": 37741,
+      "skipped_blocks": 1
+    }
+  }
+}

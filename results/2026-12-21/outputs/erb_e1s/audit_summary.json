@@ -1,0 +1,83 @@
+{
+  "documents": 5000,
+  "chunks": 22507,
+  "dated_document_share": 0.022,
+  "by_source": {
+    "confluence": 1000,
+    "fireflies": 250,
+    "github": 250,
+    "gmail": 500,
+    "google_drive": 1000,
+    "hubspot": 250,
+    "jira": 500,
+    "linear": 500,
+    "slack": 750
+  },
+  "by_domain": {
+    "infra_sre": 3340,
+    "billing_pricing": 615,
+    "customer_success": 143,
+    "security_compliance": 550,
+    "sales": 176,
+    "general": 176
+  },
+  "facts": 1877,
+  "typed_fact_share": 1.0,
+  "duplicate_candidates": 20093,
+  "duplicate_edges": 2,
+  "semantic_duplicate_edges": 0,
+  "cite_edges": 100,
+  "conflicts": 11,
+  "supersessions": 0,
+  "conflict_clusters": 5,
+  "largest_cluster_pairs": 6,
+  "conflicts_by_kind": {
+    "NUMERIC_MISMATCH": 11
+  },
+  "conflicts_by_attribute": {
+    "rate_limit": 6,
+    "latency_p99": 2,
+    "retention": 1,
+    "latency_p95": 1,
+    "discount": 1
+  },
+  "conflicts_by_source_pair": {
+    "confluence|google_drive": 8,
+    "confluence|confluence": 2,
+    "confluence|linear": 1
+  },
+  "conflicts_with_exposure": 2,
+  "kii": 0.00661,
+  "intra_document_conflicts_excluded": 272,
+  "cross_doc_dropped_not_same_object": 7,
+  "marked_entities": 346,
+  "precision_mode": true,
+  "whitelist_size": 2085,
+  "extraction_funnel": {
+    "conditional_clause": 1363,
+    "accepted": 1877,
+    "unit_not_allowed": 1449,
+    "too_far": 124,
+    "not_normative": 2292,
+    "relative": 847,
+    "range": 232,
+    "ladder": 79,
+    "transition_not_a_change": 4,
+    "no_subject": 2364
+  },
+  "in_text_updates": 4,
+  "conflict_question_recall": {
+    "n_conflicting_questions": 20,
+    "hit": 5,
+    "recall": 0.25,
+    "hit_ids": [
+      "qst_0419",
+      "qst_0420",
+      "qst_0421",
+      "qst_0426",
+      "qst_0428"
+    ]
+  },
+  "seconds": 36.8,
+  "stale_copies_via_in_text_updates": 1
+}

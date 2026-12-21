@@ -1,0 +1,66 @@
+{
+  "scorer": "cross-encoder:cross-encoder/nli-deberta-v3-small",
+  "threshold": 0.995,
+  "sibling_doc_pairs": 5187,
+  "candidate_sentence_pairs": 1813,
+  "scored_pairs": 1813,
+  "flagged": 297,
+  "documents_in_flagged_pairs": 205,
+  "conflict_question_recall": {
+    "n_conflicting_questions": 20,
+    "hit": 8,
+    "recall": 0.4
+  },
+  "hit_question_ids": [
+    "qst_0411",
+    "qst_0418",
+    "qst_0419",
+    "qst_0420",
+    "qst_0421",
+    "qst_0422",
+    "qst_0425",
+    "qst_0428"
+  ],
+  "lift": {
+    "doc_pairs_with_candidates": 466,
+    "flag_rate_all_doc_pairs": 0.3519,
+    "conflicting_question_doc_pairs_with_candidates": 9,
+    "flag_rate_conflicting_question_doc_pairs": 0.8889,
+    "lift": 2.526
+  },
+  "typed_recall": {
+    "n_conflicting_questions": 20,
+    "hit": 5,
+    "recall": 0.25,
+    "hit_ids": [
+      "qst_0419",
+      "qst_0420",
+      "qst_0421",
+      "qst_0426",
+      "qst_0428"
+    ]
+  },
+  "union_recall": {
+    "n_conflicting_questions": 20,
+    "hit": 9,
+    "recall": 0.45,
+    "hit_ids": [
+      "qst_0411",
+      "qst_0418",
+      "qst_0419",
+      "qst_0420",
+      "qst_0421",
+      "qst_0422",
+      "qst_0425",
+      "qst_0426",
+      "qst_0428"
+    ]
+  },
+  "nli_only_questions": [
+    "qst_0411",
+    "qst_0418",
+    "qst_0422",
+    "qst_0425"
+  ],
+  "seconds": 60.3
+}

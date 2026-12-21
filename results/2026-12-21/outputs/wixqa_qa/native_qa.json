@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "all": {
+      "n": 191,
+      "doc_hit": 0.4712,
+      "doc_recall": 0.4372
+    },
+    "expertwritten": {
+      "n": 98,
+      "doc_hit": 0.5408,
+      "doc_recall": 0.5051
+    },
+    "simulated": {
+      "n": 93,
+      "doc_hit": 0.3978,
+      "doc_recall": 0.3656
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "mode": "INJECTED",
+  "copy_style": "verbatim",
+  "cases": 150,
+  "metrics": {
+    "recall_before": 0.3489,
+    "recall_after": 0.9511,
+    "recall_after_focus": 1.0,
+    "pool_after_focus": 21.5533,
+    "recall_containment_only": 0.87,
+    "recall_anchor_only": 0.5356,
+    "anchor_links": 1.1933,
+    "recall_bm25_focus_only": 0.9811,
+    "anchor_precision_vs_gold": 0.9767,
+    "recall_similarity_only": null,
+    "planted_recall_before": 0.2867,
+    "planted_recall_after": 0.9467,
+    "pool_before": 18.1733,
+    "pool_after": 19.5267,
+    "new_candidates": 1.3533,
+    "containment_links": 1.8933,
+    "containment_precision_vs_gold": 1.0
+  },
+  "recall_gain_ci95": [
+    0.5322,
+    0.6711
+  ],
+  "containment_threshold": 0.3,
+  "anchor_threshold": 0.8,
+  "similarity": null,
+  "runtime": {
+    "containment_index_build_s": 26.162,
+    "containment_index_peak_mb": 1944.0,
+    "containment_query_ms_per_case": 44.32,
+    "anchor_query_ms_per_case": 40.48,
+    "phase1_pool_ms_per_case": 361.57
+  },
+  "indexed_chunks": 22507
+}

@@ -1,0 +1,93 @@
+{
+  "documents": 20000,
+  "chunks": 90147,
+  "dated_document_share": 0.0196,
+  "by_source": {
+    "confluence": 4000,
+    "fireflies": 1000,
+    "github": 1000,
+    "gmail": 2000,
+    "google_drive": 4000,
+    "hubspot": 1000,
+    "jira": 2000,
+    "linear": 2000,
+    "slack": 3000
+  },
+  "by_domain": {
+    "infra_sre": 13378,
+    "customer_success": 661,
+    "security_compliance": 2309,
+    "billing_pricing": 2451,
+    "sales": 628,
+    "general": 573
+  },
+  "facts": 7643,
+  "typed_fact_share": 1.0,
+  "duplicate_candidates": 319018,
+  "duplicate_edges": 5,
+  "semantic_duplicate_edges": 0,
+  "cite_edges": 1341,
+  "conflicts": 46,
+  "supersessions": 0,
+  "conflict_clusters": 10,
+  "largest_cluster_pairs": 19,
+  "conflicts_by_kind": {
+    "NUMERIC_MISMATCH": 34,
+    "UNIT_MISMATCH": 12
+  },
+  "conflicts_by_attribute": {
+    "retention": 19,
+    "latency_p99": 7,
+    "uptime_sla": 6,
+    "latency_p95": 6,
+    "rate_limit": 6,
+    "throughput": 1,
+    "discount": 1
+  },
+  "conflicts_by_source_pair": {
+    "slack|slack": 8,
+    "confluence|google_drive": 7,
+    "google_drive|google_drive": 6,
+    "gmail|slack": 6,
+    "confluence|confluence": 5,
+    "gmail|gmail": 3,
+    "gmail|jira": 3,
+    "jira|slack": 2,
+    "linear|slack": 2,
+    "gmail|linear": 2,
+    "hubspot|hubspot": 1,
+    "jira|linear": 1
+  },
+  "conflicts_with_exposure": 1,
+  "kii": 0.00331,
+  "intra_document_conflicts_excluded": 853,
+  "cross_doc_dropped_not_same_object": 144,
+  "marked_entities": 1196,
+  "precision_mode": true,
+  "whitelist_size": 8538,
+  "extraction_funnel": {
+    "accepted": 7643,
+    "relative": 3600,
+    "unit_not_allowed": 6382,
+    "conditional_clause": 5898,
+    "not_normative": 9407,
+    "transition_not_a_change": 12,
+    "too_far": 478,
+    "range": 941,
+    "ladder": 373,
+    "no_subject": 9450
+  },
+  "in_text_updates": 16,
+  "conflict_question_recall": {
+    "n_conflicting_questions": 20,
+    "hit": 3,
+    "recall": 0.15,
+    "hit_ids": [
+      "qst_0419",
+      "qst_0421",
+      "qst_0428"
+    ]
+  },
+  "seconds": 195.4,
+  "stale_copies_via_in_text_updates": 1
+}

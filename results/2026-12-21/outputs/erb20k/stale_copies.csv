@@ -1,0 +1,2 @@
+updating_doc,stale_doc,attribute,old_value,new_value,evidence,updating_title,stale_title,update_sentence,stale_sentence,LABEL_is_stale(y/n)
+dsid_9f2e6aa7f6c14b1db1c6f922a1d4b4d7,dsid_b8ab9778e36543159da49dba3ad9c76d,latency_p99,500 ms,450 ms,sibling:0.55,GPU Warm-Pool Cross-Account Handoff Runbook (2025),Inter-account GPU Warm-Pool Handoff Protocol (Oncall Runbook),- 99th-pct latency target: 450ms token-serving (was 500ms),- 99th-pct latency target: 500ms token-serving,

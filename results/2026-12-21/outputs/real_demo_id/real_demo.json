@@ -1,0 +1,284 @@
+{
+  "selection": {
+    "rule": "authoritative (tier <= 2) fact with a copy elsewhere (RELAXED: same-document copies allowed \u2014 the strict rule found none), whose stale copy reaches the BM25 top-5 for the fact's question",
+    "seed": 7,
+    "candidates_tried": 5,
+    "relaxed": true,
+    "strict_rule_counts": {
+      "authoritative_candidates": 395,
+      "with_a_copy": 395,
+      "with_copy_in_other_document": 0,
+      "stale_copy_in_top_k": 0
+    }
+  },
+  "fact": {
+    "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+    "document_title": "Customer Network Access Pledge - PRD (raw notes)",
+    "source": "google_drive",
+    "tier": 2,
+    "subject": "customer_network_access_pledge_prd_raw_notes",
+    "attribute": "retention",
+    "value": "90 days",
+    "excerpt": "- Retention default 90 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / scheduled) and emergency (break-glass)\u2026"
+  },
+  "copies": [
+    {
+      "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+      "document_title": "Customer Network Access Pledge - PRD (raw notes)",
+      "source": "google_drive",
+      "tier": 2,
+      "other_document": false,
+      "excerpt": "\u2026d handshake token, and a tamper-evident digest. 3) Expose an API for customers to query audit bundles and a short retention policy (default 90 days) with export capability for legal/compliance reasons. 4) Build an approval gate flow (can be manual or API-driven) that integrates with cus\u2026"
+    },
+    {
+      "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+      "document_title": "Customer Network Access Pledge - PRD (raw notes)",
+      "source": "google_drive",
+      "tier": 2,
+      "other_document": false,
+      "excerpt": "\u2026trol plane for fast lookup. - API: GET /customers/{id}/evidence/{operation_id} returns bundle + signed digest metadata. - Retention default 90 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / scheduled) and emergency (break-glass)\u2026"
+    }
+  ],
+  "edit": {
+    "old": "90 days",
+    "new": "68 days",
+    "rule": "old value x a factor drawn with the seed from [0.5, 0.75, 1.25, 1.5, 2.0], rounded",
+    "new_excerpt": "- Retention default 68 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / scheduled) and emergency (break-glass). - Pre-approval flow: customer creates ticket (or uses Redwood concierge) -> ticket includes planned action + pledge reference -> ticket is acknowledged by operator -> operation executed only after acknowledgement payload includes customer_handshake_to\u2026"
+  },
+  "detected": [
+    {
+      "type": "UPDATE",
+      "event": "det:dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2:cd993656",
+      "changed_keys": [
+        [
+          "customer_network_access_pledge_prd_raw_notes",
+          "retention"
+        ]
+      ],
+      "removed": [
+        [
+          "customer_network_access_pledge_prd_raw_notes",
+          "retention",
+          "90 days"
+        ]
+      ],
+      "added": [
+        [
+          "customer_network_access_pledge_prd_raw_notes",
+          "retention",
+          "68 days"
+        ]
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "a": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+      "b": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "kind": "NUMERIC_MISMATCH",
+      "values": [
+        "90 days",
+        "68 days"
+      ]
+    },
+    {
+      "a": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+      "b": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "kind": "NUMERIC_MISMATCH",
+      "values": [
+        "90 days",
+        "68 days"
+      ]
+    }
+  ],
+  "resolutions": [
+    {
+      "conflict": "c:874e92a238bd",
+      "winner": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "a": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1 = 90 days",
+      "b": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2 = 68 days",
+      "margin": 0.15,
+      "trust": 0.384
+    },
+    {
+      "conflict": "c:a01998ff7387",
+      "winner": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "a": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0 = 90 days",
+      "b": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2 = 68 days",
+      "margin": 0.15,
+      "trust": 0.469
+    }
+  ],
+  "directives": [
+    {
+      "conflict": "c:874e92a238bd",
+      "policy": "AUTO_REWRITE",
+      "winner": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "loser": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1"
+    },
+    {
+      "conflict": "c:a01998ff7387",
+      "policy": "AUTO_REWRITE",
+      "winner": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "loser": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0"
+    }
+  ],
+  "plan": [
+    {
+      "artifact": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+      "action": "UPDATE",
+      "reason": "impact=0.90; update_trust=0.47; policy=AUTO_REWRITE",
+      "cost": 3.0
+    },
+    {
+      "artifact": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+      "action": "UPDATE",
+      "reason": "impact=0.90; update_trust=0.38; policy=AUTO_REWRITE",
+      "cost": 3.0
+    },
+    {
+      "artifact": "emb:dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+      "action": "RE_EMBED",
+      "reason": "impact=0.90; closure: chunk rewritten",
+      "cost": 0.5
+    },
+    {
+      "artifact": "emb:dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+      "action": "RE_EMBED",
+      "reason": "impact=0.90; closure: chunk rewritten",
+      "cost": 0.5
+    },
+    {
+      "artifact": "emb:dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+      "action": "RE_EMBED",
+      "reason": "impact=0.62; closure: chunk rewritten",
+      "cost": 0.5
+    }
+  ],
+  "solver": "OPTIMAL",
+  "intra_document_propagation": true,
+  "question": "What is the retention period for customer network access pledge prd raw notes?",
+  "results": {
+    "M0 (change only, no maintenance)": {
+      "answer": "90 days",
+      "label": "STALE",
+      "worker": {
+        "processed": 1,
+        "actions": {},
+        "errors": []
+      },
+      "top_k": [
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": true,
+          "excerpt": "\u2026Expose an API for customers to query audit bundles and a short retention policy (default 90 days) with export capability for legal/compliance reasons. 4) Build an approval gate flow (can\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c4",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": false,
+          "excerpt": "- Mean approval latency (pre-approval) < 4 hours for scheduled operations. - Emergency operations incidence < 0.5 per customer-year. Open questions / TODOs: - legal: does the PDF pledge require e-signature? (TODO: sync with Legal, Rina) - design: do we force a single ha\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": true,
+          "excerpt": "\u2026{id}/evidence/{operation_id} returns bundle + signed digest metadata. - Retention default 90 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (tic\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c3",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": false,
+          "excerpt": "- Data partitioning: bundles stored under customer-id prefix, encryption-at-rest using per-tenant keys. - Support: create golden runbook for operator steps and for customer verification (how to fetch + validate digest). Failure modes & mitigation: 1) Customer loses hand\u2026"
+        },
+        {
+          "chunk": "dsid_37db737f77a6446883ddf996621ff64f#c3",
+          "source": "confluence",
+          "tier": 1,
+          "copy_of_fact": false,
+          "excerpt": "3) Data Management and Retention Intro: Data classification and retention must meet legal, security, and product needs. Follow the Data Classification Matrix and retention baseline below. For any contract-specific retention, legal overrides the baseline. Classification\u2026"
+        }
+      ]
+    },
+    "M6-TR (maintained)": {
+      "answer": "68 days",
+      "label": "CORRECT",
+      "worker": {
+        "processed": 1,
+        "actions": {
+          "UPDATE": 2,
+          "RE_EMBED": 3
+        },
+        "errors": []
+      },
+      "top_k": [
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": true,
+          "excerpt": "Status: rough PRD notes / working draft - meant for product + SRE sync Purpose: - Sketch a minimal, customer-facing promise (\"pledge\") and the underlying attestation pipeline for customers who manage networking for Redwood Private deployments. The pledge describes the g\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c4",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": false,
+          "excerpt": "- Mean approval latency (pre-approval) < 4 hours for scheduled operations. - Emergency operations incidence < 0.5 per customer-year. Open questions / TODOs: - legal: does the PDF pledge require e-signature? (TODO: sync with Legal, Rina) - design: do we force a single ha\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": true,
+          "excerpt": "Non-goals (for MVP): - Full cryptographic multi-party signatures (we will start with HMAC-signed bundles + optional KMS signing later). - Deep integration with every SIEM; we'll provide a simple forwarder and S3 bundle export. Users / personas: - Customer NetOps: wants\u2026"
+        },
+        {
+          "chunk": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c3",
+          "source": "google_drive",
+          "tier": 2,
+          "copy_of_fact": false,
+          "excerpt": "- Data partitioning: bundles stored under customer-id prefix, encryption-at-rest using per-tenant keys. - Support: create golden runbook for operator steps and for customer verification (how to fetch + validate digest). Failure modes & mitigation: 1) Customer loses hand\u2026"
+        },
+        {
+          "chunk": "dsid_37db737f77a6446883ddf996621ff64f#c3",
+          "source": "confluence",
+          "tier": 1,
+          "copy_of_fact": false,
+          "excerpt": "3) Data Management and Retention Intro: Data classification and retention must meet legal, security, and product needs. Follow the Data Classification Matrix and retention baseline below. For any contract-specific retention, legal overrides the baseline. Classification\u2026"
+        }
+      ],
+      "changed_artifacts": [
+        {
+          "artifact": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c0",
+          "type": "CHUNK",
+          "source": "google_drive",
+          "retrievable": true,
+          "before": "\u2026r-evident digest. 3) Expose an API for customers to query audit bundles and a short retention policy (default 90 days) with export capability for legal/compliance reasons. 4) Build an approval gate flow (can be manual or API-dr\u2026",
+          "after": "\u2026r-evident digest. 3) Expose an API for customers to query audit bundles and a short retention policy (default 68 days) with export capability for legal/compliance reasons. 4) Build an approval gate flow (can be manual or API-dr\u2026"
+        },
+        {
+          "artifact": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c1",
+          "type": "CHUNK",
+          "source": "google_drive",
+          "retrievable": true,
+          "before": "\u2026API: GET /customers/{id}/evidence/{operation_id} returns bundle + signed digest metadata. - Retention default 90 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / schedule\u2026",
+          "after": "\u2026API: GET /customers/{id}/evidence/{operation_id} returns bundle + signed digest metadata. - Retention default 68 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / schedule\u2026"
+        },
+        {
+          "artifact": "dsid_0bf7f084ae2043c5b5be7c8edce2622b#c2",
+          "type": "CHUNK",
+          "source": "google_drive",
+          "retrievable": true,
+          "before": "- Retention default 90 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / schedule\u2026",
+          "after": "- Retention default 68 days; configurable per-tenant up to 365 days. C. Approval gates - Two modes: pre-approval (ticket-based / schedule\u2026"
+        }
+      ]
+    }
+  }
+}

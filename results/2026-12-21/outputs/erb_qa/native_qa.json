@@ -1,0 +1,537 @@
+{
+  "baseline": {
+    "all": {
+      "n": 258,
+      "doc_hit": 0.7907,
+      "doc_recall": 0.7365,
+      "ctx_fact_recall": 0.6201
+    },
+    "basic": {
+      "n": 90,
+      "doc_hit": 0.8667,
+      "doc_recall": 0.8667,
+      "ctx_fact_recall": 0.7635
+    },
+    "completeness": {
+      "n": 9,
+      "doc_hit": 0.8889,
+      "doc_recall": 0.5269,
+      "ctx_fact_recall": 0.7745
+    },
+    "conflicting_info": {
+      "n": 10,
+      "doc_hit": 1.0,
+      "doc_recall": 0.9,
+      "ctx_fact_recall": 0.3229
+    },
+    "constrained": {
+      "n": 17,
+      "doc_hit": 1.0,
+      "doc_recall": 0.9412,
+      "ctx_fact_recall": 0.4627
+    },
+    "high_level": {
+      "n": 6,
+      "doc_hit": 0.0,
+      "doc_recall": 0.0,
+      "ctx_fact_recall": 0.4
+    },
+    "info_not_found": {
+      "n": 9,
+      "doc_hit": 0.0,
+      "doc_recall": 0.0,
+      "ctx_fact_recall": 0.0
+    },
+    "intra_document_reasoning": {
+      "n": 19,
+      "doc_hit": 1.0,
+      "doc_recall": 1.0,
+      "ctx_fact_recall": 0.8421
+    },
+    "miscellaneous": {
+      "n": 10,
+      "doc_hit": 0.9,
+      "doc_recall": 0.9,
+      "ctx_fact_recall": 0.75
+    },
+    "project_related": {
+      "n": 26,
+      "doc_hit": 1.0,
+      "doc_recall": 0.6646,
+      "ctx_fact_recall": 0.618
+    },
+    "semantic": {
+      "n": 62,
+      "doc_hit": 0.5968,
+      "doc_recall": 0.5968,
+      "ctx_fact_recall": 0.5041
+    }
+  },
+  "collateral": {
+    "before": {
+      "all": {
+        "n": 258,
+        "doc_hit": 0.7907,
+        "doc_recall": 0.7365,
+        "ctx_fact_recall": 0.6201
+      },
+      "basic": {
+        "n": 90,
+        "doc_hit": 0.8667,
+        "doc_recall": 0.8667,
+        "ctx_fact_recall": 0.7635
+      },
+      "completeness": {
+        "n": 9,
+        "doc_hit": 0.8889,
+        "doc_recall": 0.5269,
+        "ctx_fact_recall": 0.7745
+      },
+      "conflicting_info": {
+        "n": 10,
+        "doc_hit": 1.0,
+        "doc_recall": 0.9,
+        "ctx_fact_recall": 0.3229
+      },
+      "constrained": {
+        "n": 17,
+        "doc_hit": 1.0,
+        "doc_recall": 0.9412,
+        "ctx_fact_recall": 0.4627
+      },
+      "high_level": {
+        "n": 6,
+        "doc_hit": 0.0,
+        "doc_recall": 0.0,
+        "ctx_fact_recall": 0.4
+      },
+      "info_not_found": {
+        "n": 9,
+        "doc_hit": 0.0,
+        "doc_recall": 0.0,
+        "ctx_fact_recall": 0.0
+      },
+      "intra_document_reasoning": {
+        "n": 19,
+        "doc_hit": 1.0,
+        "doc_recall": 1.0,
+        "ctx_fact_recall": 0.8421
+      },
+      "miscellaneous": {
+        "n": 10,
+        "doc_hit": 0.9,
+        "doc_recall": 0.9,
+        "ctx_fact_recall": 0.75
+      },
+      "project_related": {
+        "n": 26,
+        "doc_hit": 1.0,
+        "doc_recall": 0.6646,
+        "ctx_fact_recall": 0.618
+      },
+      "semantic": {
+        "n": 62,
+        "doc_hit": 0.5968,
+        "doc_recall": 0.5968,
+        "ctx_fact_recall": 0.5041
+      }
+    },
+    "M0": {
+      "untouched_after": {
+        "all": {
+          "n": 254,
+          "doc_hit": 0.7874,
+          "doc_recall": 0.7381,
+          "ctx_fact_recall": 0.6242
+        },
+        "basic": {
+          "n": 90,
+          "doc_hit": 0.8667,
+          "doc_recall": 0.8667,
+          "ctx_fact_recall": 0.7635
+        },
+        "completeness": {
+          "n": 8,
+          "doc_hit": 0.875,
+          "doc_recall": 0.5094,
+          "ctx_fact_recall": 0.7987
+        },
+        "conflicting_info": {
+          "n": 10,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.3229
+        },
+        "constrained": {
+          "n": 17,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9412,
+          "ctx_fact_recall": 0.4627
+        },
+        "high_level": {
+          "n": 6,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.4
+        },
+        "info_not_found": {
+          "n": 9,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.0
+        },
+        "intra_document_reasoning": {
+          "n": 19,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.8421
+        },
+        "miscellaneous": {
+          "n": 10,
+          "doc_hit": 0.9,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.75
+        },
+        "project_related": {
+          "n": 24,
+          "doc_hit": 1.0,
+          "doc_recall": 0.683,
+          "ctx_fact_recall": 0.6332
+        },
+        "semantic": {
+          "n": 61,
+          "doc_hit": 0.5902,
+          "doc_recall": 0.5902,
+          "ctx_fact_recall": 0.5123
+        }
+      },
+      "untouched_before": {
+        "all": {
+          "n": 254,
+          "doc_hit": 0.7874,
+          "doc_recall": 0.7381,
+          "ctx_fact_recall": 0.6242
+        },
+        "basic": {
+          "n": 90,
+          "doc_hit": 0.8667,
+          "doc_recall": 0.8667,
+          "ctx_fact_recall": 0.7635
+        },
+        "completeness": {
+          "n": 8,
+          "doc_hit": 0.875,
+          "doc_recall": 0.5094,
+          "ctx_fact_recall": 0.7987
+        },
+        "conflicting_info": {
+          "n": 10,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.3229
+        },
+        "constrained": {
+          "n": 17,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9412,
+          "ctx_fact_recall": 0.4627
+        },
+        "high_level": {
+          "n": 6,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.4
+        },
+        "info_not_found": {
+          "n": 9,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.0
+        },
+        "intra_document_reasoning": {
+          "n": 19,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.8421
+        },
+        "miscellaneous": {
+          "n": 10,
+          "doc_hit": 0.9,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.75
+        },
+        "project_related": {
+          "n": 24,
+          "doc_hit": 1.0,
+          "doc_recall": 0.683,
+          "ctx_fact_recall": 0.6332
+        },
+        "semantic": {
+          "n": 61,
+          "doc_hit": 0.5902,
+          "doc_recall": 0.5902,
+          "ctx_fact_recall": 0.5123
+        }
+      },
+      "touched_after": {
+        "all": {
+          "n": 4,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6389,
+          "ctx_fact_recall": 0.4887
+        },
+        "completeness": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6667,
+          "ctx_fact_recall": 0.5814
+        },
+        "project_related": {
+          "n": 2,
+          "doc_hit": 1.0,
+          "doc_recall": 0.4444,
+          "ctx_fact_recall": 0.4367
+        },
+        "semantic": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.5
+        }
+      },
+      "touched_before": {
+        "all": {
+          "n": 4,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6389,
+          "ctx_fact_recall": 0.3637
+        },
+        "completeness": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6667,
+          "ctx_fact_recall": 0.5814
+        },
+        "project_related": {
+          "n": 2,
+          "doc_hit": 1.0,
+          "doc_recall": 0.4444,
+          "ctx_fact_recall": 0.4367
+        },
+        "semantic": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.0
+        }
+      }
+    },
+    "M6": {
+      "untouched_after": {
+        "all": {
+          "n": 254,
+          "doc_hit": 0.7874,
+          "doc_recall": 0.7381,
+          "ctx_fact_recall": 0.6242
+        },
+        "basic": {
+          "n": 90,
+          "doc_hit": 0.8667,
+          "doc_recall": 0.8667,
+          "ctx_fact_recall": 0.7635
+        },
+        "completeness": {
+          "n": 8,
+          "doc_hit": 0.875,
+          "doc_recall": 0.5094,
+          "ctx_fact_recall": 0.7987
+        },
+        "conflicting_info": {
+          "n": 10,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.3229
+        },
+        "constrained": {
+          "n": 17,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9412,
+          "ctx_fact_recall": 0.4627
+        },
+        "high_level": {
+          "n": 6,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.4
+        },
+        "info_not_found": {
+          "n": 9,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.0
+        },
+        "intra_document_reasoning": {
+          "n": 19,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.8421
+        },
+        "miscellaneous": {
+          "n": 10,
+          "doc_hit": 0.9,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.75
+        },
+        "project_related": {
+          "n": 24,
+          "doc_hit": 1.0,
+          "doc_recall": 0.683,
+          "ctx_fact_recall": 0.6332
+        },
+        "semantic": {
+          "n": 61,
+          "doc_hit": 0.5902,
+          "doc_recall": 0.5902,
+          "ctx_fact_recall": 0.5123
+        }
+      },
+      "untouched_before": {
+        "all": {
+          "n": 254,
+          "doc_hit": 0.7874,
+          "doc_recall": 0.7381,
+          "ctx_fact_recall": 0.6242
+        },
+        "basic": {
+          "n": 90,
+          "doc_hit": 0.8667,
+          "doc_recall": 0.8667,
+          "ctx_fact_recall": 0.7635
+        },
+        "completeness": {
+          "n": 8,
+          "doc_hit": 0.875,
+          "doc_recall": 0.5094,
+          "ctx_fact_recall": 0.7987
+        },
+        "conflicting_info": {
+          "n": 10,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.3229
+        },
+        "constrained": {
+          "n": 17,
+          "doc_hit": 1.0,
+          "doc_recall": 0.9412,
+          "ctx_fact_recall": 0.4627
+        },
+        "high_level": {
+          "n": 6,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.4
+        },
+        "info_not_found": {
+          "n": 9,
+          "doc_hit": 0.0,
+          "doc_recall": 0.0,
+          "ctx_fact_recall": 0.0
+        },
+        "intra_document_reasoning": {
+          "n": 19,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.8421
+        },
+        "miscellaneous": {
+          "n": 10,
+          "doc_hit": 0.9,
+          "doc_recall": 0.9,
+          "ctx_fact_recall": 0.75
+        },
+        "project_related": {
+          "n": 24,
+          "doc_hit": 1.0,
+          "doc_recall": 0.683,
+          "ctx_fact_recall": 0.6332
+        },
+        "semantic": {
+          "n": 61,
+          "doc_hit": 0.5902,
+          "doc_recall": 0.5902,
+          "ctx_fact_recall": 0.5123
+        }
+      },
+      "touched_after": {
+        "all": {
+          "n": 4,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6389,
+          "ctx_fact_recall": 0.4887
+        },
+        "completeness": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6667,
+          "ctx_fact_recall": 0.5814
+        },
+        "project_related": {
+          "n": 2,
+          "doc_hit": 1.0,
+          "doc_recall": 0.4444,
+          "ctx_fact_recall": 0.4367
+        },
+        "semantic": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.5
+        }
+      },
+      "touched_before": {
+        "all": {
+          "n": 4,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6389,
+          "ctx_fact_recall": 0.3637
+        },
+        "completeness": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 0.6667,
+          "ctx_fact_recall": 0.5814
+        },
+        "project_related": {
+          "n": 2,
+          "doc_hit": 1.0,
+          "doc_recall": 0.4444,
+          "ctx_fact_recall": 0.4367
+        },
+        "semantic": {
+          "n": 1,
+          "doc_hit": 1.0,
+          "doc_recall": 1.0,
+          "ctx_fact_recall": 0.0
+        }
+      }
+    },
+    "totals": {
+      "M0": {
+        "changes": 60,
+        "touched_docs": 54,
+        "actions": {},
+        "questions_touched": 4
+      },
+      "M6": {
+        "changes": 60,
+        "touched_docs": 54,
+        "actions": {
+          "INVALIDATE": 130,
+          "RE_EMBED": 59
+        },
+        "questions_touched": 4
+      }
+    }
+  }
+}

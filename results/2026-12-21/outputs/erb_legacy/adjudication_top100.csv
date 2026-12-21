@@ -1,0 +1,1022 @@
+conflict_id,kind,score,exposure,attribute,subject,doc_a,source_a,title_a,value_a,sentence_a,doc_b,source_b,title_b,value_b,sentence_b,cluster_pairs,LABEL_is_conflict(y/n/unsure),LABEL_winner(a/b/neither),LABEL_notes
+c:1224c4e3d44d,DATE_MISMATCH,1.0,1.0,throughput,h200-80,dsid_42c3e2d70229415d82cac2f9b795bf1d,slack,announcements,2026-04-07,"ess (platform): Quick announcement: Dedicated now supports a new GPU SKU: NVIDIA H200 80GB (sku: h200-80).
+Initial rollout regions: eu-central-1 and ap-south-1.
+Reservations open 2026-04-07 09:00 UTC.
+omar (infra): perf summary: in our microbenchmarks h200-80 gives ~1.5-1.7x throughput vs our h100 baseline for long-context models.
+Expect the usual warm-up P99 blips for first 6-12 hours as caches w",dsid_45e2a8ccc16c4c048894f98c6cd8833c,slack,announcements,2026-04-06,"ara (platform): @channel Heads-up: we are opening Dedicated capacity for a new GPU SKU — NVIDIA H200 80GB (catalog name: h200-80) in two regions: eu-central-1 and ap-south-1.
+Reservations open Mon 2026-04-06 09:00 UTC.
+max (infra): short perf note: h200-80 shows ~1.6x throughput vs h100 for long-context transformer workloads in our bench runs (50k token mix).
+Latency SLOs remain the same, but expe",1,,,
+c:33d1dd188945,NUMERIC_MISMATCH,0.6,1.0,latency,token-serving,dsid_9f2e6aa7f6c14b1db1c6f922a1d4b4d7,confluence,GPU Warm-Pool Cross-Account Handoff Runbook (2025),450 ms," 99th-pct latency target: 450ms token-serving (was 500ms)
+- Queue-time SLO: 95th-pct < 1.0s (was 1.2s)
+3) Verify warm-pool health in both accounts: check warm-pool-manager metrics for:
+- active leases
+- available GPUs
+- preheat success rate
+4) Confirm this is not a control-plane issue:
+- allocation-controller error rate
+- router-admin config push latency
+Quick commands (run from the oncall bastion",dsid_b8ab9778e36543159da49dba3ad9c76d,confluence,Inter-account GPU Warm-Pool Handoff Protocol (Oncall Runbook),500 ms,"ummary
+This document describes the step-by-step oncall protocol for performing an inter-account GPU warm-pool handoff when the primary tenant capacity is exhausted and a cross-account burst is required.
+It covers preflight checks, the handshake sequence between warm-pool-manager instances, IAM role chain assumptions, Terraform/IaC changes required for emergency handoffs, verification, rollback, an",1,,,
+c:f4e831eff9c7,NUMERIC_MISMATCH,1.0,0.0,latency,per-route,dsid_957565ca534849828534cb4f0053a444,google_drive,handoff-smoke-and-todo-joel,800 ms,"uick handoff / smoke notes from late-night run (me = Joel).
+Not a formal postmortem — raw notes for morning triage and things I need to finish.
+SUMMARY:
+- Night: intermittent p99 latency spikes on hosted-api route /v1/generate.
+Spikes correlated with ~300–600 concurrent sessions (burst from client X).
+- Impact: transient tail latency (200–800ms extra) for ~12 min; no token loss or JSON corruption;",dsid_e5124fa7fdcc43969e6e65c298b6eb10,fireflies,Priority queueing & kernel sweep check-in,100 ms,"for deterministic workloads we recommend pinning for the pilot.
+[02:08] Maya Chen: quick qualification — what's your success criteria for this sprint? is it TTFT under 100ms median with 95th under 350?
+[02:15] Janelle Morris: that's close — goal is median <100ms for interactive flows and 95th <400ms for bursty windows, otherwise we worry about UX.",375,,,
+c:fe4d95b47e9a,NUMERIC_MISMATCH,1.0,0.0,price,per-token,dsid_190e2dc399644a4780a0516d58a28199,google_drive,Token floor + sprint hiring experiment,1.15e+06 USD," -25% token price:
+- Revenue: $1,837,500 (-$612.5k)
+- Gross margin: $692,500 (37.7%)
+- Net: $-127,500 (monthly loss)
+- Recommended action: trigger hybrid hiring freeze; implement token-floor promotion for top-of-funnel; consider temporary infra cost cuts.
+- -40% token price:
+- Revenue: $1,470,000 (-$980k)
+- Gross margin: $235,000 (16%)
+- Net: $-585,000
+- Recommended action: immediate draw on conti",dsid_932b863cdce345cc936890590b196d20,fireflies,POC Evaluation Playbook & Load Ops Kickoff - Pinnacle Research,0.015 USD,"ur current traffic is small, but expected burstiness during team runs.
+[00:46] Ethan Park: When you say burstiness what does that look like? qps or concurrent users?
+[00:50] Tom Harris: For Notebook runs, we get short spikes of 30 to 80 concurrent sessions, about 200 requests over a 2 minute window sometimes.
+Day average is maybe 5 to 10 qps.
+[01:05] Ethan Park: Okay useful.
+For the POC we usually",348,,,
+c:fc05ff1d1c3e,NUMERIC_MISMATCH,1.0,0.0,latency,first-token,dsid_c84c8581594e47d49e82d024a6da915d,github,prepack-int8-weights-and-smoothquant-fuse-with-kernel-lane-allocator,16 %,"erformance: microbenchmarks on a 32B decoder model (batch sizes 1..8, seq len 1..1024) show median token latency improvement of 9-16% at steady state and 18-28% for first-token latency on Ampere A100, with peak memory reduction of ~12% at high concurrency.
+Compatibility/risks: The change touches low-level kernel dispatch.
+We limited the surface by gating packed-weight paths behind a model feature ",dsid_d6df55553ea64bdd9baa505c3340443b,google_drive,"Call orchestration, resilient streaming semantics, and SDK ergonomics - PRD (draft)",5 %," Latency/SLO: median first-token latency unaffected (<5% regression) and 95th percentile end-to-end generation latency within current SLOs for target models.
+- Business metric: reduction in average engineering time to integrate tool-calling from 2 weeks -> 3 days (anecdotally measured through customer interviews and solutions-eng intake).
+User personas and primary journeys:
+- Frontend engineer (ch",269,,,
+c:f7aa5d4be7c3,NUMERIC_MISMATCH,1.0,0.0,latency,per-request,dsid_7ad427248dc94961847b982e1f4c5e83,linear,Hybrid kernel routing + threadpool partitioning to cut host syscall & copy noise,18 %,"cceptance_criteria:
+End-to-end E2E benchmark (internal harness) shows >=15% reduction in 99th-token latency on mixed seq workloads compared to baseline v2026.02
+Host CPU syscall rate (gettimeofday/ioctl/mmap/etc) reduced by >=25% under synthetic concurrency (200 rps, 50% short/50% long)
+Memory copy events to GPU staging reduced by >=30% and consolidated into <4 bursts per request on average
+No reg",dsid_bc47b415ef06458098e0c7a76a7e588c,linear,"Mini-bundle PRD: Unified inference surface for chat, completion, embeddings, and rerank with launch surge plan",5 %,"aunch_checklist:
+Create OpenAPI spec and publish to docs site
+SDK releases (python/js) with example notebooks and unit tests
+Billing hooks validated end-to-end with sandbox tenants
+SRE runbook: surge playbook, escalation matrix, rollback steps
+Monitoring dashboards: latency/cost/quality panels configured and alerted
+Canary configuration: 5% routing rule and automated rollback triggers
+Legal/safety",229,,,
+c:f86d580d17bc,NUMERIC_MISMATCH,1.0,0.0,latency_p95,per-token,dsid_63fc83f403f34016b63d368060adada5,confluence,stakeholder-advocacy-dossier-pilot-economics-and-security-scripts-2026,0.1 %," Hosted list: 5M * $0.0008 = $4,000/month
+- Reserved (dedicated) forecast: 50M * $0.00045 = $22,500/month (but unit cost decreases with higher commitment)
+- Recommendation: start with hosted for 4–8 weeks to validate SLOs, then move to a modest reserved pool sized for 2–4x peak if conversion probability >40%.
+Success criteria and metrics
+---------------------------
+- Technical success: P95 latency",dsid_f2c9995356f041d68d3232734b6d6ad5,confluence,Model decomposition for serving-aware evaluations,10 %,".
+If quantization suspected, run the quant-profile numeric check and a mixed-precision fallback test.
+6.
+If KV-cache suspected, replay conversation fragments with varying truncation and verify decoder continuation.
+7.
+Create a regression ticket with these fields: failing_probe_id, component_diff_snapshot, numeric-diff-sample, perf-delta, suggested-mitigation.
+8.
+If rollback is required, use the pr",185,,,
+c:ffb43e560daf,NUMERIC_MISMATCH,1.0,0.0,timeout,client-side,dsid_77351104a57140ac8e065d0a6bcf2046,confluence,Developer Shield: SDK Chaos & Recovery Lab,1200 ms," Steps: run scripts/capture_trace.py --scenario baseline --output traces/golden_baseline.json
+- Expected output: spans for http.request, sdk.deserialize, runtime.kv_cache_hit metrics.
+2) Timeout and retry behavior (20m)
+- Fault: the proxy introduces a 1200ms delay for the first POST to /v1/generate.
+- Client expectations: Sane client-side timeout (default 1s) should trigger retry logic with expone",dsid_fe17867068024ef4bc9c1e916e8bcdc1,jira,Pre-output idle period for chat completions following runtime+model cutover causing elevated TTFB,10000 ms,"escription:
+Issue summary: BrightAssist reported a pronounced pre-output idle period for chat completions (high TTFB) immediately after our 2026-03-09 runtime and model cutover.
+Impact: customer-facing latency increases causing UI timeouts and degraded UX for interactive assistants.
+Environment: prod-us-west cluster serving BrightAssist's dedicated pool after runtime v2.14 and model rw-chat-7B-q4 ",182,,,
+c:f45f29270183,NUMERIC_MISMATCH,1.0,0.0,latency,customer-facing,dsid_538e2be5bd264021a1573a3517212783,google_drive,Rapid client escalation cheat sheet - BeaconPay incident,30 %," If mitigation applied: include instructions for client: reduce concurrent requests during rollback window; share expected visible change.
+Escalation thresholds (when to involve execs / infra on-call)
+- If customer-facing errors >30% or latency >3s for >15m: page infra on-call and escalate to Director.
+- If mitigation attempts fail twice or cannot be implemented within 30m: loop in SVP Eng.
+Post-i",dsid_6efa31135a7f413ab94a0244b7c11225,google_drive,Hosted API token econ decision-tree proposals,1 %," For rtt between 75-250ms, apply routing to cost-optimized variants if quality_delta_pct <= 1.0 and expected_ppk_usd is at least 12% lower.
+- For rtt > 250ms, aggressive cost routing allowed (ppk delta target 25% reduction) given quality_delta_pct <= 2.5 and a manual opt-out header from customers is respected.
+Operational rollout plan (sheet steps):
+- experiment_0: offline simulation using 30 days",152,,,
+c:ec5ea4ded4e1,NUMERIC_MISMATCH,1.0,0.0,throughput,steady-state,dsid_b4dd80e2f39d4ba29aa0206579924c1a,hubspot,Opal Harvest Analytics,25 requests_per_second,"mbedding details: working with 1536-dim vectors, chunking strategy (512 token chunks), expect avg doc length ~1.6k tokens.
+Performance targets: nightly batch must finish within maintenance window (<= 8h); online search SLA target 95p < 120ms end-to-end for retrieval+rerank.
+Current infra: prod uses Pinecone for ANN; experimenting with pgvector for analytics and low-cost cold storage.
+Throughput as",dsid_e109b80052e34d3eb8f819dd9ea584c2,fireflies,POC capacity & autoscale scoping — Helios Dataworks,350 requests_per_second,"01:52] Luis: what's your recommended reserved GPU count for baseline 40 qps with 5% long tail? we want to avoid overcommit.
+[02:00] Jordan: quick calc: assuming 7B model, steady-state throughput per GPU is ~250–350 rps for short sequences with batching.",148,,,
+c:efb5da8c445f,NUMERIC_MISMATCH,1.0,0.0,latency_p95,error-rate,dsid_113f5cc6931640c3b82adcc07142d829,google_drive,Unified Capacity Transition (Migration PRD) — SLO-aligned Consumption + Dedicated Migration (Drive draft),20 %," Finance addendum (pilot only): cap holdback at USD 250k per account to avoid odd enterprise reporting.
+4) Observability and quality guardrails
+- Per-account SLO dashboards (latency, error-rate, token consumption, tail-latency breakdown).
+- Auto-escalation: if p95 latency degrades > 20% relative to baseline for 6 consecutive hours, flip to mitigation mode (see Runbook).
+- Added guardrail (SRE requ",dsid_7d675f83450b4103afec5953fa58273c,gmail,Post-signature execution sprint plan — Sundial Health,1 %," Go-live cadence: Feb 8 for internal smoke runs; Feb 15 target for phased cutover.
+I'll mark Week 3 as 'Canary ramp and validation' in MAP v1.1.
+- Canary ramp: 10% (Day 1) -> 30% (Day 2–3) -> 60% (Day 4) -> Full (Day 6), with automatic rollback triggers at error-rate > 1% or p95 latency uplift > 35%.
+Marissa, please add these numerics to the canary checklist.
+- Ops contacts: Evan Cho (confirmed).
+",146,,,
+c:e4d39a97f63a,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,post-rollout,dsid_20552039547f4620a390f3d01986e31d,confluence,Financial Services Vertical Playbook — Enterprise,10 %,") Onboarding & rollout: recommend canary rollout plan (10% traffic -> 50% -> 100%) with automatic fallback policy and post-rollout quality checks
+Checklist: required artifacts for enterprise deals:
+- Sample prompts and token distribution CSV
+- Representative latency and throughput SLOs
+- Compliance questionnaire answers (SOC2/GDPR clauses)
+- Network architecture (VPC peering/firewall rules)
+- KMS ",dsid_e6934f7c42ba44448b6ca0c9b9b26277,google_drive,Entropy release: synchronization ops slate — May 2027 (WIP),100 %," [ ] Capacity runway: Dedicated pool capacity reserved for 4x expected peak for first 30 minutes — owner: capacity-ops
+- [ ] Rollback artifacts: tagged rollback image and migration revert PR created (rollback tag: entropy-2027-rollback) — owner: Maya
+- [ ] Stakeholder sign-off: product + security approved release notes — owner: Jonah
+- [ ] Customer comms draft ready for release-notes channel (inte",115,,,
+c:fd7dc7547489,NUMERIC_MISMATCH,1.0,0.0,latency,control-plane,dsid_7254c2a134f34c2598ef1d452f12c159,confluence,Tenant Airlock Commissioning and Operator Safety Playbook,98 %,") Deploy staging runtime and default model variant:
+- deployctl apply -f airlock/staging-runtime.yaml --wait 600s
+6) Run automated validations (see next section).
+Do not proceed until all pass.
+7) Manual performance verification: operator runs three controlled synthetic scenarios: 
+ a) Low-latency conversational burst (95th percentile latency target <= 120ms)
+ b) Batch-embedding throughput (tokens",dsid_a75ceeaf8e35499092ca12c5e25c8d51,google_drive,Cross-region fallback safety margin scenarios and activation checklist — Aug 2026,10 %," Publish incident marker and update internal routing dashboard.
+3) Manual escalation (on-call SRE + infra lead):
+- Decide whether to recruit cross-region reserve: check reserve pool availability and cost-bucket.
+- If decision = yes: run cross-region activation script (ops/activate-reserve.sh) that flips route weights by priority list and starts pre-warmed containers in target region.
+4) Hard failo",109,,,
+c:ff99f6821e59,NUMERIC_MISMATCH,1.0,0.0,latency,per-token,dsid_1d60c216fa7547608e273c4caf841312,hubspot,Crestfall QuickAssist,429000 ms,"ead source: inbound demo request via signup form (trial credit used).
+Summary:
+- Small SaaS that sells a conversational help widget to SMB merchants.
+- Wants hosted API for speed of integration and self-serve trial.
+- Primary concern is unpredictable traffic spikes after marketing pushes (instagram/newsletter).
+- Goal = reliable conversational support + search fallback; target latency <300ms p95 f",dsid_e3f66a5933fc4a55a9eece70eb2a8c09,fireflies,Orchid Systems — Model selection & integration discovery,900 ms,"on context — Redwood's runtime supports models with extended context.
+For open models, Mistral-7B and Llama-2 variants have different tradeoffs.
+Mistral-7B sizes well for cost but for 32k and up, Llama-2-70B or Falcon-40B with quantization are common picks.
+Note: performance can vary a lot with quantization and kernel selection.
+(slight pause)
+[01:30] Jonas: Can you give a rough latency ballpark f",91,,,
+c:ff9ae3b9cd7d,NUMERIC_MISMATCH,1.0,0.0,latency_p95,steady-state,dsid_0c5deed94bb44c92b3a8309c24ad2969,gmail,"Evaluation & Close: Acceptance criteria, exit gates, and test owners for CareBridge MAP",220 ms,"lena — thanks for the clear brief.
+Attaching a one-page MAP and an acceptance-tests draft (see attachments).
+High-level proposal below; full details are in the attached spreadsheet.
+Proposed MAP (summary):
+- Timeline: Week 0 (kickoff) -> Week 1–4 (integration & smoke) -> Week 5–8 (validation + sign-off) -> Week 9 (decision).
+- Owners: Redwood: Marissa (integration + test harness), Camila (security",dsid_2e59dbd2abeb4d979af003d2cb8717c9,linear,Tenant burst safety net and deferred scaling playbook,30000 ms,"escription:
+Postmortem follow-up for the 2026-03 hosted API GPU capacity exhaustion event.
+Users experienced long tail latency and queue buildup when several high-throughput tenants simultaneously ramped.
+This ticket defines a safety-net architecture that combines conservative admission for speculative bursts, a deferred scaling window (short-term soft capacity), and tenant-aware admission scoring",90,,,
+c:ff2adc48eec4,NUMERIC_MISMATCH,1.0,0.0,latency,token-level,dsid_f1b6c783881a40848f19071f4b75fef4,google_drive,Windowed regression rubric and scratch,140 ms,"ight be regeneration strategy change.
+Small sample outputs (verbatim) -- label each with model tag:
+--- v1.4 ---
+Q: ""List the three steps to reset X, and include only bullet points.""
+A:
+- Unplug the battery,
+- Wait 30 seconds,
+- Plug it back in,
+(note: extra trailing comma, violates ""only bullet points"")
+--- v1.5-beta ---
+Q: same as above
+A:
+Step 1: Remove battery
+Step 2: Wait 30 seconds
+Step 3: R",dsid_fe580bb189c24b9cb8858d87545915fb,linear,"Graceful API-version bridge: phased behavior flags, replay harness, and structured-output validation",1 ms,"on-goals: full SDK migrations (SDK teams will consume the migration guide and client flags); changing model semantics themselves (this is a serving compatibility layer).
+acceptance_criteria:
+Runtime bridge implements translation for legacy chunked events and new framed toolcall messages with <1ms median added latency in isolation
+Per-tenant behavior flags can be toggled via control plane and respe",89,,,
+c:f604421b52c1,NUMERIC_MISMATCH,1.0,0.0,error_rate,incidents,dsid_00035dba0c784b5983e1882eb35f9689,slack,incidents,1.2 %,"traffic split: primary 80% -> small-1, 20% -> original.
+Sam Choi: after fallback, error rate dropped to 1.2% in the last 90s.",dsid_001c04ef702746b3b310c0ece82bff84,slack,incidents,7 %,"p95 ~ 1.2s -> 3.6s, p99 ~ 2.5s -> 8.9s.
+5xx rate ~ 7% of traffic.
+alice (eng): uhh, that was my canary rollout -- rolling back now if needed.",81,,,
+c:f0d4f72f2353,NUMERIC_MISMATCH,1.0,0.0,throughput,per-token,dsid_2aa804dd78ed48e9b158c35503328e5b,gmail,Recap & cost anchors from today's PilgrimPay discovery,25 %," Medium quality path (13B, mixed-precision): $0.0012 per token equivalent.
+- Expected effective tokens per call (median UX prompt + response): 150 tokens.
+- Estimated $/call (baseline): 150 * $0.0006 = $0.09.
+- With 15% of 20M monthly events -> 3,000,000 calls/month -> ~$270k/month baseline (note: dedicated reserved discounts, caching can reduce this).
+Batching & caching impact (recommended pilot ",dsid_6e9106b1d53d4d9db5473b7eaae3baeb,google_drive,Constrained capacity pricing tilt + headcount staging (May 2025),12 %," Soft triggers (early warning): 10% month-over-month increase in P95 queue latency OR 12% monthly increase in spot GPU rate OR = 6% m/m decline in inbound trial-to-paid conversion.
+Action: enable Tilt A and pause Bucket 2 non-critical hiring.
+- Hard triggers (action required within 7 days): sustained 30%+ spot GPU cost increase for 14 consecutive days OR P95 latency > target +40% and cannot be mit",78,,,
+c:f929d88b16d1,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,per-route,dsid_5daef2019dd040d4a234e0298ea84ec3,google_drive,All-team orchestration & rotation playbook — Q2 prep,100 %," KR2: Complete 2 private on-prem pilots with compliance artifacts (SOC/ISO starter pack)
+- KR3: Increase POC->paid conversion rate from Dedicated trials to 25%
+Objective C — Developer-first operational tooling and observability
+- KR1: Ship token cost breakdown per-route in Console for 100% of customer routes
+- KR2: Launch rollout manager alpha and run 3 canary rollouts successfully
+- KR3: Automate",dsid_98525cb72fd948ef9797c6d35b504b9d,slack,eng-platform,10 %,"quick mitigation: runtime patch to emit `data:
+` (non-empty data payload) every 25s.
+That should be safe for clients and satisfy proxy idle detectors.
+I'll prototype.
+aj: we should add a console rollout toggle per-route to flip heartbeat style (comment vs data) and a canary rollout to 10% customers for 24h.
+UX note: console should show `sse.heartbeat.last_seen` and `sse.edge_termination_rate` on t",76,,,
+c:d0385a528a4a,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,customer-facing,dsid_27da22aa63b3446387fffc29b45a0883,gmail,Migration staffing & comms playbook — API model evolution,1 %," Canary suggestion: 3-step canary (internal smoke -> 1 enterprise customer -> 2 more customers) with a 24h metric window for error/latency/regression.
+See attached canary-runbook.pdf.
+- Staffing: I can own the runtime coordination (setup/scale) but need an infra engineer for the pilot week (propose assigning an on-call engineer from infra on 6/14-6/23).
+Action items:
+1) Assign infra on-call (owner",dsid_c5ecb0e3e9294cfdae57864ba4c74ad9,linear,Normalize GPU build matrix and runtime kernel fallback for CUDA/Triton/CUTLASS transitions,25 %,"dd canary CI matrix entries (short runs) for CUDA12/CUDA13 with Triton v2 and v3; include a perf microbenchmark job that runs a fixed prompt set and checks p50 latency within threshold.
+Create perf/regression dashboard and alert rule: perf drop >10% or error-rate increase >1% triggers PagerDuty to infra team.
+Update packaging to tag images with supported ABI sets and add clear release notes for ru",76,,,
+c:d8acb2e6a740,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,per-token,dsid_400992811b864e699569d21ca37c9d8f,linear,"Hyperparameterized Savings Initiative: Roadmap, OKRs, and Sprint Cadence",20 %,"escription:
+Summary: This initiative treats cost optimizations (batching, KV/prefix caching, quantization, request shaping) as a small but high-leverage hyperparameter search problem across production workloads.
+Instead of one-off ad-hoc experiments, we will build a repeatable roadmap and cadence for hypothesis-driven tuning: an experiment grid, canary pilot patterns, measurement dashboards, and a",dsid_61ed68b40c3d4b58811706213d0bd2b5,linear,Granular attribution reconciler for per-route/model/customer cost & latency,0.5 %," Multi-call causality graphs: represent each API call as a small DAG of model calls; attribution walks the DAG and attributes upstream costs to the originating route, with special handling for shared rerankers (split proportionally by candidate scores).
+- Latency tail attribution: to explain p95/p99 we track span-level signals and annotate the materialized rows with the dominant contributor span a",76,,,
+c:a5812a0405bb,NUMERIC_MISMATCH,1.0,0.0,latency,tail-latency,dsid_5d161fbc61f94eaeb6098a9f9275d38f,hubspot,Copper Kite Works,200 ms,"otes_short:
+PLG indie dev; self-serve signup; wants streaming + low-cost small model; CORS/token safety; offer promo credits; no AE touch yet
+notes:
+Lead source: PLG self-serve (indie dev).
+Small team (founder + 1).
+Building an in-app code helper plugin that live-suggests snippets and explains errors.
+Key snippets from sign-up / support:
+- ""I just want something cheap and fast for prototypes; real",dsid_95080f353c4b46109c7064597002c4a2,linear,Segmented CUDA-Graph capture strategy for tiled KV + attention-fusion to reduce transient replay failures,0.5 ms,"eep adaptive kernel selection enabled, but add a capture-time override that pins kernel variant if it would change workspace size beyond a threshold.
+implementation_plan:
+1) Introduce 'segment' abstraction in our capture manager: allow capture boundaries at attention-block granularity and KV flush points.
+2) Modify allocator behavior during capture: a lightweight pre-reserve that records fixed bas",75,,,
+c:fe039138a7f8,NUMERIC_MISMATCH,1.0,0.0,retention,customer-managed,dsid_065abaa0c19749118473610d27fa75fb,google_drive,Minimal Change Prover PRD (sketch),7 days," Integrate with approval gates: the MCP generation should be an atomic step in the approval flow (if proof fails to mint, approval should not be considered complete).
+- Provide retention tiers: ephemeral (7 days), standard (90 days), forensic (customer-managed longer retention).
+- Make MCP usable in low-bandwidth setups: proof bundle < 50 KB typical; optional extended evidence compressed and uploa",dsid_259da0e61409449d9ae64c13697ab176,fireflies,POC scaling ramp and fallback plan - Phoenix Retailers,90 days,"hat fits in a 6-week window.
+[05:33] Nikhil Verma: Sounds good, but infra team needs two full weeks for approvals.
+That pushes the run by two weeks — still ok, we can aim for a 8-week calendar but keep POC duration as 6 active weeks.
+[05:44] Maya Chen: Noted.
+We'll include that contingency in the SOW.
+[05:47] Aisha Patel: Security: we need SOC2 attestation and support for customer-managed KMS; we ",74,,,
+c:f9184418029b,NUMERIC_MISMATCH,1.0,0.0,latency_p99,error-rate,dsid_67e3487a23664cd89b8f1e94fd44ab9e,google_drive,Private Control Plane Operator Quickstart & Rotation Diary,10 %,"eep both backend access for 24 hours to reconcile any drift.
+- Lock the pipeline (pause CI) so no concurrent applies during migration.
+- Keep a tfstate snapshot in secure vault and record checksum in ticket (JIRA-PRIVCP-452).
+Upgrade plan (controlplane/operator binary and TF modules)
+- Non-disruptive sequence: module updates -> infra changes (if needed) -> operator binary update -> canary deployme",dsid_cdff99ca5d9d4509b8363cb16f55c207,confluence,operator-preflight-checklist-major-rollouts-2026,25 %,".
+Rollback and rollback criteria
+1.
+Explicit rollback playbook included in release ticket, with commands and owners.
+2.
+Rollback criteria (examples):
+- p99 latency increases by > 25% for 5 continuous minutes.
+- error-rate increase > 0.1 percentage points sustained for 10 minutes.
+- SLO burn rate > 10x baseline for 15 minutes.
+3.
+Automated rollback endpoint tested in staging:
+- POST /api/admin/roll",70,,,
+c:fe61ced18315,NUMERIC_MISMATCH,1.0,0.0,latency_p50,per-route,dsid_2c54e8a99e8140f2a6748698b7915b45,confluence,Client resilience patterns and zero-touch SDK onboarding,100 ms,") Consult platform Console traces for correlated request_id.
+4) Apply the canonical fix from the matrix and validate in staging.
+Telemetry and SLO guidance
+- Instrumentation: SDK should emit event: request_started, request_finished (status: success|client_error|server_error), tokens_consumed, model_version.
+- Minimum fields: request_id, route_name, latency_ms, error_class, retry_count, idempotency",dsid_5e4947a36c844406afa918907fc88487,slack,eng-platform,200 ms,"lice: OK team — scheduling the APAC edge routing swap for tonight 02:30 UTC.
+Goal: switch traffic from policy v1 -> v2 with canary then ramp.
+Lowering DNS TTL to 30s at T-10m.
+ben: I can run the swap.
+I’ll be on standby 02:15-03:00 UTC.
+clara: Quick checklist? smoke checks, rollback plan? :)
+alice: smoke checks: synthetic health ping (200), sample chat latency < 200ms p50, KV cache hit % not dropp",65,,,
+c:d3210f1bcdc9,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,feature-flagged,dsid_47730f4f31b047378f0e57db3cbc6c1b,linear,Weighted emergency quota reconciliation and graceful limiter reintegration,7 days,"isk: state inconsistency between regions.
+Mitigation: bounded staleness windows and conservative escrow defaults.
+Risk: increased control-plane load.
+Mitigation: throttle reconciliation worker and store only compact summaries.
+open_questions:
+What default escrow fraction balances recovery speed vs safety across small vs large customers?
+(suggest 10-25%)
+Should we persist soft-lease summaries in et",dsid_b1e0c0c3406f458ca8724c1e7fe28ca4,github,Introduce harmonizer-driven manifest reconciler and changelog fragment generator,2 days,"escription:
+Motivation: onboarding at scale requires deterministic, explainable metadata deltas and repeatable changelog fragments that tie performance profile changes to release notes.
+This PR introduces a Harmonizer-driven Manifest Reconciler which consumes incoming model manifests, computes minimal delta-sets against the canonical registry, synthesizes performance-profile linkages, and emits ch",62,,,
+c:fe3a86da08dc,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,dry-run,dsid_b029dfd2b441441db4916f877bd54ec2,github,Dry‑run Rehearsal Scheduler with Fast‑Bisect Rollback Advisory and A/B Cohort Manager,5 %,"ommits summary: ""scaffold: rehearsal scheduler and API""; ""executor: synthetic harness and replay capture""; ""advisor: fast-bisect core loop and confidence scoring""; ""cohort: manager APIs and console wiring""; ""tests: integration flow and smoke scripts""; ""docs: dry-run runbook and troubleshooting"".
+Files changed (high-level): rollout/scheduler/scheduler.go (orchestration loop and policy), rollout/reh",dsid_bb9a210ffd3a4c80ad70869368d1a3a4,linear,Operator Kiosk: contextual shortcut palette for on-call flows,10 %,"- Telemetry includes action latency, success/failure, token counts, and associated trace id for SLO correlation.
+Rollout: behind feature flag 'operator_kiosk_v1', gradual ramp to 10% of teams, increase after feedback.
+acceptance_criteria:
+Kiosk appears in console contextually (alert, route, tag) for users with permission
+Confirmation modal shows permission, dry-run toggle, and estimated impact
+Exe",59,,,
+c:f8b7adc9a99d,NUMERIC_MISMATCH,1.0,0.0,latency,cold-start,dsid_7254c2a134f34c2598ef1d452f12c159,confluence,Tenant Airlock Commissioning and Operator Safety Playbook,120 ms,") Deploy staging runtime and default model variant:
+- deployctl apply -f airlock/staging-runtime.yaml --wait 600s
+6) Run automated validations (see next section).
+Do not proceed until all pass.
+7) Manual performance verification: operator runs three controlled synthetic scenarios: 
+ a) Low-latency conversational burst (95th percentile latency target <= 120ms)
+ b) Batch-embedding throughput (tokens",dsid_7d4a1d0231c54eafacd457ed198ca7f2,confluence,GPU Warm Pool & Eviction Minimizer Runbook,500 ms,"verview
+This runbook documents the design, operational run procedures, CI/CD references, and Terraform/IaC considerations for Redwood's GPU warm pool service (gpu-warm-pool).
+The warm pool is a short-lived reserved set of GPU instances kept pre-warmed to reduce cold-start latency and reduce application impact during spot/interruptible instance evictions.
+This doc is intended for oncall infra, plat",55,,,
+c:ebad59ad2f9c,NUMERIC_MISMATCH,1.0,0.0,latency_p95,per-request,dsid_2ac35fa937b748fca17db9c5da904ccd,linear,"Observability for streaming responses: per-chunk metrics, tracing spans, and redaction",1 ms,"escription:
+Goal: Add first-class observability for streamed API responses.
+Deliver per-chunk metrics (latency, token count/size, status), explicit tracing spans for each chunk and tool/function-call boundary, and safe log redaction/sampling for streamed payloads.
+This ticket covers design, runtime instrumentation, gateway changes, metric aggregation rules, and a compatibility mode for older SDKs ",dsid_82dc9fad74914087b959598d2259f94e,google_drive,Pilot roadmap — Telemetry & KPI calibration notebook,350 ms,"urpose:
+A compact working notebook to calibrate telemetry, acceptance thresholds, and rollout staging for the Q1 pilot (internal beta) of the new embeddings+chat routing feature.
+This is intentionally pragmatic: mix of rough math, guardrails, and queries we can paste into dashboards/alerts.
+TL;DR (one paragraph):
+We will run a 4-stage ramp (0.5% -> 5% -> 25% -> 100%) over three weeks.
+Primary succ",55,,,
+c:f41cf3fd1bec,NUMERIC_MISMATCH,1.0,0.0,latency,error-rate,dsid_20ff2e7c5ca6446492e6825a990b2c6c,gmail,Elevated 429s & retry-amplification affecting Phoenix production — incident updates,30 minutes," Returned 503 + Retry-After on aggressive endpoints so well-behaved clients back off.
+- Rolled restarts on affected worker pools and prewarmed caches.
+- Enabled a fallback smaller model variant for high latency requests to preserve throughput for critical requests.
+Next steps / ETA:
+- We expect error-rate and latency to materially improve in the next 20–30 minutes; we’ll post another update at 10:",dsid_798325295543433798d72c29950dbfeb,confluence,Escalation Velocity Handbook and Game Day Lab Templates,10 minutes,"ummary:
+This handbook defines a compact, measurable escalation velocity model for LLM-serving incidents and provides an accompanying game-day lab bundle for training and validating responder teams.
+The goal is to shorten time-to-stabilize while preserving forensic quality and consistent customer communications.
+Scope:
+- Applies to all Redwood inference production services (hosted API, Dedicated, P",54,,,
+c:f7d9ceac3566,NUMERIC_MISMATCH,1.0,0.0,latency,steady-state,dsid_523cb04d67334d2c8992efbffa6af6ba,confluence,Multi-zone disaster-tolerant private control plane: design & operational playbook,1 %," Time sync (NTP/PTP) validated across nodes
+- Backups scheduled and snapshot retention policies set
+Canary upgrade procedure (safe rollout)
+1.
+Create a canary availability zone (A) traffic weight 0.
+2.
+Apply control-plane upgrade to one API replica in Zone A.
+Run integration and health checks for 15 minutes.
+3.
+Promote the upgraded API replica to receive 1% traffic; monitor latency, error rate, an",dsid_e94a91cab4934497a8a77e2a045148f5,google_drive,Elastic Surge Chorus and Isolation Runbook — PRD Draft,99.9 %,"ummary:
+This is an early PRD and operational runbook sketch for a deployable feature set were calling the Elastic Surge Chorus (ESC): a coordination layer and set of tenant-level isolation controls that let Dedicated pools accept short, concurrent surges while preserving tail latency SLOs and predictable economics.
+ESC is intentionally opinionated: it provides a structured ladder for surge admissi",54,,,
+c:fbcadc923388,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,us-east,dsid_2aa88546569b4fc6a1a5eee4a97ffda9,confluence,PRD: Dedicated Burst Capacity (Controlled Burst Option),50 %," Burst pools must support logical segmentation to reduce correlated failures and prevent “one big shared pool” risk.
+h3.
+Tenant configuration
+The control plane must support per-tenant burst configuration:
+|| Field || Description || Example ||
+| burst_enabled | Master enablement toggle | true |
+| max_burst_ratio | Maximum burst relative to baseline (cap) | 1.5 (i.e., up to +50% of baseline) |
+| max",dsid_6d7759629ee2497e9cf7a1c63f4692c0,confluence,"Cost Model Validation Harness (v1) — Golden Datasets, Replay, and Acceptance Criteria",0.5 %," Determinism (non-reproducible output)
+- Numeric regression (cost changed)
+- Bounds/pagination violation
+2) Identify affected datasets and scenario dimensions.
+3) If regression is expected:
+- update goldens with justification and reviewer approvals
+4) If unexpected:
+- bisect by recent changes to telemetry contracts, pricing snapshot, or model catalog
+- validate on staging with same pinned artifact",53,,,
+c:ff6863001bcb,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,steady-state,dsid_4842bf4dbbd84d60830cf3e9704fb203,gmail,Renewal: Q3 committed GPU ramp + tier consolidation,32 gpu,"""From: Jonas Weber <jonas.weber@redwood.ai>
+To: Sarah Collins <sarah.collins@atlasai.com>, Raj Patel <raj.patel@atlasai.com>
+Cc: Lauren Bishop <lauren.bishop@redwood.ai>
+Date: Mon, 14 Jun 2027 09:12:00 -0700
+Subject: Renewal: Q3 committed GPU ramp + tier consolidation
+Hi Sarah / Raj —
+Thanks again for the time last week.
+Attached is a proposal for Atlas AI's upcoming renewal window covering the ne",dsid_fcb476561f404b7cace29600db6e42a8,hubspot,Archimedes Transport Systems,12 gpu,"ext_step:
+Run 72h soak test on Dedicated pool + finalize SLA addendum; procurement review week of 2026-03-22
+blockers:
+SLA language (financial credits for p99 misses)
+legal needs data residency clause for EU customers
+procurement approval for 3-year reserved commitment
+notes:
+2026-01-15 - Initial inbound from platform team.
+High-level interest in dedicated GPU pool for latency-critical chat and ro",53,,,
+c:fd0af72ca51c,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,eng_infra,dsid_0018217109bf47bba2548f58565faebd,slack,eng-infra,10000 ms,"xample numbers below.
+marcus: ```
+# rough calc for a 30-day month
+baseline_gpu_hours = 200/day * 30 = 6000 GPU-hours/month
+if we size baseline as 3 x A100 (3 GPUs running 24/7): 3*24*30 = 2160 GPU-hours -> insufficient
+so we should size in terms of concurrency not just hours.
+For 200 GPU-hours/day that indicates ~0.35 avg GPUs continuous -> rounding up to 1 GPU baseline makes sense for latency SLA",dsid_9678cfcdb0ac41ada11f77add72d5150,slack,eng-infra,50 ms,"aria: Quick heads-up — vendor notified us this morning that their South America region (sa-east1 / partner vendor) has constrained A100 capacity for the next ~10 business days.
+We need to stand up a short-term demo pool for the POC next week.
+Can procurement or infra confirm fallback options? :thinking:
+kevin: Thanks for flagging.
+Do we need guaranteed Dedicated GPUs or is a bursty preemptible poo",53,,,
+c:faedcaebb7b2,NUMERIC_MISMATCH,1.0,0.0,latency_p95,token-level,dsid_5c7182485618459180819d26bc642b30,gmail,OrchardNote rebid: capacity uplift & technical validation,10 %," 6-week Dedicated pilot (temporary capacity pool) with p95 latency target and token-level analytics
+- Ops pairing (two half-days) during the benchmark window
+- Pricing: one-time uplift + credit toward Q1 Reserved commitment; 10% EOY reserved discount if they sign within two weeks of pilot close
+Technical notes: we’ll need representative prompt templates and a dataset slice (JSONL) for parity.
+I’ve",dsid_5ce69383f6274def89d0f9b6844d23f2,hubspot,Ceres Lyra Technologies,40 %,"anary + Fallback Plan (high-level from SE session):
+- Phase 0: baseline run on Redwood Hosted (replica) to capture baseline metrics.
+- Phase 1 (Canary): spin Dedicated cluster (reserved pool) with 2 nodes; route 10% traffic for 48h.
+Monitor latency p95/p99, error rate, token spend.
+- Phase 2 (Scale): increase to 40% over 24h if Canary stable.
+- Fallback routing: on threshold breach (error rate > 1",52,,,
+c:f90a21c0d6ee,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,on-demand,dsid_0767a662eacd463aaf0935750dba509e,slack,eng-infra,15 %,"eploy-bot: Scheduled rollout created: Canary us-west-2 -> Broad rollouts 2024-04-29 to 2024-04-30.
+Release ref: go/release/1234.
+Rajesh (platform): Heads-up for quota owners: new quota buckets and SKU codes will appear in the portal.
+If teams need increases for demos or GA customers, please request via quotas channel or the portal.
+Javier (capacity eng): SDK/CLI change needed: add eu-west-3 & ap-s",dsid_49cb8db80a99494a8b8bd76825b23017,hubspot,Lacerta Inference Engineering,30 %,"equirements_summary:
+Target: enterprise chat+search for customer support and knowledge base reranking.
+Latency SLO: p95 < 300ms for 1-2 token granularity (short replies) and p95 < 700ms for long-form (<=1024 tokens).
+Throughput: steady-state baseline 40 QPS for chat agents, token budget ~4k tokens/sec steady, with expected peak bursts up to 200 QPS for 3-7 minutes during business spikes.
+Availabil",49,,,
+c:f798cfb728d4,NUMERIC_MISMATCH,1.0,0.0,retention,per-request,dsid_1d6f8ba3f8fb4a2486e00698eabda311,confluence,"Technical Buyer Brief: Threat Model, Cost Advantage & Pilot Kit",365 days," Example discount play: 12-month commit = 20% off unit rates + Professional Services credits for Private onboarding.
+Sample pitch-deck outline (3–7 slide focused version for technical buyers)
+1.
+Problem statement: inference economics & reliability at scale
+2.
+How Redwood solves it: runtime + orchestration + unified API
+3.
+Performance & cost snapshots: sample SLOs and cost model summary
+4.
+Security",dsid_c90bd544f3b5437fba711492db31aeea,linear,"PRD: Cohort-driven evaluation harness, graduated A/B gates, and staged failover for Optimize",90 days,"onitoring_signals:
+Sentinel hit rate per cohort
+Composite quality score per cohort (weighted accuracy + hallucination penalty + latency penalty)
+Business KPIs: conversion rate, retention signal (as provided by customer integrations)
+Infrastructure signals: token cost variance, GPU latency P95, request error rate
+Anomaly detectors: drift in distribution (embedding distance) and abrupt change in out",48,,,
+c:ffdcf66da828,NUMERIC_MISMATCH,1.0,0.0,price,on-demand,dsid_219de4ec40c04bf3a71d085c2c23d452,google_drive,GPU runway and token price-pressure scenarios,50 %," Run a small experiment with aggressive batching on canary models to validate +20-30% tokens/sec uplift (owner: Liam).
+- Medium-term (1-3 months):
+- Formalize regional spot fallback policies and pre-provisioned buffer pools per SLA tier (owner: Carlos).
+- Add a metric in Console: $/1M tokens heatmap by region, updated daily.
+- Long-term (Q3+):
+- Explore multi-region pinning & policy engine to rout",dsid_60a33a2bc1d54df0bd516fc578b1b660,google_drive,Capacity sourcing mix and price-flex simulator,10 %," Recommended mix: 40% hosted reserved, 40% spot, 20% on-demand -> blended cost ~ $26 per 1M tokens -> monthly cost ~ $5.15M
+Headcount tranche plan (sample):
+Tranche 1 (Q2): 2 platform eng, 1 ops, 1 SRE -> incremental $99k/mo fully loaded
+Tranche 2 (Q3): 3 serving-runtime eng, 2 infra ops -> incremental $162k/mo
+Hiring sensitivity: each tranche delayed by 6 weeks increases cloud on-demand spend by ",46,,,
+c:f642892f95ad,NUMERIC_MISMATCH,1.0,0.0,latency_p95,user-facing,dsid_2a892190f1f44280b1ceea2618b0cce7,google_drive,Reliability Partnership Sprint Cookbook: Recipes for SLO Incubation and Cross-Team Deliverables,350 ms,") Convene a 30-minute kickoff: product owner + service lead + SRE + release engineer.
+Agree on sprint goal and the decision gates.
+3) Run the recipe across a 2–4 week cadence.
+Use the decision log at the end to capture outcomes.
+Recipes (each recipe includes: goal, duration, owners, steps, acceptance criteria, rollback gate)
+Recipe A: Latency SLO - 95th percentile for user-facing inference endpoin",dsid_ff9398aaaddc4d5db2a35c7105f4010c,jira,Gradual throughput erosion in reserved pool during rolling small-tenant burst cohort,120 ms,"escription:
+Issue summary:
+Customer (ClearWrite Inc.) reports gradual degradation of p50/p95 throughput for their reserved capacity pool over a 3-hour window during midday.
+Impact is sustained increased latency for short streaming requests and lower token throughput for batched routes.
+Impact:
+- ClearWrite reports ~30% drop in observed tokens/sec and p95 latency increase from 120ms -> 380ms on the",45,,,
+c:f1ef1f575b41,NUMERIC_MISMATCH,1.0,0.0,latency,token-cost,dsid_c5b7e521d2534cbf9da090df70e6a39d,confluence,PRD: Developer Simulation Kit & Telemetry Bridge for Preflight Testing,10 %," FR-4: DevSim must provide a cost model that estimates per-request token cost given batch size, quantization variant, and sequence length.
+- FR-5: DevSim must be runnable in CI (Docker image < 2GB) and via a managed cloud offering for larger experiments.
+B.
+Non-functional requirements (SHOULD)
+- NFR-1: Simulation accuracy: mean latency and token-cost estimator for a standard benchmark (see Appendi",dsid_e37e7b7723e34b8087ef051804bfe85e,fireflies,Unit cost investigation - Zephyrus Labs,45 %,"udget ceiling per month for inference is $45k.
+[01:47] Rafael: And just to be explicit — we need predictable unit economics.
+If we do hosted, how do we cap spend or get alerts?
+If dedicated, what's the break-even?
+[02:12] Priya: Great, those are the right levers.
+A few concepts to set expectations: per-token pricing (hosted), reserved GPU cost for Dedicated (committed monthly), and private / VPC w",45,,,
+c:fab8af4319f7,DATE_MISMATCH,1.0,0.0,price,deep-dive,dsid_1ef52f58eea8436e973985347189e214,hubspot,Cobalt IDE Assistants,2026-02-18,"ecent quotes: 'If a customer reports a regression we need to pin to the exact model+weights used when it happened.' — Arjun 2/18.
+Common CRM shorthand: POC requested for dedicated pool behind VPC.
+Interested in Redwood's eval gates: want to run golden test set (1.2k prompts) and enforce regression thresholds (compile pass delta <0.5%, hallucination metric increase <0.2%).
+Data capture notes: they ",dsid_f4dbcc7391d04b94918cd77f639e5c31,hubspot,Canvas Lane Inc.,2026-03-12," Next steps (short): send integration checklist, attach small Node streaming example, propose POC dates (Mar 22-26).
+timeline:
+2026-02-20: self-serve signup (trial) - rhea@canvaslane.com
+2026-02-25: intro call (Maya Chen) - overview + requirements
+2026-03-02: technical deep-dive w/ SE (Liam) - discussed streaming SLOs
+2026-03-09: sent sample SDK + pricing note
+2026-03-12: scheduled POC planning em",43,,,
+c:cd2a6d4f0d35,NUMERIC_MISMATCH,1.0,0.0,latency_p95,token-cost,dsid_9e5bd8e79a4e4f88b1132d90c31fbf18,linear,Frugal Rollout Checklist — Cost Ops Activation,5 %,"escription:
+This ticket is the canonical rollout checklist and gating control for activating cost-reduction levers across hosted and dedicated deployments.
+Focus levers: request-level adaptive batching, KV/prefix caching (TTL & eviction policies), and model quantization profiles.
+Purpose is to provide an execution plan, telemetry gating, rollback criteria, and stakeholder runbook so each activatio",dsid_d5ff38593eac427db91552a2bf57a817,confluence,Dealcraft: Engineering Conversation Compendium & Security FAQ,60 %,"ummary:
+This compendium is an engineer-first sales reference for pre-sales, solutions engineers, and account teams.
+It combines: concise positioning, conversation scripts tuned for technical audiences, competitive talking points, three pragmatic pricing scenarios with unit economics, a compact case study narrative suitable for slide inclusion, and a targeted security FAQ for technical and security",42,,,
+c:ca6959dd68ef,NUMERIC_MISMATCH,1.0,0.0,price,one-time,dsid_8b179b310bb542bc929f980b299b55fd,gmail,WeaveHealth: Special retention package & SLA add-on request,99.9 %,"'From: Marcus Lin <marcus_lin@redwood.com>
+To: Ben Carter <ben_carter@redwood.com>, Laura Bennett <laura_bennett@redwood.com>, Naomi Feldman <naomi_feldman@redwood.com>
+Cc: Emily Park <emily.park@weavehealth.com>
+Date: 2027-06-25T09:12:00-07:00
+Subject: WeaveHealth: Special retention package & SLA add-on request
+Team —
+Quick context: WeaveHealth (annual contract, $720k ARR) signaled last week they",dsid_8da72f8e20c74e46968ce03d04a078b2,gmail,Request: H100 reservation + temporary burst protection for Novum pilot,10 %,") Hardware: Approve reservation of 8x H100 family accelerators for the requested start date.
+This is a one-time, pilot-only SKU reservation tied to DEAL-3491.
+2) Temporary burst buffer: Allow up to +60% burst above the reservation for a 6-week window starting 2027-09-01.
+During that window we will apply an overage rate cap of 1.4x standard list (reduced from the requested 1.5x).
+3) Billing cadence",41,,,
+c:ef53f593972b,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,us-east,dsid_22985fdc50d14444b0d278a5d93f5e08,google_drive,Beta design partners tracker — Hosted canary rollouts (GA workflow),25 %,sked for a doc section on “stickiness + retries + streaming” P0: Traffic split mismatch observed in us-east during step 25% (canary got ~40% for ~12 min) — Slack incident 1740726110 + SUP-48377; fixed in PR-28895 / routing mitigation deployed Temporarily forced 0% canary via kill switch; re-ran rollout after fix Completed rollout after fix; monitoring for recurrence ✅ Ready for GA (with fix) No (1,dsid_52f8de54ee5745479a89b10c95f6240a,jira,Rollback/pin race during canary rollout causes traffic to unexpectedly fallback to legacy model,10 %,"escription:
+Issue summary: Customer StorifyAI reported that during a canary rollout of model storify/generative-story-2.1:v1.5 the service suddenly started routing a subset of traffic to an older legacy model (redwood/gpt-base-1.0) despite a customer pin to v1.4.
+Impact: ~18% of requests for the pinned route returned older-model outputs with higher latency and lower quality; customer reports produ",41,,,
+c:f796212e1086,NUMERIC_MISMATCH,1.0,0.0,timeout,control-plane,dsid_c1aa31b0c6c34645955d7f8bdd622705,jira,Silverline Health private deployment: intermittent connection flaps causing 5xx and session resets (major incident escalation),60000 ms,"escription:
+Issue summary:
+Silverline Health (private deployment in prod-us-east) experienced intermittent connection flaps beginning 2026-03-10 08:12 UTC that resulted in 5xx responses and session resets for streaming and non-streaming requests.
+Errors observed by customer were TLS handshake failures and abrupt HTTP/2 stream resets.
+This ticket documents the escalation, short-term mitigation, and",dsid_ca5fcf454cf042229190143c5b778401,confluence,Runtime cost / SLO balancing and eviction policy playbook,30000 ms," Control-plane queue depth > 10k and mean request wait > 250ms -> enable tenant-level preemption policies.
+- Thermal throttling (hardware telemetry) detected on > 1/3 of nodes in a zone -> immediate admission control and operator alert.
+Telemetry and observability contract (what must be emitted)
+- Per-tenant: p50/p95/p99, request rate, rejection rate, average token cost, model variant in use, prio",39,,,
+c:f297e12870fc,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,deploy-bot,dsid_197a487d392f4fa3804aa6754049e9fa,slack,incidents,25 %,"deploy-bot will handle batch rollouts.
+deploy-bot: Rollout to prod started: batch_size=25% interval=2m strategy=gradual
+oncall-sre: monitoring dashboards.",dsid_97e92ca34b55431f8d0a257dabada423,slack,eng-releases,5 %,"cc @deploy-bot
+deploy-bot: deploy checklist for stormhaven/dedicated-slice-17:
+• preflight passed (smoke=ok, kvcache primed)
+• suggested canary: 5% traffic -> 25% -> 100% (15m holds)
+• config to pin: model=rt-infer-v2, quant=8bit, kernel=auto
+• required approvals: eng-release, sre-oncall, customer-ops
+Commands to run (ops):
+```
+redwoodctl pin --customer stormhaven --model rt-infer-v2 --version 202",38,,,
+c:dfad7740e0dd,NUMERIC_MISMATCH,1.0,0.0,latency,deep-dive,dsid_20648b77955b45b4a2dcf6c538733944,fireflies,POC Weekly: Staging Provisioning & LLM Health Check,100 requests_per_second,"eeting header:
+Date: 2026-07-07
+Time: 14:00 PDT
+Duration: ~38 minutes
+Attendees: Claire Mendoza (Redwood AE); Jordan Patel (Redwood SE); Samir Rao (Redwood CSM); Maya Chen (BlueLeaf Eng Lead); Rajiv Singh (BlueLeaf CTO); Laura Gomez (BlueLeaf Product); Ian Park (BlueLeaf Infra)
+Summary:
+Quick weekly POC check-in focused on staging provisioning status, access handoff, and initial latency/throughput",dsid_eb2a0db377194e05bf06b086d099161d,hubspot,HelixWave Customer Care,2000 requests_per_second,"stimated ARR range noted above.
+Quotes / paraphrase: 'If the suggestions lag or drop during spikes, our CSAT tanks — we need predictable latency more than raw model quality.'
+Timeline & activities:
+- 2026-01-20: Intro call w/ AE + SE (Fireflies id ff_20260120_intro)
+- 2026-01-28: Tech deep-dive (network, mTLS, IdP) — SE Rajesh present; action: share network diagram (drive link)
+- 2026-02-05: Contr",36,,,
+c:ec88079ffbc4,NUMERIC_MISMATCH,1.0,0.0,latency,hit-rate,dsid_ad3961a5bbd846d09d101bfa951ab739,jira,Validate and temporarily pause aggressive per-tenant batching/cache/quant profiles; provide traffic-split mitigation and safe restore,10 %,"o errors observed.
+Preparing final rollback and restore checklist.
+Finance Notice (2026-03-13): Potential compute cost increase during stable-profile period flagged to finance; customer notified.
+resolution:
+Implemented soft-pause for batching.max_wait_ms and disabled kv_prefetch for BrightHealth tenant via tenant-gating API; applied progressive traffic-split to stable profile, validated improved ",dsid_eb2c1374b473484499118ee803b51875,confluence,Proactive GPU Warm-pool Federation and Cost Throttler,5 %," metrics pipeline: warm-pool-metrics-exporter -> prometheus -> cortex long-term store.
+Key Metrics and SLOs:
+- Warm-hit-rate (fraction of requests served from warmed sessions): target >= 95% (prod); warning >= 92%.
+- Cold-start-rate (requests that triggered a cold session): target <= 5% per hour window.
+- Average rewarm latency (time to seed a KV cache on a node): target <= 18s (95th percentile).
+",36,,,
+c:e24930186686,NUMERIC_MISMATCH,1.0,0.0,latency_p95,per-route,dsid_0f7e65920f3a490a85606aafc01a2056,google_drive,Straitbridge POC workshop and success criteria,1 %,") Cost
+- Effective incremental cost <= $0.02 per summary when batching and KV cache active (measured on Redwood billing estimate).
+3) Quality and correctness
+- Rouge-L on the 1,000-item eval set >= baseline_model_score - 3 points (baseline provided by Straitbridge).
+- Entity redaction precision >= 95% (sampled manual review of 200 items).
+4) Security and compliance
+- All PII and documents stay in ",dsid_56c84d4b0d04451899c5da340890f360,linear,Adaptive per-region lease circuit and spillover observability dashboard,2 %,"cceptance_criteria:
+All metrics and events listed in ""metrics"" and ""telemetry_events"" are emitted from controller/runtime and available in metrics/trace platform
+Dashboards exist in Grafana with panels described under ""dashboard_panels"" and sensible defaults for 1h/6h/24h ranges
+On-call alerts: lease_age > 2x median and rejected_token_ratio > 2% for 5m triggers pager; documented in playbook
+Token-",36,,,
+c:ffa3134de266,NUMERIC_MISMATCH,1.0,0.0,latency_p95,single-turn,dsid_f94ba1b17bd148169cff8c53f422628e,gmail,SLO confirmation + streaming clarification — Acme demo follow-up,350 ms,"""From: Michael Grant <michael.grant@redwood.com>\
+To: Samuel Liu <samuel.liu@acme.ai>\
+Cc: Monica Patel <monica.patel@redwood.com>, Priyom Das <priyom.das@redwood.com>\
+Date: 2026-07-14T09:12:00-07:00\
+Subject: SLO confirmation + streaming clarification — Acme demo follow-up\
+\
+Hi Samuel —\
+\
+Thanks again for taking the demo yesterday.
+I wanted to summarize the performance SLOs we discussed and co",dsid_fcb476561f404b7cace29600db6e42a8,hubspot,Archimedes Transport Systems,150 ms,"ext_step:
+Run 72h soak test on Dedicated pool + finalize SLA addendum; procurement review week of 2026-03-22
+blockers:
+SLA language (financial credits for p99 misses)
+legal needs data residency clause for EU customers
+procurement approval for 3-year reserved commitment
+notes:
+2026-01-15 - Initial inbound from platform team.
+High-level interest in dedicated GPU pool for latency-critical chat and ro",35,,,
+c:f2162c5b4069,NUMERIC_MISMATCH,1.0,0.0,latency_p95,customer-facing,dsid_83287a3dd16b4bd3b6aa6ce3716b1712,fireflies,Bolt POC - Latency sweep sync,20 ms,"06:11] Priya: the migration is basically moving to the long kernel with a small memcpy, we've measured it 8-12ms in prior tests
+[06:19] Nora: what's the net benefit then? if you save 30ms on first token but pay 10ms to switch, net is 20ms which is worthwhile
+[06:26] Jared: exactly.",dsid_d29626e623774126a10c362645f73968,fireflies,Model playlist & compatibility walkthrough - NovaApps,150 ms,"eeting header:
+Date: 2026-06-25
+Start: 16:00 UTC
+Duration: ~42 minutes
+Attendees: Alyssa Park (Redwood AE), Jonas Rivera (Redwood SE), Sophie Turner (NovaApps - Head of ML), Arun Patel (CTO), Diego Morales (SRE)
+Summary:
+Quick walkthrough of Redwood model ""playlist"" concept (a lightweight curated set of open models + fallbacks), how compatibility matrices map to runtime kernels and quantization, a",35,,,
+c:fad5d7f17bac,DATE_MISMATCH,1.0,0.0,latency,deep-dive,dsid_4b9addfeb66c4993ad7a98baa43ae80a,hubspot,Astral Scribe Systems,2026-02-18,"lockers:
+legal review of DPA
+SOC2 requirement clarification
+clarify SLA/latency SLOs
+next_step:
+Schedule technical deep-dive + perf test with SE; share perf test harness and API key
+timeline:
+2026-02-18: inbound signup via marketing site (trial credits allocated)
+2026-02-20: automated welcome email + product guide sent (AE notified)
+2026-02-27: first trial usage; self-reported streaming test (4 se",dsid_c50c6060200a462eb30b6a8d29300682,hubspot,Crestline Systems,2025-02-07,"ecent activities: 2025-01-28 demo (hosted API) => good dev UX feedback; 2025-02-02 security deep-dive with security team (Liam + Elena present); 2025-02-07 synthetic latency tests kicked off.
+Quote from CTO on call: 'We need contractual language that telemetry and model inputs stay in region and keys are customer-controlled.'
+Procurement timeline: legal to finish residency addendum review by mid-F",34,,,
+c:d29bf127ea9a,NUMERIC_MISMATCH,1.0,0.0,latency,eu-west,dsid_6caf1e4d0abb4f0f9c27f113a08d8a63,jira,Client TLS ALPN influencing control-plane routing selection and intermittent region selection latency,120 ms,"escription:
+Issue summary:
+Customer reports intermittent increases in request latency (p50 -> p95 spikes) and occasional auth retries when their client libraries connect using HTTP/2.
+They observe that switching the client to force HTTP/1.1 (disabling ALPN negotiation) makes the problem disappear.
+Impact:
+- FinSight is seeing elevated end-to-end latencies for embedding requests originating in eu-w",dsid_e1e4033fc1e34dc1abff4828e10a7536,jira,Intermittent EU->US routing: encryption/egress path and observed latency spikes,400 ms,"escription:
+Issue summary:
+Customer (BrightLedger) reports intermittent request routing from eu-west that terminates in us-east causing increased tail latency and unexpected egress charges.
+They are concerned whether cross-region traffic is encrypted end-to-end and whether routing is honoring data-residency pin for their account.
+Impact:
+- A subset (~0.5-1%) of production requests from eu-west are",28,,,
+c:f12f1f1f4eaa,NUMERIC_MISMATCH,1.0,0.0,rate_limit,soft-throttle,dsid_8657f98ca70d4f26989a2d0776b13145,confluence,Cross-Region Capacity Surge and Emergency SLO Throttle Playbook,20 %,"ecision heuristics and tradeoffs:
+- Prefer throttling coarse-grained non-critical routes before rolling back runtime releases that might cause regressions in other regions.
+- Accept short-term latency increase (p95 +20%) for non-VIP tenants in exchange for preserving success rate for VIPs.
+- Avoid immediate model replacement; prefer routing to compatible quantized variants unless evidence points t",dsid_eb2c1374b473484499118ee803b51875,confluence,Proactive GPU Warm-pool Federation and Cost Throttler,2 %," Pause federation: `kubectl set env deployment/pool-orchestrator ENABLE_FEDERATION=false -n redwood`
+- Unblock cost-throttler: `curl -X POST https://admin.internal/cost-throttler/unblock --header \""Authorization: Bearer $ADMIN_TOKEN\""`
+Testing Guidance for Eng Teams:
+- Local run: run `make dev-warm-manager` to start a single-node warm-manager and exercise seeding flows against a local runtime.
+- C",27,,,
+c:fc8f0a0ba338,DATE_MISMATCH,1.0,0.0,rollout_percent,us-east,dsid_924c1df65f574b1d8af0520b3ae00068,google_drive,QuantaLedger exception memo outline (working),2025-06-05,"uantaLedger - exception memo outline
+- Baseline: US-only serving + storage for Redwood Private in customer VPC (us-east).
+- Requested exception: EU-based subcontractor (Elena) needs rollout visibility.
+- Proposed scope: deployment logs + metadata only (no prompts/responses).
+- Controls: SSO + least privilege role, no break-glass, audit export on request.
+- Duration: 2025-06-05 to 2025-07-31 (align",dsid_e7d8c585e8594fe481975515246d04f2,jira,Retry-After header missing on some overload (503/429) responses for Hosted API (enterprise tenant),2025-11-21,"025-11-21 09:50 PT — Aisha Bello (SRE) — Monitoring canary: no increase in 5xx, shed rate unchanged, p99 stable.
+Confirmed headers present in sampled logs for overload responses (gateway + downstream).
+2025-11-21 14:05 PT — Dev Patel (Support) — Updated customer: fix in progress, targeted rollout by end of day us-east then eu-west.
+Provided interim guidance: fallback to exponential backoff with ji",27,,,
+c:ac567c74d6c1,NUMERIC_MISMATCH,1.0,0.0,price,deep-dive,dsid_18ef6f6448074f0ba9ae3aa8cd9235a7,hubspot,EmberSea SignalWorks,150 ms,"imeline:
+2026-02-05: Initial inbound via pricing form — product team (CTO) requested latency benchmarks
+2026-02-12: Intro call (AE: Maya) — described Hosted API fast path; EmberSea asks about burst behavior
+2026-02-18: Technical deep-dive with SE (Oscar) — workload: chat + rerank; target p95 latency 150ms at 256 tokens
+2026-02-22: Hosted API POC kickoff — 2-week smoke test (chat + semantic search)",dsid_74f7199105d04593a891d0f2ccdd794d,hubspot,Obelisk Dataworks,35 ms,"otes:
+Mid-market B2B SaaS: analytics + knowledge product.
+Started on Hosted API (POC) -> strong perf for embeddings & doc-search.
+Asking to move to Dedicated for predictable throughput and data isolation.
+Legal pushing for MSA + DPA changes.
+Finance needs clearer unit economics before committing.
+SEs flagged KV cache behavior for long-context retrieval.
+Key quotes: 'We need deterministic cost at 9",27,,,
+c:d35a96c537c4,NUMERIC_MISMATCH,1.0,0.0,latency_p50,steady-state,dsid_1c4594f61ff446a587952bfe86c3717c,confluence,KV Fragmentation Benchmark Plan (Runtime 1.22: Compaction + Eviction),90000 ms," Output length: p50 256, p90 1k, p99 2k
+- 15–25% cancellation rate (randomly during decode)
+- Concurrency: set to 75–85% of capacity for steady-state; burst to 120–140% for 2–3 minutes
+**Expected behavior (pre-compaction):** fragmentation_ratio rises over time; p99 increases during burst + sometimes persists into recovery.
+### S2: Long-lived sessions + intermittent activity (allocation pinning)
+**",dsid_ead011cacfa44c1ea25aad698d304689,confluence,"Day-2 Automation, Upgrade & Rollback Runbook for Private Deployments",200 ms,") Backups: KV cache snapshot + model artifact snapshot + database backup stored off-host.
+5) SLOs & maintenance window agreed with customer and recorded in the SA notes.
+Customer Requirements Library (minimum set):
+| Requirement | Expected value / action | Notes |
+|-------------|-------------------------|-------|
+| Supported OS | Ubuntu 22.04 LTS or RHEL 8 | Kernel >= 5.15 recommended |
+| Network ",27,,,
+c:c0966f6118f9,NUMERIC_MISMATCH,1.0,0.0,latency_p50,per-token,dsid_2760de49c1fa432993a4c99734058038,google_drive,Ops Resilience & Cost Scenario Playbook: Positioning Redwood vs Cloud Managed Endpoints,90000 ms," ""Hyperscalers have the best global footprint."" -> ""We integrate with major cloud regions and offer private deployments; for global apps you're going to want consistent SLOs and fallbacks — that’s where reserved capacity and routing policies matter more than raw region count.""
+- ""Committed pricing feels risky."" -> ""We model commit sizing together — run a 30–60 day usage analysis and set conservati",dsid_cad851a363c94b85800afbc83044994f,fireflies,Tessera Labs — action schema & tool orchestration walkthrough,120 ms,"08:55] Miguel: so quantization would save cost but possibly increase hallucination?
+[09:00] Morgan: sometimes you see slight quality regressions; Optimize flags those and suggests A/B run with a small sample.
+---
+Live orchestration: failure and fallback example
+[09:30] Morgan: we'll demonstrate an intentional failure: the create_ticket tool will return 500 for the first call; Console shows the ret",27,,,
+c:f6e6f4178190,NUMERIC_MISMATCH,1.0,0.0,error_rate,customer-facing,dsid_b83c94333b424640a913e66e59433410,confluence,Triage-to-Rehabilitation Incident Lifecycle Playbook,80 %,") Containment (10-45 minutes)
+- Goals: stop customer-facing degradation.
+- Typical actions: enable circuit-breakers, route to fallback models, disable noisy tenants, short-term scaling or region failover.
+- Targets: reduce error rate by >= 80% or bring latency within SLO within 45 minutes.
+3) Stabilization (45 minutes - 6 hours)
+- Goals: stabilize metrics, lock mitigations, avoid repeated flips.
+-",dsid_f2e7006a87f94da2830ab52e373e3f85,google_drive,Reliability alignment sprint — SLO negotiation canvas and run notes,25 %," Runbook: clear step-by-step, RCA anchors, mitigations, rollback actions
+- Ownership: primary + secondary oncall identified, paging escalation path validated
+- Canaries: canary job created and smoke test pass criteria defined
+- Handoff: link in service README and Confluence, handoff meeting recorded
+Two-week canary process (proposed):
+Week 0: negotiate template, SRE validates metric instrumentatio",27,,,
+c:d1f7de618eb8,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,us-west-2,dsid_2ee4c1a35c5f4dba9b49efd3e97dd265,confluence,Runbook: Deploying Hosted API Services to Production,1 %,"1.
+Overview
+This runbook describes how to deploy Hosted API services (router, inference-gateway, streaming-gateway, embeddings) to production.
+Follow this in conjunction with the Production Change Management Standard and Prod Deployment Gates.
+h1.
+Ownership
+* Primary owner: Eng Platform
+* On-call escalation: #eng-oncall and #eng-platform
+h1.
+Preconditions
+Before you begin, confirm the following ar",dsid_a7dcbe8d6261445e8100b8fe38199b4e,linear,Stabilize TTFT variance across heterogeneous model variants (hosted/dedicated/private) - emergency hotfix,5 %,"026-03-10 07:20 UTC - Short-term mitigation: deployed per-model emission_rate override (config flag) on router to simulate historical tokens/sec for critical routes (hosted only).
+2026-03-10 09:00 UTC - Monitors: created a Grafana dashboard (link below) with per-model observed_tokens_per_sec and per-route microbatch composition.
+2026-03-11 02:30 UTC - Identified scheduler codepath causing mispredi",27,,,
+c:fc8dcb2cc208,NUMERIC_MISMATCH,1.0,0.0,latency,warm-pool,dsid_69403cbd75624c4698e06eba1ae36c97,confluence,Ephemeral Sandbox Lane Provisioner — Terraform Adapter and CI Integration,7 minutes,".
+Mark sandbox state = DRAINING and send notif to owner + slack channel.
+2.
+Run pre-destroy snapshot hook (optional) to S3 with retention=7d.
+3.
+Drain and cordon nodes; evict pods.
+4.
+Destroy infra with TF destroy; on failure escalate to infra-oncall.
+3) Chargeback: Billing sidecar emits a cost event when resources are created and daily delta events.
+Chargeback keys: sandbox_id, owner, team, proje",dsid_bc50b305422441c8969d5edaefd898a0,fireflies,Crestline Systems Dedicated GPU architecture intake,40 minutes,"baseline traffic is steady-ish but every morning we get a spike where throughput increases ~3x for 20-40 minutes, and then there are ad-hoc bursts.",27,,,
+c:9bdc3e2e6f7d,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,re-run,dsid_2f65f089e5fa4a5fbcd3c1b4a5be53b2,slack,eng-infra,10 %,noticed ~10% shortfall if the new model rollout hits peak qps.,dsid_aca995d231be46c9b7c8beac579ba7eb,google_drive,Panel release debrief snippets - 2026-09-15,5 %," 17:15 UTC: UX team reports intermittent panel jumpiness on Slack (#panel-rollouts).
+- 17:30 UTC: SRE/Observability confirms elevated error rate and trace gaps.
+- 18:00 UTC: Created hotfix branch - analytics sampling guard + debounce + trace-tag ordering fix.
+Immediate actions taken (owners):
+- Hotfix PR prepared: github.com/redwood-inference/ui/pull/4321 (owner: Marcus Liu).
+Status: ready for rev",27,,,
+c:fb123db21831,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,follow-ups,dsid_3e2d17026cac4201b19ec886fbd873f4,google_drive,Midweek handoff: Wavefront ops checklist and standup notes,2.8 %,"ontext
+- Quick midweek sync focused on the Wavefront panel rollout (UI + telemetry hooks + analytics joins).
+This doc is a live handoff for the next shift (overnight APAC) and for anyone who can pick up canary checks.
+Attendees
+- Evelyn Chen (owner)
+- Kai Morgan (frontend)
+- Luis Alvarez (observability)
+- Priya Nair (rollouts / policy)
+- Jon Park (SRE on-call)
+Agenda
+1) Fast metrics snapshot to co",dsid_5c5452b713f54bf5bff7c1b75cfe037e,slack,marketing,10 %,"xample request: `POST /leads {""tag"":""pricing-bundle-high-intent"",""score"":calc_score}`
+launch-bot: Reminder: Marketing experiment feature flag rollout scheduled 2026-05-03 09:00 UTC.
+Watch for <alerts>.
+maya: Timeline — finalize copy by EOD Friday, instrumentation ready Monday, soft rollout to 10% on Wednesday, monitor first 48h and escalate if any spike in error events.
+liam: I'll wire up the dash",26,,,
+c:d5e4283da870,NUMERIC_MISMATCH,1.0,0.0,latency,incidents,dsid_0156f9a719cf45adaa9d78c5f6668b0e,slack,incidents,10000 ms,"drafting a status page update — pulling concise wording below for review:
+```
+STATUS (draft): We are investigating increased request latency for text generation in US-East.
+Some requests may experience higher than normal latency (2–10s).
+Our engineers are working with the cloud provider.",dsid_4a6e9bb434734308aa3a8ee276d29cc3,slack,incidents,3400 ms,"hat will reduce average GPU memory usage by ~40% per worker.
+Liz (Eng-Platform): I'll open a provider support case and request emergency quota increase + check spare capacity in adjacent region (eu-west-2).
+Also checking reserved capacity pools for potential warm nodes.
+ops-bot: Command executed: `kubectl get pods -n inference --selector=pool=eu-west-1-gpu-3 -o wide`
+Results: 42 pods Running, 3 Pe",24,,,
+c:fdb6ffe7c8e7,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,error-rate,dsid_416aa601b094405381b8b268549bbac7,google_drive,Traffic containment + autorestore UX sketches,10 %," Execution: when policy is active the system charts each step and pauses if a check fails.
+All steps are recorded and reversible.
+Wireframe notes (visual layout):
+- Header: Rollout name, environment tag, primary CTA cluster (Contain, Rollback, Promote, Edit policy).
+- Left rail: compact variants list w/ miniature sparkline and status badge.
+Click variant focuses center timeline.
+- Center: timeline",dsid_796d18dafe6f47cea8c8d7966347cbab,google_drive,PM docket + sticky notes (day log),5 %, rollout plan: canary 5% -> 20% -> 100% over 48h with automated rollback on error-rate spike > 3x baseline.,23,,,
+c:feacd2fe2b7a,NUMERIC_MISMATCH,1.0,0.0,throughput,high-throughput,dsid_02242b69ccf04c3ba1843f8cd7380c8c,linear,Automated safety gates and experiment dashboards for batching + KV-prefetch configs,12 %,"ost lift waterfall: component breakdown (batching efficiency, KV-hit-rate, concurrency changes) explaining cost delta.
+Statistical Summary: uplift %, CI, p-value over time, and accumulated sample size.
+Quality sentinel dashboard: seeded prompt pass/fail, perplexity trend, and sample outputs for quick manual review.
+Infrastructure impact: GPU utilization, avg batch size, queue depth, and autoscaler",dsid_ae6ebc1cb9884cb796219ac63e69753d,jira,Midday dedicated throughput drift triggered by sidecar sample-upload burst and transient GPU attach failures,60 %,"escription:
+Issue summary:
+Customer Lexicon AI reported a gradual but persistent drop in dedicated pool throughput during midday (11:30–12:45 UTC) on 2026-03-10.
+P95/P99 token throughput and attach success rate decreased while error rates for short-lived GPU attach timeouts rose.
+Impacted traffic is routed to the customer's reserved GPU pool (dedicated).
+Impact:
+- Customer observed ~30–60% through",22,,,
+c:df88cd503d29,NUMERIC_MISMATCH,1.0,0.0,latency,us-east,dsid_001f6121083f4894be04a76c9e396412,slack,eng-oncall,429000 ms,"quick status: logs show two error classes: ThrottlingException / RateExceeded (429) from cloud-kms, and intermittent KeyNotFound for rotated keys.
+Example log: `com.redwood.kms.DecryptException: ThrottlingException: Rate exceeded for key arn:aws:kms:us-east-1:...:key/abc123`
+samir (sre): Noted.
+Are failures global or limited to us-east region?
+josh (kms-owner): our metric stream shows spikes in de",dsid_826b2080d197428cb6f6dff9602225c5,hubspot,Sentinel Hollow Software,180 ms,"otes:
+- Target: replace legacy search + heuristics with embeddings + reranking for product help and in-app assistant.
+- Initial ask: low-latency chat in EU for EU customers (GDPR/sovereignty).
+- Flow: start on Hosted API (EU region) -> POC (2 weeks) -> evaluate Dedicated for steady traffic.
+- POC agreed: 2-week eval using hosted eu-west endpoint, dataset = 120k doc fragments (support KB + release ",21,,,
+c:fd469b3fb553,NUMERIC_MISMATCH,1.0,0.0,latency,us-west-2,dsid_004f5e1f9daf4257b66389f505c49689,slack,eng-sre,100 ms," Canary: 10% fleets in regions us-east-1 + eu-west-1 (higher spare capacity) for 48h
+- Monitor: replacement count, 95/99 latency, error surface, and SLO error budget burn.
+Alert if replacement delta > +10% vs baseline or latency +100ms.
+alex: I'll prepare sim reports and the PR.",dsid_5db22babefbf45279d9c5b58aa428343,jira,Staggered retry/warmup patterns from client fleet causing tenant-level 429 throttles,100000 ms,"escription:
+Issue summary:
+Customer reports recurring tenant-level 429 responses during large fleet rollouts and worker restarts.
+Behavior appears concentrated during a ~2-6 minute window after a portion of their uploader fleet resumes activity (we see synchronized warmups).
+Impact:
+- NimbleDocs ingestion pipelines observe 20-40% increased 429s for ~3 minutes after batches of uploader processes re",21,,,
+c:e763d5863c3d,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,user-facing,dsid_76bdff3fb39a45d985585faa3b0ad2eb,confluence,Optimize Conductor 2.0 - Release Notes and Migration Guide,50 %," Run offline regression evals against a fixed prompt set to verify functional parity (owner provides known-good prompts for critical flows).
+3) Canary rollout (owner: tenant engineering + Redwood SRE)
+- Apply conservative bundle to 1–2 production routes at 1–5% traffic.
+- Monitor optimize.simulation_confidence, optimize.estimated_cost_usd, request.latency_p95, model.output_consistency metrics for ",dsid_cbe3ae519d0643f2ab51f5fb2eec4c1f,google_drive,Cascade refactor log — quick brain-dump,5 %," header-roundtrip: curl a request with X-Tenant-Override and ensure routed model matches expected.
+- metric-check: run dashboard queries (traceids) to confirm counter re-appears in telemetry.
+Instrumentation & observability additions (small, shipable as follow-ups):
+- Add ""kv_warmup_latency_ms"" histogram at eviction boundary.
+- Emit an event when batching trigger changes the slot allocation (sampl",21,,,
+c:c73760c42cc8,NUMERIC_MISMATCH,1.0,0.0,latency,client-side,dsid_19f96d9186834492bcbb98948d4533b6,google_drive,Developer Lab: Conversational Fallbacks & SDK Adaptor Scratch,50 ms,"urpose
+This is a working lab document capturing a pragmatic PRD-level sketch and experiment plan for two tightly coupled goals: (1) provide a clear SDK adaptor surface that lets client apps express progressive, structured tool calls during streaming responses, and (2) define a deterministic, observable fallback system for intermittent network and model-fidelity regressions that minimizes developer",dsid_aca995d231be46c9b7c8beac579ba7eb,google_drive,Panel release debrief snippets - 2026-09-15,20 ms,"eeting: Panel release debrief / quick sync
+Date: 2026-09-15 10:30-11:00 PT
+Facilitator: Aisha
+Attendees: Aisha, Marcus, Rosa, Ethan, Priya, Ben (observability)
+Purpose: capture immediate learnings from the 09/14 panel rollout, list short-term mitigations and owners, surface follow-ups for next week.
+Keep terse — this is field notes for the release lead.
+Summary (TL;DR):
+- Canary showed a small but",21,,,
+c:d734b233dea8,NUMERIC_MISMATCH,1.0,0.0,latency,customer-visible,dsid_1abf9f442977458ebaf93b04517b4535,google_drive,Resiliency standup briefing — Feb 14 2027,99.92 %,"urpose: quick weekly briefing for the SRE team covering incidents, SLO posture, runbook changes, and the on-call handoff notes.
+This is a working doc — notes, action items, and open questions are inlined.
+TL;DR:
+- Major incident on 2027-02-12 (partial degradation of hotspot routing) caused 1.7h elevated tail latency for hosted-api region-us-east.
+Auto-fallback prevented customer-visible failures b",dsid_a13634800af74bab8a946d2046873757,confluence,Handover Synthesis and Cascade Communication Playbook,1 %," Evidence pointers: <links>
+- Hypotheses: <ranked list>
+- Next milestones: <time + objective>
+- Customer comm status: <last update time>
+Cascade communication pattern (when to update whom):
+- Internal short pulse (T+10m): initial triage note to the incident channel.
+- Customer notice (T+30m) if >1% traffic or latency SLO breach continues and customer-visible errors exist.
+- Status page: publish at",21,,,
+c:d702effc9c36,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,token-level,dsid_82dc9fad74914087b959598d2259f94e,google_drive,Pilot roadmap — Telemetry & KPI calibration notebook,0.5 %,"PI table (working numbers):
+Metric | Control baseline | Pilot target | Alert threshold | Notes
+---------------------------------------------------------------
+p50 latency (ms) | 90 | <= 140 | N/A | per-route, measure model-only path
+p95 latency (ms) | 220 | <= 350 | > 500 (5m sustained) -> page
+error rate (5m) | 0.6% | <= 1.0% | > 1.5% (5m) -> page
+request cost delta | 0% | <= +12% | > +25% vs bas",dsid_848a7033753e41ea9e9a5705cdcfe220,google_drive,Token Slice Investigator — vision & grooming notes,15 %,") Slice table (list of token slices):
+- Each row represents a \""slice\"" (e.g., prompt template id, route, or user cohort).
+- Columns: slice name, requests, avg tokens, tokens per-stage (prompt / generation / tool-call), avg latency per token, incremental cost, suggested action (auto-suggested).
+- Row actions: open timeline, pin slice, create alert, export examples.
+3) Request timeline pane (expand",21,,,
+c:f4c69fde6c0d,NUMERIC_MISMATCH,1.0,0.0,latency,us-west,dsid_8865d49afd0f43ffae463a46209ecf00,google_drive,TLS resumption and 0-RTT impacts on streaming inference latency and reliability,200 ms," Testbed: two client clusters hosted in us-west and eu-west; backend inference servers running the Redwood serving runtime (model small-gpt-ish toy) behind our edge proxy and behind a pass-through TLS LB.
+- Variants tested:
+* baseline: TCP+TLS full handshake (no resumption), new connection;
+* keepalive: persistent connection with N requests (N=1 short, 5, 20);
+* PSK-resume: TLS1.3 PSK resumption a",dsid_8e77536c5e0f4521b756d7b79b640e24,jira,Intermittent 500s + elevated latency during us-east -> us-west failover (Dedicated),500000 ms,"wner mapping (informal, pending v1 taxonomy signoff)
+- Primary: Infra/Fleet
+- Secondary/Consulted: Platform Smart Routing
+---
+Mitigation / Resolution
+Immediate mitigations applied during incident
+- Reduced routing weight ramp step size for failover policy for acme-ai pool.
+- Increased pre-warm capacity target in us-west and accelerated provisioning.
+- Temporarily adjusted health gating thresholds ",21,,,
+c:a6985d8778b2,NUMERIC_MISMATCH,1.0,0.0,discount,one-time,dsid_0867e7cc4d9a4dfcb712baa8cffb9929,gmail,Deal governance: decision owners roll-up + procurement exception request,30 %,"e can live with the 48-hour redline turnaround if you can get legal to prioritize.
+If you need anything from procurement (e.g., procurement form, PO template), attach and we will route.
+Appreciate the speedy follow-up — copying Eliot for security details.
+—Devon
+Devon Price
+VP, Operations | MedAlign Health
+dprice@medalign.com | (617) 555-6621
+', ""From: Jordan Blake <jordan@redwood.com>
+To: lauren_",dsid_665b41f4d12e46e38c1b89a1ee4f850f,gmail,Renewal + expansion: structuring seat top-up & co-term options,7 %,"f you need the seats live earlier, Option C hits balance.
+Call confirmed for Wed 3/24 10am PT.
+I'll include a quick deck slide so Olivia has the options laid out.
+Ben
+Attachment: LumaCloud_quote_v2.pdf (pdf, 128KB)
+"", 'From: Ben Carter <ben.carter@redwood.ai>
+To: Marissa Cole <marissa.cole@redwood.ai>, Priyom Das <priyom.das@redwood.ai>
+Date: Wed, 24 Mar 2027 12:05:00 -07:00
+Subject: Fwd: Renewal ",20,,,
+c:c4f068be659c,NUMERIC_MISMATCH,1.0,0.0,latency,pre-warm,dsid_4058c4b788cc4f838d8afb20d8cec904,google_drive,Upfront sync preview — Talia notes,60000 ms,"dashboard queries).
+- Omar: bring logs showing cold-start counts per pool over last 48h.
+Decision points we need in meeting:
+- Rollback of cache patch (yes/no) AND who owns rollback + rollback window.
+- Temp tracing sampling change (yes/no) + owner to push change.
+- Autoscale tweak: approve 60s pre-warm or run more telemetry for another sprint.
+Action-item tracker (my informal view / will convert ",dsid_7fdb90c1fda5429d84c19da06e2d5865,fireflies,POC Provisioning & Governance Weekly - SynapseHealth,60 ms,"03:52] Jon (SE): Yes, two mechanisms: budget guardrail (hard stop) and graceful fallback to smaller model variant.
+Also route-by-policy so latency-critical paths prefer pre-warm nodes.
+[04:10] Priya: And KMS?
+We need to know if keys stay in our HSM and whether the audit logs capture per-token access.
+[04:22] Maya: Redwood Private supports customer-managed KMS/HSM and per-request audit logs.
+We'll ",20,,,
+c:b9b959462f6c,NUMERIC_MISMATCH,1.0,0.0,latency,user-facing,dsid_55aaf94993cc4e459f6d23ed793cfb20,hubspot,Pinnacle Azura Inference,200 ms,"lockers:
+Security proof-of-controls (SOC2 evidence) pending
+Network peering / cross-region latency tests
+Pricing alignment for failover headroom
+timeline:
+2024-11-05 - Intro call (AE Sofia) - high level infra and use cases; customer shared traffic profile spreadsheet
+2024-11-21 - Technical deep-dive (SE Arjun) - discussed KV cache strategy, batching, expected token rates; Fireflies: ff_2024-11-21_",dsid_c3eed69444af42b2aee91e67de31fc15,gmail,RAG evaluation sprint outline & model-fit recs — MediCore Analytics,1000 ms,"""From: Sean Gallagher <sean_gallagher@redwood.com>
+To: Sara Jensen <sara.jensen@medicore.ai>
+Cc: Grace O'Connor <grace_oconnor@redwood.com>, Ben Carter <ben_carter@redwood.com>
+Date: Wed, 22 Mar 2028 09:15:00 -0700
+Subject: RAG evaluation sprint outline & model-fit recs — MediCore Analytics
+Hi Sara — thanks again for the demo today.
+Quick recap and a proposed evaluation sprint we discussed live so",20,,,
+c:d3be4a7a4b49,NUMERIC_MISMATCH,1.0,0.0,latency,short-lived,dsid_5824db6ab584438980fa75d289a7e0bf,google_drive,"Customer contract playbook — pin clauses, SLA examples, and negotiation scripts",10 minutes," \""Transient Processing Exceptions\"": short-lived (\u003c= 10 minutes) buffer/edge processing in adjacent zones for low-latency serving that do not persist Tenant Data beyond the request lifespan.
+- \""Pinned Data\"": data types explicitly covered by the pin (e.g., user content, embeddings, logs containing PII).
+Optional: list of excluded artifacts (e.g., aggregated telemetry).
+Sample contract templ",dsid_902590b20cf94d11a23996b34fa94136,jira,Gradual throughput sag in dedicated EU-West pool during short-lived prefetch cohort surge,5 minutes,"escription:
+Issue summary: Customer (Acme Solutions) reported a gradual but persistent drop in forward throughput for several reserved routes in their dedicated EU-West pool beginning 2026-03-12 08:40 UTC.
+The customer observed increasing attach latency (p50 -> p95), intermittent GPU allocation failures for short-lived streams, and progressive p99 token latency degradation for gpt-open-3b and redw",20,,,
+c:e56ae7c0b16b,DATE_MISMATCH,1.0,0.0,rollout_percent,redwood-inference,dsid_339d2a4acd524c64ab05b3a2f4e428f9,jira,Client SDK retries align across threads causing HTTP/2 stream exhaustion and long-tail inference latency,2026-03-10," Many customer deployments reuse a small connection pool (maxConnections=6) across dozens of threads, which forces many logical requests to compete for a small number of physical streams.
+- Correlated retries cause brief oversubscription of backend bearer tokens and request queues, amplifying retry storms.
+Hypothesis validated by staging run: enabling randomized jitter and increasing maxConnection",dsid_902048bd04594d80bf773642fc77e968,linear,Delta scorecard canary for embeddings and ranking,2026-03-12,"026-03-08: Implemented baseline ingestion job and initial delta computation; smoke tests on staging dataset show recall drop detected in synthetic candidate.
+2026-03-10: Hooked event emitter from model-registry to pipeline; observed trigger events in dev cluster.
+Working on CI for statistical tests.
+2026-03-12: Integration PR opened: github.com/redwood-inference/quality-evals/pull/1234; requesting",20,,,
+c:fe2463d62c1c,NUMERIC_MISMATCH,1.0,0.0,latency_p50,error-rate,dsid_3f7b573c8c74470fb4ead7b59671a6c8,confluence,Runtime release QA and signoff contract,0.5 %,"elease signoff matrix (table as plain text):
+- Release owner: <engineer who opened RC> (required)
+- Release lead (engineering): name, email
+- SRE approver: name, email
+- Product approver: name, email (if behavior changes user-visible latency/cost)
+- Security: name, email (required only if RC touches crypto/keys/networking)
+- Observability: name, email
+- Signoff fields (each must be present on tick",dsid_a6f4a9eeda664964b710c0f1c9ea4719,google_drive,Elastic capacity choreography and failsafe - PRD draft,1 %,"LOs and metrics
+- Route-level SLOs: p50/p95/p99 latency; error-rate; bounded-fallback-frequency.
+- Operational goals: keep fallback-rate < 1% for protected routes; keep graceful-degrade < 3% for standard routes.
+- Key metrics to collect and show in Console: real-time thread utilization, curtain-level per-tenant, handshake usage (leases active), warm-cache hit-rate, fallback invocations by type, pr",20,,,
+c:e456bdd26839,NUMERIC_MISMATCH,1.0,0.0,price,sales,dsid_000cfe3ed47d43738f00d6f5bf39c678,slack,sales,28 days,"ulia_sales: Customer pushed back — they want the ""prior written notice"" clause relaxed and want the phrase ""no material detriment to Customer"" removed so assignment is effectively free.
+That's a hard line.
+sanjay_sales_engineer: Pricing/ops note — if we stand up dedicated capacity for the POC they want (2x vGPU reserved for 4 weeks), delta is roughly +$12k.
+Need finance confirmation before we prom",dsid_85482a6b56e747e29edb35ebec10ab67,slack,sales,90 days,"cc @kevin for dedicated pricing options.
+sam (Solutions): Hi @julia — quick q's so we scope correctly: POC length = 90 days, right?
+Do you need Private/VPC or is Hosted with auditable exports enough?
+Which SIEM endpoint — Splunk HEC, S3, or something else?
+Also what retention does compliance require (days/months)?
+julia (AcmeSec): 90 days, correct.
+They want 12 months retention for audit artifacts",20,,,
+c:ece94692066c,NUMERIC_MISMATCH,1.0,0.0,error_rate,eng_oncall,dsid_460766701ba049d3bc0ac209a7d66593,slack,eng-oncall,78 %,"redis-03 back up and accepting clients.
+Observing connection spread more evenly across cluster.
+Slowlog counts decreasing.
+emily_support: support check-in: apps report reduced 500s but a few customers still see intermittent 502.
+Logged affected customers: [acme-inc, betacorp, charlie-analytics].
+Notifying them now with status update.
+emily_support: posting customer-facing note: ""We are experiencin",dsid_484319aae48844ba8a62d4f7bab01acb,slack,eng-oncall,0.8 %,"consumer-processor-3 stuck on message id 8421, retries piling.
+Restarting the consumer pod and will inspect poison-message handling.
+Lee N: PR up for health-check watchdog that will evict unhealthy nodes earlier: https://github.com/redwood/inference/pull/789 — quick review appreciated :eyes:
+Jordan P: Heads up — acme-co flagged quality drop after fallback to smaller model.
+CS looped in.
+If fallbac",20,,,
+c:f38db44f4d77,NUMERIC_MISMATCH,1.0,0.0,latency,us-east-1,dsid_003467bfe54e4c2c9ac0033b721761c3,slack,eng-infra,5 minutes,"aya: Starting a Terraform apply for multi-region IAM changes during the 04:00-06:00 UTC change window.
+Need to serialize region applies because IAM API rate limits hit last time.
+Can we do a canary to us-east-1 then roll east->eu->apac?
+Will pin provider versions and keep a rollback snapshot.
+deploy-bot: Scheduled TF apply job #9876.
+Plan URL: https://ci.internal/runs/9876/plan
+kevin: Ran terrafor",dsid_007d7d9e9e69435bb2caf3fa809a6a5c,confluence,Incident Ops Synthesis and Customer Commitment Kit,30 minutes," Two-week shadow apprenticeship for new oncall engineers with graded responsibilities.
+- Rotation docs should include runbook links, oncall-level decision ladders, and a small playbook index.
+Game day blueprint (90–120 min session):
+- Objective: validate cross-region failover, KV cache warmup, and backup routing to model-variant fallbacks.
+- Participants: SREs (2), service owners (2), Customer Suc",19,,,
+c:91cb5beef826,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,internal-only,dsid_795f99eab80949238e35d65d43d51acb,google_drive,Exposure Runway Symphony — Checklist & Comms Templates (WIP),0.5 %," Latency p95/p99 (owner: SRE) — dashboard: /d/latency-canary
+- Unit cost per token (owner: infra/finance) — /d/cost-telemetry
+- Behavioral regressions (owner: Applied-ML/product) — /d/compare-evals
+- Safety signals (owner: T&S) — /d/safety-metrics
+- Error budget and SLO snapshot (owner: SRE) — /d/slo-snapshot
+- Canary slice design: percentage, cohort selection, sampling method documented and appro",dsid_e71b06f836ed494d99b1b1231d1c8427,linear,"Automation API & SDK for Optimize: idempotent apply, webhook events, and staged rollback primitives",5 %," Side effects must be recorded in an audit row and stored KV manifest so rollback can reconstruct prior state.
+Observability and metrics:
+- New metrics: optimize.apply.attempts, optimize.apply.success, optimize.apply.rollback_count, optimize.webhook.deliveries, optimize.webhook.failures, optimize.canary.promotions.
+- Trace propagation: support Trace-ID header and include in webhook payloads.
+- Con",19,,,
+c:f1a83e1b9888,NUMERIC_MISMATCH,1.0,0.0,throughput,eng_runtime,dsid_8030f710e8e44b79bdfb105f43dd0d17,slack,eng-runtime,0.5 %," KV cache hit rate and warmup curve
+- token throughput and token drop / truncation events
+- OOM and process restarts
+- tail latency spikes (99th)
+sarah: Suggested alert thresholds: p95 latency > baseline * 1.2 for 5m, error rate > 0.5% for 5m, KV cache hit drop > 10% vs baseline for 10m.
+All fire an escalation to @oncall and a runbook link.
+kai: Runbook steps (short):
+1) Pause canary: `redwoodctl ",dsid_8aceb7ebde3f40e68521faa49255208b,slack,eng-runtime,18 %,"high-level: 1) chatty dialog (many short queries per sample) -> MQ wins for throughput (up to 18% tokens/s) and slightly better tail on A100.
+2) long single-query sequences -> GQ has lower memory and slightly lower latency for single-query decode (P50).
+3) mixed workloads (RAG) -> hybrid runs best when we route short-query calls to MQ and long context to GQ; batching interactions matter.
+priya: di",18,,,
+c:d052dd79e596,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,us-west,dsid_096b8c5c09e141cab54e5bcb6df9ea1a,google_drive,Heterogeneous Fleet Alignment — week notes,8 %,"ecisions taken (consensus)
+1) Region tagging for routing: mark apac-edge L4 as ""low-cost-low-burst"" and opt them into only small-seq short-lived requests (<=128 tokens) with strict fallback to A100 for longer seqs.
+2) Warm-start aware routing toggle: allow routing policy to prefer regions with WSI >= 0.4 for latency-sensitive routes.
+Rollout gate: 10% of traffic for 48h then ramp.
+3) Preemptible h",dsid_551bf3cbb5664343b4410ebc635f315b,google_drive,Precision binning & batching capacity matrix (regional snapshot),3 %,"otes on the numbers:
+- Throughput measured with production-like runtime including KV cache warmup, continuous batching overhead, and network latencies observed in region.
+Values are median-of-50 runs.
+- Quality delta is workload-weighted average vs FP16 on held-out eval sets representative of customer tasks.
+Negative means degradation.
+- Normalized cost accounts for instance hourly price, amortize",17,,,
+c:d360c38ef132,NUMERIC_MISMATCH,1.0,0.0,timeout,us-east,dsid_a16bcfd8386143f791046fa52b672669,jira,Duplicate final choice and lingering partial tokens after mobile app background/reconnect (WebSocket),30000 ms,"escription:
+Issue summary:
+Customer ClipNote reports that when their mobile app (iOS) backgrounds and then reconnects over WebSocket, the final choice from the model is sometimes duplicated and a short sequence of partial tokens reappears after the UI believes the response is finished.
+This occurs sporadically and appears correlated with mobile network transitions (Wi-Fi -> cellular) and device sl",dsid_d8262c6a682147afaeabcdb2649b20dd,hubspot,Autumn Rail InferWorks,5000 ms,"imeline:
+2026-02-24: Self-serve signup with free credits; initial app: chat bot for shipment updates
+2026-02-26: Inbound email — ""users in EU complaining responses are slow; average 700-1200ms for 250-token prompts""
+2026-03-02: Discovery call (ff_20260302_autumnrail_intro) — quick perf triage, asked for logs and sample prompts
+2026-03-03: AE follow-up; requested region testing (us-east, eu-west) +",17,,,
+c:d7ed570b5fd9,NUMERIC_MISMATCH,1.0,0.0,latency,user-visible,dsid_25d34069f0d74ebc88919b6c8108e01c,gmail,Pilot latency/profile and hosting recommendation (clarify next steps),15 minutes,"""From: Neha Kapoor <neha_kapoor@redwood.com>
+To: Simon Greene <simon.greene@medicart.com>, Meera Rao <meera@medicart.com>
+Cc: Karthik Iyer <karthik_iyer@redwood.com>, Marissa Cole <marissa_cole@redwood.com>
+Date: Mon, 14 Sep 2026 15:12:00 -0700
+Subject: Pilot latency/profile and hosting recommendation (clarify next steps)
+Hi Simon / Meera —
+Thanks again for the call earlier.
+Quick recap of what I ",dsid_863a4276dacb427d9c933e52fa17ca99,confluence,Progressive Degradation Orchestration and Game-Day Blueprint,60 minutes,"ummary:
+This document defines an orchestration pattern for progressive degradation incidents (partial customer impact, cross-region latency escalations, model-serving fallbacks) and a companion game-day blueprint to validate the operational playbook.
+It covers detection thresholds, triage steps, containment runbooks, escalation matrix, customer communication templates, and post-incident follow-up ",15,,,
+c:e284a7228a04,NUMERIC_MISMATCH,1.0,0.0,latency,to-end,dsid_3e2fdaee917c403c926fa0cc76f2e1e3,linear,engineered-swarm-harness-for-deterministic-throughput-certification-and-customer-validation,7 %,"escription:
+Build a deterministic, tenant-aware swarm load harness and benchmarking methodology for certifying Dedicated capacity throughput guarantees and customer acceptance.
+The harness must be able to reproduce customer QPS/QPS-per-tenant mixes, drive autoscaler policies, validate tail-latency SLOs under warm/cold KV cache scenarios, validate model fallback and quantized model variants, and pr",dsid_7ad427248dc94961847b982e1f4c5e83,linear,Hybrid kernel routing + threadpool partitioning to cut host syscall & copy noise,15 %,"cceptance_criteria:
+End-to-end E2E benchmark (internal harness) shows >=15% reduction in 99th-token latency on mixed seq workloads compared to baseline v2026.02
+Host CPU syscall rate (gettimeofday/ioctl/mmap/etc) reduced by >=25% under synthetic concurrency (200 rps, 50% short/50% long)
+Memory copy events to GPU staging reduced by >=30% and consolidated into <4 bursts per request on average
+No reg",15,,,
+c:e7d8184ace24,NUMERIC_MISMATCH,1.0,0.0,latency_p95,text-generation,dsid_bbf9dbcbf9384c149d5564dacf4b5b6a,google_drive,Latency variance surgical investigation journal,30000 ms,"urpose:
+This is an investigation journal for recurring high-latency variance alerts that started appearing after the 2025-02-10 rollout of kernel-selection heuristics.
+Goal is to capture hypotheses, minimally-reproducible experiments, artifacts to collect, and a short cookbook for on-call to follow for triage and canary baseline comparisons.
+Summary of symptoms:
+- Intermittent spikes in p95/p99 ta",dsid_c60f1f306789466693e764022ef9784d,confluence,VPC multitenant failure-domain hardened operator playbook,800 ms," Control-plane endpoints: use TLS client cert authentication + mTLS between operator tools and control-plane with short-lived cert lifetimes (1h) for operator sessions during emergencies.
+Operator guardrails and safemode triggers:
+Safemode should be engaged automatically when any two of the following are true for a 3m window:
+- p95 latency for text-generation API > 800ms and increased >2x from bas",15,,,
+c:fcf4d5091651,DATE_MISMATCH,1.0,0.0,retention,security-and-compliance,dsid_808454fa642a4a5bb361b7ae4ead1352,confluence,Entitlement Annotation Protocol and Queryable Evidence Ledger,2026-02-18,"ample EAP emission (curl):
+curl -X POST https://qel.redwood.internal/ingest \\
+ --cert /etc/ssl/qel/prod.crt --key /etc/ssl/qel/prod.key \\
+ -H \""Content-Type: application/json\"" \\
+ -d '@entry.json'
+entry.json (example minimal payload):
+{
+ ""timestamp"":""2026-02-01T09:00:00Z"",
+ ""actor"":""alice@redwood.internal"",
+ ""action"":""jit_activate"",
+ ""principal"":""alice@redwood.internal"",
+ ""resource"":""arn:redwoo",dsid_b793b06789ae4147884e94681c6beae1,jira,Log retention exception  Helio Health (7-day payload retention),2025-05-28,"escription:
+Issue summary:
+Helio Health (Enterprise Hosted API, EU) requests shorter retention for request payload logs.
+Requested retention:
+- Payload (prompt/completion): 7 days (vs default 30 days)
+- Metadata: keep default 90 days
+Rationale:
+Customer DPA addendum requires minimizing storage of personal data in prompts.
+Acceptance criteria:
+1) Payload log TTL for Helio Health set to 7 days in eu",15,,,
+c:285bc105696d,NUMERIC_MISMATCH,1.0,0.0,rate_limit,rate-limits,dsid_5e239d8a2e2c46299b7b0b0a8b9370a0,confluence,Cache staleness detection and reconciliation architecture,5 %,"efault: 5% of shard sustained QPS.
+- Staggered vacuum: coordinator issues reconcile windows per shard with jittered start times to avoid simultaneous load.
+- Tenant-aware backfills: reconcile tenant prefixes with per-tenant rate-limits and lease tokens.
+For enterprise tenants with reserved capacity, allow faster backfills under quota.
+- Canary repopulation: pick 5% of queries (by hash sampling) to",dsid_774aa71cd1de43c79afe76fbb6e51758,confluence,Edge Rate Shaping and Deferred Model Routing Guide,0.5 %," Supply request metadata: client_context, expected_max_tokens, and cost_priority (low|medium|high).
+- For streaming clients: be prepared to handle a final ""degraded"" envelope, which indicates a deterministic fallback occurred.
+Error model and typed responses:
+- 200 with body.status = ""ok"" (normal)
+- 200 with body.status = ""degraded"" and header X-Redwood-Routing-Decision (partial_response or shorte",15,,,
+c:c6b00b5b1d72,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,control-plane,dsid_5da160075cc64d3a8c3ceffb2fe9c83d,confluence,Capacity-Aware Remediation Accelerator Runbook,10 %," Example rollout: curl -X POST https://control-plane/api/rollouts -d '{""route"":""/v1/generate"",""from"":""gpt-large"",""to"":""gpt-medium-quant"",""pct"":15}'
+Safety & gating rules for automation
+- Automation MUST be idempotent and have an automatic rollback path (TTL or explicit health check).
+- Any change that affects >= 10% of tenant traffic requires two-step approval unless pre-approved in the Canary Wai",dsid_b0cd4f1356dd473cb17c9032163a1668,github,chronological-cohort-release-with-rollback-simulation-harness,2.6 %,hecklist: - [x] Design doc and playbook added - [x] Implementation of controller and simulation harness - [x] Unit tests and smoke e2e - [x] Helm values and docs - [x] Perf baseline: controller adds ~2.6% CPU on control-plane pod under synthetic load - [x] Security review: no new secrets stored; harness runs with cluster-reader role - [x] Manual staging rollout validated on staging cluster (2026-0,15,,,
+c:facb6761ed58,DATE_MISMATCH,1.0,0.0,price,one-pager,dsid_0c84143b39254c42bab3cd44a49d6c26,fireflies,Contract Gate: Pricing signoff pre-brief & MSA/DPA readout,2026-11-20,"e'll flag options in the commercial terms.
+[14:48] Speaker 4: (background noise) Are there any compliance add-ons like extended log retention as paid feature?
+[14:58] Marco: Yes, extended log retention and dedicated archival storage are add-ons; they'll be priced in the appendix.
+[15:12] Jin: If we accept a limited set of DPA exceptions, we need an SLA for audit log access.
+Any standard window?
+[1",dsid_9e4f050758cb47d98c01b21e48b2e7f6,fireflies,BlueCrest Meshworks x Redwood: integration discovery,2028-05-05," Primary technical concerns: air-gap/on-prem, KMS/HSM, audit log exports, SAML/SCIM.
+- Commercial: partner pricing and commit-driven discounts required; BlueCrest needs reseller margins and sample contract language.
+Explicit next steps (re-iterated):
+1) Marcus Liu: Integration diagram + API contract by 2028-05-06.
+2) Nina Patel: Partner program sheet + pricing one-pager and sample SLA by 2028-05-0",15,,,
+c:d33c84f19ece,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,non-critical,dsid_7404576d1cfa4e5696aa9aff8ce55537,google_drive,larkspur-manufacturing-post-optimize-savings-playbook,38 %," No prefix caching for repeated boilerplate in order-confirmation flows (5–7% of requests could have used prefix cache).
+Redwood Optimize recommendations applied (summarized):
+1) Model re-routing by policy: route low-criticality, high-volume requests (e.g., status checks, small formatting prompts) to rw-7B-quant (4-bit) model variant.
+2) Quantization & kernel profile: switch rw-13B workloads to rw",dsid_e87b3bcdd366437f98ca9a85daaac23f,linear,"Model version anchoring, deterministic rollback, and resolution protocol for API/SDK",5 %,"lients that specify tag will deterministically pick up the new mapping; clients that pinned by hash will be unaffected.
+2) Automatic fallback: three-tier fallback order: 1) exact resolved_ref, 2) compatible minor versions, 3) lightweight CPU-only fallback model (costly, last resort).
+Each fallback must include a degradation_score and customer-visible reason.
+3) Safety gates: rollouts that change t",15,,,
+c:377d6c87cf06,NUMERIC_MISMATCH,1.0,0.0,rate_limit,per-route,dsid_ba38ed885a76494db9a982f7762864cc,gmail,Weekend pilot: temporary throughput and SLA adjustment request,1500 requests_per_second,") Uplift details: Redwood will apply a temporary per-route burst multiplier for route \\""flight-moderation\\"" resulting in an assured burst capacity of 1,500 RPS for the window 2026-08-29 00:00 UTC through 2026-08-30 23:59 UTC.
+We will provision pre-warmed spare nodes to absorb short spikes; we will monitor and scale where possible.\
+\
+2) Latency & availability: We will prioritize AviationAI traff",dsid_ed87dec4de4c4759a031e27d9de009eb,confluence,Traffic shaping and priority fanout standards,300 requests_per_second," class=background: batch jobs and async generation; higher throughput tolerance, lower priority.
+- class=best_effort: free-tier, burst-limited.
+2) Ingress shaping (per-route)
+- Rate limit tokens: default 300 req/s per route for interactive; configurable via product plan.
+- Burst window: allow bursts up to 3x sustained for interactive, 1.2x for background.
+- Leaky-bucket queueing with max-queue-dep",15,,,
+c:bd87c771024d,NUMERIC_MISMATCH,1.0,0.0,rollout_percent,cold-start,dsid_22dd4c6841ec41859086ac26c44d752b,confluence,Data Platform Engineer Pilot Playbook and Cost Safeguards,5 %,"egotiation levers to present to buying teams:
+- Temporary pilot credit for qualified accounts (ask for Business Development approval).
+- Committed Dedicated pool pricing with explicit burst allocation and rollback clauses.
+- Performance SLAs for Dedicated deployments (p95 latency targets baked into contract).
+Cost-safeguard checklist for pilots:
+1.
+Set per-key daily spend limits.
+2.
+Route non-user",dsid_8dca4bf8cfa34b408868f5a595f59347,confluence,Latency Sensitivity Eval Protocol for Routing and Fallback Policies,10 %,"tart the synthetic client generator with the primary prompt set and background noise profile.
+4.
+Run for measurement_window_sec (recommended 10 minutes for small variants, up to 30 minutes for larger configs).
+5.
+Aggregate metrics and compute AF relative to baseline.
+Baseline is the currently promoted model+config for the route.
+6.
+If metrics cross thresholds defined under 'Pass/fail criteria', ma",15,,,
+c:ca02aa30c83f,NUMERIC_MISMATCH,1.0,0.0,gpu_quota,per-token,dsid_2de64b0e1ec644b6a2735b62f76fe6f2,google_drive,Stochastic capacity tiling: NA / EU / APAC GPU forecast & rollout diary,60 %,"KU & procurement considerations (practical):
+- Short-term (preferred): L4 / L4s types for high volume embeddings + cheap chat inference for non-enterprise customers; H100 reserved for large-context large-model customers.
+- Vendor hedging: mix across GCP, AWS, Azure to minimize regional vendor outage risk (target 2 vendors per region where feasible).
+- Cost knobs: enable quantization-friendly model",dsid_aef8ce39f0444b1b8fa3a4c92807dbc7,fireflies,Lynx Analytics renewal + burst capacity & VPC onboarding sync,30 %,"or Dedicated customers we can guarantee baseline throughput; bursts draw from shared spare capacity but we can provide an elevated SLA during agreed windows.
+[03:49] Alex: If we agree on a 12-month renewal, what's the uplift on pricing per token for reserved vs burst?
+I want a sense of delta.
+[03:56] Samir: I'll share a pricing matrix after the call.
+Roughly speaking reserved capacity lowers per-t",15,,,
+c:b524e7546d1f,NUMERIC_MISMATCH,1.0,0.0,latency_p50,time-to-first-token,dsid_2448004ad4d84365a98d4a8146b18399,gmail,MAP: Performance benchmarking & HW sizing — Acme Corp,99 %,"""From: Jordan Blake <jordan.blake@redwood.com>\
+To: Olivia Park <olivia@acmecorp.com>\
+Cc: Aisha Rahman <aisha.rahman@redwood.com>, Dev Patel <dev.patel@redwood.com>, Grace O'Connor <grace.oconnor@redwood.com>\
+Date: Mon, 2 Aug 2026 15:12:00 -0700\
+Subject: MAP: Performance benchmarking & HW sizing — Acme Corp\
+\
+Olivia — following up from last week’s call with a concrete MAP and benchmarking plan",dsid_ca15519950de4d91b4858b2cac8e8f5d,confluence,Public Case Study Template & Writing Guidelines,45 %," No customer secrets: no internal hostnames, IPs, account IDs, ticket numbers
+Ownership:
+- Drafted by Solutions Engineering (or Marketing with SE review)
+- Final sign-off by Solutions Engineering + customer
+File handling:
+- Store source (Figma/diagrams.net) and export (SVG/PNG)
+- Name: {customer}-architecture-diagram-v{n}.{ext}
+---
+### 7) Results (proof, measurement, caveats)
+Results must be both ",15,,,
+c:ac98a38701e7,NUMERIC_MISMATCH,1.0,0.0,latency,high-priority,dsid_32a6bb366c554235bcabba2b48d57df3,github,oncall-optimizer-sequencer-and-silent-debounce,10 %,- Canary rollout to 10% of customers for 48 hours with increased logging and telemetry.,dsid_800090027955470ebdfe9699bc6ca14a,linear,Regional priority quarantine and stream-trim for hosted-gateway active-active failover,5 %,"elemetry_queries:
+edge.gateway.tokens_per_minute{region=*} by region — used to compute token headroom
+edge.gateway.quarantined_sessions.count{priority=*} 1m
+edge.gateway.stream_trim.resume_rate — fraction of resumes that used trimmed checkpoint
+slo.checks.99p_latency_by_route and slo.checks.availability_5m
+error.ingress.denied_by_circuit.count 1m
+risks:
+KV lease churn from checkpoint writes could ",15,,,
+c:8e306b2c9f5d,NUMERIC_MISMATCH,1.0,0.0,price,mid-market,dsid_80829b509fcb4bd7b37793626cc952d7,hubspot,Skybound Curation Labs,100000 USD,"ompany_notes:
+Account summary: Skybound builds a mid-market KM/search product for customer success teams.
+Primary goal: improve result relevance with a reranking endpoint integrated into their existing BM25+vector pipeline.
+Started on Hosted API to validate model choices and relevance gains; moving toward Dedicated to stabilize p95 latency and enable VPC for customer data residency.
+POC details / ",dsid_afa708112205490a9975ee02efd057bd,google_drive,Pinegrove enterprise alliances scratchpad,15000 USD," Success criteria: >=20% cost improvement or p95 improvement of >=30% without quality regression.
+- Deliverables: config for batching + caching, dashboard access, weekly check-ins.
+Pricing / commercial thinking (notes):
+- For pilots, we can offer a capped pilot price or usage credits.
+Proposed approach:
+- Stage 1: 30-day pilot on Dedicated (small pool) with capped $X credit.
+- Stage 2: if successf",15,,,

@@ -1,0 +1,66 @@
+{
+  "B0_NONE": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.0,
+    "recall_at_budget": 0.0,
+    "n_cases": 200
+  },
+  "B2_RANDOM": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.0,
+    "recall_at_budget": 0.0,
+    "n_cases": 200
+  },
+  "B3_MINHASH_DUP": {
+    "precision": 0.005,
+    "recall": 0.01,
+    "f1": 0.0067,
+    "pr_auc": 0.0067,
+    "recall_at_budget": 0.005,
+    "n_cases": 200
+  },
+  "B4_BM25": {
+    "precision": 0.0558,
+    "recall": 0.2238,
+    "f1": 0.0795,
+    "pr_auc": 0.1246,
+    "recall_at_budget": 0.0929,
+    "n_cases": 200
+  },
+  "B7_TRACE": {
+    "precision": 0.0876,
+    "recall": 0.0883,
+    "f1": 0.0793,
+    "pr_auc": 0.0639,
+    "recall_at_budget": 0.075,
+    "n_cases": 200
+  },
+  "B8_PPR": {
+    "precision": 0.0876,
+    "recall": 0.0883,
+    "f1": 0.0793,
+    "pr_auc": 0.0639,
+    "recall_at_budget": 0.075,
+    "n_cases": 200
+  },
+  "B1_ALL": {
+    "precision": 0.0001,
+    "recall": 1.0,
+    "f1": 0.0002,
+    "pr_auc": 0.0001,
+    "recall_at_budget": 0.0,
+    "n_cases": 200
+  },
+  "B5_CORET": {
+    "precision": 0.0013,
+    "recall": 0.0017,
+    "f1": 0.0014,
+    "pr_auc": 0.0017,
+    "recall_at_budget": 0.0017,
+    "n_cases": 200
+  }
+}

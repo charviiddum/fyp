@@ -1,0 +1,1948 @@
+{
+  "setup": {
+    "seeds": [
+      41,
+      42,
+      43
+    ],
+    "cases_per_seed": 100,
+    "budgets": "1,2,3,5",
+    "k": 5,
+    "trained_on": "data/erb_xs/examples.jsonl (DEV split only)",
+    "thresholds": {
+      "trust_gate_resolution": 0.345,
+      "num_tol": 0.01,
+      "context_blocking": 0.4,
+      "minhash_duplicate": 0.5,
+      "semantic_duplicate": 0.9,
+      "containment_edge": 0.6,
+      "containment_estimator": 0.5,
+      "anchor": 0.6,
+      "edit_focus_k": 10,
+      "similarity_link": 0.8,
+      "entity_resolution": 0.5
+    }
+  },
+  "exposed": {
+    "subset": "exposed",
+    "cases": 72,
+    "table": {
+      "M0": {
+        "n": 72,
+        "correct": 8,
+        "stale": 48,
+        "wrong": 9,
+        "refused": 7,
+        "crag": -0.6806,
+        "crag_ci95": [
+          -0.8194,
+          -0.5139
+        ],
+        "stale_rate": 0.6667,
+        "reviews": 0.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "M6-TR-ID": {
+        "n": 72,
+        "correct": 26,
+        "stale": 30,
+        "wrong": 8,
+        "refused": 8,
+        "crag": -0.1667,
+        "crag_ci95": [
+          -0.3889,
+          0.0556
+        ],
+        "stale_rate": 0.4167,
+        "reviews": 0.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@1:R-SAGE": {
+        "n": 72,
+        "correct": 31,
+        "stale": 23,
+        "wrong": 9,
+        "refused": 9,
+        "crag": -0.0139,
+        "crag_ci95": [
+          -0.2361,
+          0.2083
+        ],
+        "stale_rate": 0.3194,
+        "reviews": 1.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@1:SGC": {
+        "n": 72,
+        "correct": 30,
+        "stale": 24,
+        "wrong": 8,
+        "refused": 10,
+        "crag": -0.0278,
+        "crag_ci95": [
+          -0.25,
+          0.1944
+        ],
+        "stale_rate": 0.3333,
+        "reviews": 1.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@1:edit_focus": {
+        "n": 72,
+        "correct": 32,
+        "stale": 21,
+        "wrong": 9,
+        "refused": 10,
+        "crag": 0.0278,
+        "crag_ci95": [
+          -0.1944,
+          0.25
+        ],
+        "stale_rate": 0.2917,
+        "reviews": 1.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@1:pair-GBM": {
+        "n": 72,
+        "correct": 33,
+        "stale": 19,
+        "wrong": 9,
+        "refused": 11,
+        "crag": 0.0694,
+        "crag_ci95": [
+          -0.1528,
+          0.2778
+        ],
+        "stale_rate": 0.2639,
+        "reviews": 1.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@1:trace": {
+        "n": 72,
+        "correct": 29,
+        "stale": 26,
+        "wrong": 8,
+        "refused": 9,
+        "crag": -0.0694,
+        "crag_ci95": [
+          -0.2917,
+          0.1528
+        ],
+        "stale_rate": 0.3611,
+        "reviews": 1.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@2:R-SAGE": {
+        "n": 72,
+        "correct": 36,
+        "stale": 12,
+        "wrong": 10,
+        "refused": 14,
+        "crag": 0.1944,
+        "crag_ci95": [
+          -0.0139,
+          0.3889
+        ],
+        "stale_rate": 0.1667,
+        "reviews": 2.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@2:SGC": {
+        "n": 72,
+        "correct": 32,
+        "stale": 15,
+        "wrong": 10,
+        "refused": 15,
+        "crag": 0.0972,
+        "crag_ci95": [
+          -0.125,
+          0.3056
+        ],
+        "stale_rate": 0.2083,
+        "reviews": 2.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@2:edit_focus": {
+        "n": 72,
+        "correct": 40,
+        "stale": 8,
+        "wrong": 12,
+        "refused": 12,
+        "crag": 0.2778,
+        "crag_ci95": [
+          0.0694,
+          0.4722
+        ],
+        "stale_rate": 0.1111,
+        "reviews": 2.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@2:pair-GBM": {
+        "n": 72,
+        "correct": 40,
+        "stale": 6,
+        "wrong": 12,
+        "refused": 14,
+        "crag": 0.3056,
+        "crag_ci95": [
+          0.0972,
+          0.5
+        ],
+        "stale_rate": 0.0833,
+        "reviews": 2.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@2:trace": {
+        "n": 72,
+        "correct": 30,
+        "stale": 22,
+        "wrong": 9,
+        "refused": 11,
+        "crag": -0.0139,
+        "crag_ci95": [
+          -0.2222,
+          0.2083
+        ],
+        "stale_rate": 0.3056,
+        "reviews": 2.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@3:R-SAGE": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 3.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@3:SGC": {
+        "n": 72,
+        "correct": 40,
+        "stale": 5,
+        "wrong": 11,
+        "refused": 16,
+        "crag": 0.3333,
+        "crag_ci95": [
+          0.1389,
+          0.5278
+        ],
+        "stale_rate": 0.0694,
+        "reviews": 3.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@3:edit_focus": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 3.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@3:pair-GBM": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 3.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@3:trace": {
+        "n": 72,
+        "correct": 31,
+        "stale": 21,
+        "wrong": 9,
+        "refused": 11,
+        "crag": 0.0139,
+        "crag_ci95": [
+          -0.1944,
+          0.2361
+        ],
+        "stale_rate": 0.2917,
+        "reviews": 3.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@5:R-SAGE": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 5.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@5:SGC": {
+        "n": 72,
+        "correct": 41,
+        "stale": 4,
+        "wrong": 12,
+        "refused": 15,
+        "crag": 0.3472,
+        "crag_ci95": [
+          0.1528,
+          0.5278
+        ],
+        "stale_rate": 0.0556,
+        "reviews": 5.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@5:edit_focus": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 5.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@5:pair-GBM": {
+        "n": 72,
+        "correct": 41,
+        "stale": 3,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.3611,
+        "crag_ci95": [
+          0.1667,
+          0.5417
+        ],
+        "stale_rate": 0.0417,
+        "reviews": 5.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "M6-TR-ID+review@5:trace": {
+        "n": 72,
+        "correct": 33,
+        "stale": 19,
+        "wrong": 10,
+        "refused": 10,
+        "crag": 0.0556,
+        "crag_ci95": [
+          -0.1667,
+          0.2778
+        ],
+        "stale_rate": 0.2639,
+        "reviews": 5.0,
+        "m6_cost": 2.924,
+        "m6_stale_coverage": 0.1977
+      },
+      "oracle": {
+        "n": 72,
+        "correct": 42,
+        "stale": 2,
+        "wrong": 13,
+        "refused": 15,
+        "crag": 0.375,
+        "crag_ci95": [
+          0.1806,
+          0.5556
+        ],
+        "stale_rate": 0.0278,
+        "reviews": 3.583,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:R-SAGE": {
+        "n": 72,
+        "correct": 14,
+        "stale": 40,
+        "wrong": 10,
+        "refused": 8,
+        "crag": -0.5,
+        "crag_ci95": [
+          -0.6806,
+          -0.3056
+        ],
+        "stale_rate": 0.5556,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:SGC": {
+        "n": 72,
+        "correct": 13,
+        "stale": 42,
+        "wrong": 9,
+        "refused": 8,
+        "crag": -0.5278,
+        "crag_ci95": [
+          -0.6944,
+          -0.3472
+        ],
+        "stale_rate": 0.5833,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:edit_focus": {
+        "n": 72,
+        "correct": 14,
+        "stale": 39,
+        "wrong": 10,
+        "refused": 9,
+        "crag": -0.4861,
+        "crag_ci95": [
+          -0.6667,
+          -0.2917
+        ],
+        "stale_rate": 0.5417,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:pair-GBM": {
+        "n": 72,
+        "correct": 14,
+        "stale": 38,
+        "wrong": 10,
+        "refused": 10,
+        "crag": -0.4722,
+        "crag_ci95": [
+          -0.6392,
+          -0.2778
+        ],
+        "stale_rate": 0.5278,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:trace": {
+        "n": 72,
+        "correct": 11,
+        "stale": 44,
+        "wrong": 9,
+        "refused": 8,
+        "crag": -0.5833,
+        "crag_ci95": [
+          -0.75,
+          -0.4028
+        ],
+        "stale_rate": 0.6111,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:R-SAGE": {
+        "n": 72,
+        "correct": 20,
+        "stale": 28,
+        "wrong": 11,
+        "refused": 13,
+        "crag": -0.2639,
+        "crag_ci95": [
+          -0.4583,
+          -0.0694
+        ],
+        "stale_rate": 0.3889,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:SGC": {
+        "n": 72,
+        "correct": 18,
+        "stale": 29,
+        "wrong": 11,
+        "refused": 14,
+        "crag": -0.3056,
+        "crag_ci95": [
+          -0.5,
+          -0.1111
+        ],
+        "stale_rate": 0.4028,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:edit_focus": {
+        "n": 72,
+        "correct": 20,
+        "stale": 28,
+        "wrong": 13,
+        "refused": 11,
+        "crag": -0.2917,
+        "crag_ci95": [
+          -0.4861,
+          -0.0833
+        ],
+        "stale_rate": 0.3889,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:pair-GBM": {
+        "n": 72,
+        "correct": 22,
+        "stale": 24,
+        "wrong": 12,
+        "refused": 14,
+        "crag": -0.1944,
+        "crag_ci95": [
+          -0.3889,
+          0.0139
+        ],
+        "stale_rate": 0.3333,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:trace": {
+        "n": 72,
+        "correct": 18,
+        "stale": 34,
+        "wrong": 10,
+        "refused": 10,
+        "crag": -0.3611,
+        "crag_ci95": [
+          -0.5556,
+          -0.1528
+        ],
+        "stale_rate": 0.4722,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:R-SAGE": {
+        "n": 72,
+        "correct": 29,
+        "stale": 15,
+        "wrong": 12,
+        "refused": 16,
+        "crag": 0.0278,
+        "crag_ci95": [
+          -0.1667,
+          0.2222
+        ],
+        "stale_rate": 0.2083,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:SGC": {
+        "n": 72,
+        "correct": 26,
+        "stale": 19,
+        "wrong": 12,
+        "refused": 15,
+        "crag": -0.0694,
+        "crag_ci95": [
+          -0.2639,
+          0.1389
+        ],
+        "stale_rate": 0.2639,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:edit_focus": {
+        "n": 72,
+        "correct": 20,
+        "stale": 24,
+        "wrong": 13,
+        "refused": 15,
+        "crag": -0.2361,
+        "crag_ci95": [
+          -0.4306,
+          -0.0278
+        ],
+        "stale_rate": 0.3333,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:pair-GBM": {
+        "n": 72,
+        "correct": 30,
+        "stale": 14,
+        "wrong": 13,
+        "refused": 15,
+        "crag": 0.0417,
+        "crag_ci95": [
+          -0.1667,
+          0.2365
+        ],
+        "stale_rate": 0.1944,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:trace": {
+        "n": 72,
+        "correct": 26,
+        "stale": 26,
+        "wrong": 10,
+        "refused": 10,
+        "crag": -0.1389,
+        "crag_ci95": [
+          -0.3472,
+          0.0694
+        ],
+        "stale_rate": 0.3611,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:R-SAGE": {
+        "n": 72,
+        "correct": 35,
+        "stale": 9,
+        "wrong": 13,
+        "refused": 15,
+        "crag": 0.1806,
+        "crag_ci95": [
+          -0.0278,
+          0.375
+        ],
+        "stale_rate": 0.125,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:SGC": {
+        "n": 72,
+        "correct": 35,
+        "stale": 10,
+        "wrong": 13,
+        "refused": 14,
+        "crag": 0.1667,
+        "crag_ci95": [
+          -0.0278,
+          0.375
+        ],
+        "stale_rate": 0.1389,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:edit_focus": {
+        "n": 72,
+        "correct": 20,
+        "stale": 24,
+        "wrong": 13,
+        "refused": 15,
+        "crag": -0.2361,
+        "crag_ci95": [
+          -0.4306,
+          -0.0278
+        ],
+        "stale_rate": 0.3333,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:pair-GBM": {
+        "n": 72,
+        "correct": 35,
+        "stale": 9,
+        "wrong": 13,
+        "refused": 15,
+        "crag": 0.1806,
+        "crag_ci95": [
+          -0.0139,
+          0.375
+        ],
+        "stale_rate": 0.125,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:trace": {
+        "n": 72,
+        "correct": 31,
+        "stale": 21,
+        "wrong": 10,
+        "refused": 10,
+        "crag": 0.0,
+        "crag_ci95": [
+          -0.2083,
+          0.2222
+        ],
+        "stale_rate": 0.2917,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "reviews_to_full_repair:R-SAGE": {
+        "n": 72,
+        "mean_reviews": 4.319,
+        "median_reviews": 3.0
+      },
+      "reviews_to_full_repair:SGC": {
+        "n": 72,
+        "mean_reviews": 4.583,
+        "median_reviews": 4.0
+      },
+      "reviews_to_full_repair:edit_focus": {
+        "n": 72,
+        "mean_reviews": 8.306,
+        "median_reviews": 4.5
+      },
+      "reviews_to_full_repair:pair-GBM": {
+        "n": 72,
+        "mean_reviews": 6.306,
+        "median_reviews": 4.0
+      },
+      "reviews_to_full_repair:trace": {
+        "n": 72,
+        "mean_reviews": 15.694,
+        "median_reviews": 16.0
+      }
+    },
+    "paired_mean_ci95_n": {
+      "M6-TR-ID+review@1: R-SAGE - pair-GBM": [
+        -0.0833,
+        -0.1806,
+        0.0,
+        72
+      ],
+      "M6-TR-ID+review@1: R-SAGE - edit_focus": [
+        -0.0417,
+        -0.1528,
+        0.0694,
+        72
+      ],
+      "M6-TR-ID+review@1: R-SAGE - trace": [
+        0.0556,
+        -0.0139,
+        0.1528,
+        72
+      ],
+      "M6-TR-ID+review@1: R-SAGE - SGC": [
+        0.0139,
+        -0.0556,
+        0.0972,
+        72
+      ],
+      "M6-TR-ID+review@1:R-SAGE - M6-TR-ID alone": [
+        0.1528,
+        0.0556,
+        0.2778,
+        72
+      ],
+      "M6-TR-ID+review@2: R-SAGE - pair-GBM": [
+        -0.1111,
+        -0.2361,
+        -0.0139,
+        72
+      ],
+      "M6-TR-ID+review@2: R-SAGE - edit_focus": [
+        -0.0833,
+        -0.2083,
+        0.0139,
+        72
+      ],
+      "M6-TR-ID+review@2: R-SAGE - trace": [
+        0.2083,
+        0.0694,
+        0.3611,
+        72
+      ],
+      "M6-TR-ID+review@2: R-SAGE - SGC": [
+        0.0972,
+        0.0,
+        0.2222,
+        72
+      ],
+      "M6-TR-ID+review@2:R-SAGE - M6-TR-ID alone": [
+        0.3611,
+        0.1944,
+        0.5417,
+        72
+      ],
+      "M6-TR-ID+review@3: R-SAGE - pair-GBM": [
+        0.0,
+        0.0,
+        0.0,
+        72
+      ],
+      "M6-TR-ID+review@3: R-SAGE - edit_focus": [
+        0.0,
+        0.0,
+        0.0,
+        72
+      ],
+      "M6-TR-ID+review@3: R-SAGE - trace": [
+        0.3472,
+        0.1806,
+        0.5278,
+        72
+      ],
+      "M6-TR-ID+review@3: R-SAGE - SGC": [
+        0.0278,
+        -0.0278,
+        0.0972,
+        72
+      ],
+      "M6-TR-ID+review@3:R-SAGE - M6-TR-ID alone": [
+        0.5278,
+        0.3333,
+        0.7222,
+        72
+      ],
+      "M6-TR-ID+review@5: R-SAGE - pair-GBM": [
+        0.0,
+        0.0,
+        0.0,
+        72
+      ],
+      "M6-TR-ID+review@5: R-SAGE - edit_focus": [
+        0.0,
+        0.0,
+        0.0,
+        72
+      ],
+      "M6-TR-ID+review@5: R-SAGE - trace": [
+        0.3056,
+        0.1528,
+        0.4722,
+        72
+      ],
+      "M6-TR-ID+review@5: R-SAGE - SGC": [
+        0.0139,
+        0.0,
+        0.0417,
+        72
+      ],
+      "M6-TR-ID+review@5:R-SAGE - M6-TR-ID alone": [
+        0.5278,
+        0.3333,
+        0.7222,
+        72
+      ],
+      "review@1: R-SAGE - pair-GBM": [
+        -0.0278,
+        -0.125,
+        0.0694,
+        72
+      ],
+      "review@1: R-SAGE - edit_focus": [
+        -0.0139,
+        -0.1111,
+        0.0833,
+        72
+      ],
+      "review@1: R-SAGE - trace": [
+        0.0833,
+        0.0,
+        0.1806,
+        72
+      ],
+      "review@1: R-SAGE - SGC": [
+        0.0278,
+        -0.0278,
+        0.0972,
+        72
+      ],
+      "review@2: R-SAGE - pair-GBM": [
+        -0.0694,
+        -0.2083,
+        0.0556,
+        72
+      ],
+      "review@2: R-SAGE - edit_focus": [
+        0.0278,
+        -0.1111,
+        0.1667,
+        72
+      ],
+      "review@2: R-SAGE - trace": [
+        0.0972,
+        -0.0417,
+        0.25,
+        72
+      ],
+      "review@2: R-SAGE - SGC": [
+        0.0417,
+        -0.0278,
+        0.1389,
+        72
+      ],
+      "review@3: R-SAGE - pair-GBM": [
+        -0.0139,
+        -0.1111,
+        0.0833,
+        72
+      ],
+      "review@3: R-SAGE - edit_focus": [
+        0.2639,
+        0.1247,
+        0.417,
+        72
+      ],
+      "review@3: R-SAGE - trace": [
+        0.1667,
+        -0.0417,
+        0.375,
+        72
+      ],
+      "review@3: R-SAGE - SGC": [
+        0.0972,
+        0.0139,
+        0.2083,
+        72
+      ],
+      "review@5: R-SAGE - pair-GBM": [
+        0.0,
+        -0.0833,
+        0.0833,
+        72
+      ],
+      "review@5: R-SAGE - edit_focus": [
+        0.4167,
+        0.2222,
+        0.6111,
+        72
+      ],
+      "review@5: R-SAGE - trace": [
+        0.1806,
+        -0.0278,
+        0.3889,
+        72
+      ],
+      "review@5: R-SAGE - SGC": [
+        0.0139,
+        -0.0694,
+        0.0972,
+        72
+      ],
+      "reviews saved to full repair: pair-GBM - R-SAGE": [
+        1.986,
+        0.805,
+        3.292,
+        72
+      ],
+      "reviews saved to full repair: edit_focus - R-SAGE": [
+        3.986,
+        2.722,
+        5.403,
+        72
+      ],
+      "reviews saved to full repair: trace - R-SAGE": [
+        11.375,
+        9.972,
+        12.75,
+        72
+      ],
+      "reviews saved to full repair: SGC - R-SAGE": [
+        0.264,
+        -0.069,
+        0.653,
+        72
+      ]
+    }
+  },
+  "all": {
+    "subset": "all",
+    "cases": 300,
+    "table": {
+      "M0": {
+        "n": 300,
+        "correct": 96,
+        "stale": 60,
+        "wrong": 52,
+        "refused": 92,
+        "crag": -0.0533,
+        "crag_ci95": [
+          -0.15,
+          0.04
+        ],
+        "stale_rate": 0.2,
+        "reviews": 0.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "M6-TR-ID": {
+        "n": 300,
+        "correct": 118,
+        "stale": 42,
+        "wrong": 47,
+        "refused": 93,
+        "crag": 0.0967,
+        "crag_ci95": [
+          0.0033,
+          0.1901
+        ],
+        "stale_rate": 0.14,
+        "reviews": 0.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@1:R-SAGE": {
+        "n": 300,
+        "correct": 123,
+        "stale": 35,
+        "wrong": 48,
+        "refused": 94,
+        "crag": 0.1333,
+        "crag_ci95": [
+          0.04,
+          0.2267
+        ],
+        "stale_rate": 0.1167,
+        "reviews": 1.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@1:SGC": {
+        "n": 300,
+        "correct": 122,
+        "stale": 36,
+        "wrong": 47,
+        "refused": 95,
+        "crag": 0.13,
+        "crag_ci95": [
+          0.0367,
+          0.2233
+        ],
+        "stale_rate": 0.12,
+        "reviews": 1.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@1:edit_focus": {
+        "n": 300,
+        "correct": 124,
+        "stale": 33,
+        "wrong": 48,
+        "refused": 95,
+        "crag": 0.1433,
+        "crag_ci95": [
+          0.05,
+          0.2334
+        ],
+        "stale_rate": 0.11,
+        "reviews": 1.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@1:pair-GBM": {
+        "n": 300,
+        "correct": 125,
+        "stale": 31,
+        "wrong": 48,
+        "refused": 96,
+        "crag": 0.1533,
+        "crag_ci95": [
+          0.0633,
+          0.2467
+        ],
+        "stale_rate": 0.1033,
+        "reviews": 1.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@1:trace": {
+        "n": 300,
+        "correct": 121,
+        "stale": 38,
+        "wrong": 47,
+        "refused": 94,
+        "crag": 0.12,
+        "crag_ci95": [
+          0.0267,
+          0.2133
+        ],
+        "stale_rate": 0.1267,
+        "reviews": 1.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@2:R-SAGE": {
+        "n": 300,
+        "correct": 128,
+        "stale": 24,
+        "wrong": 49,
+        "refused": 99,
+        "crag": 0.1833,
+        "crag_ci95": [
+          0.0933,
+          0.2734
+        ],
+        "stale_rate": 0.08,
+        "reviews": 2.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@2:SGC": {
+        "n": 300,
+        "correct": 124,
+        "stale": 27,
+        "wrong": 49,
+        "refused": 100,
+        "crag": 0.16,
+        "crag_ci95": [
+          0.07,
+          0.2533
+        ],
+        "stale_rate": 0.09,
+        "reviews": 2.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@2:edit_focus": {
+        "n": 300,
+        "correct": 132,
+        "stale": 20,
+        "wrong": 51,
+        "refused": 97,
+        "crag": 0.2033,
+        "crag_ci95": [
+          0.1133,
+          0.2967
+        ],
+        "stale_rate": 0.0667,
+        "reviews": 2.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@2:pair-GBM": {
+        "n": 300,
+        "correct": 132,
+        "stale": 18,
+        "wrong": 51,
+        "refused": 99,
+        "crag": 0.21,
+        "crag_ci95": [
+          0.1233,
+          0.3033
+        ],
+        "stale_rate": 0.06,
+        "reviews": 2.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@2:trace": {
+        "n": 300,
+        "correct": 122,
+        "stale": 34,
+        "wrong": 48,
+        "refused": 96,
+        "crag": 0.1333,
+        "crag_ci95": [
+          0.0433,
+          0.2267
+        ],
+        "stale_rate": 0.1133,
+        "reviews": 2.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@3:R-SAGE": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 3.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@3:SGC": {
+        "n": 300,
+        "correct": 132,
+        "stale": 17,
+        "wrong": 50,
+        "refused": 101,
+        "crag": 0.2167,
+        "crag_ci95": [
+          0.1299,
+          0.3067
+        ],
+        "stale_rate": 0.0567,
+        "reviews": 3.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@3:edit_focus": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 3.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@3:pair-GBM": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 3.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@3:trace": {
+        "n": 300,
+        "correct": 123,
+        "stale": 33,
+        "wrong": 48,
+        "refused": 96,
+        "crag": 0.14,
+        "crag_ci95": [
+          0.05,
+          0.2333
+        ],
+        "stale_rate": 0.11,
+        "reviews": 3.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@5:R-SAGE": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 5.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@5:SGC": {
+        "n": 300,
+        "correct": 133,
+        "stale": 16,
+        "wrong": 51,
+        "refused": 100,
+        "crag": 0.22,
+        "crag_ci95": [
+          0.13,
+          0.31
+        ],
+        "stale_rate": 0.0533,
+        "reviews": 5.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@5:edit_focus": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 5.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@5:pair-GBM": {
+        "n": 300,
+        "correct": 133,
+        "stale": 15,
+        "wrong": 51,
+        "refused": 101,
+        "crag": 0.2233,
+        "crag_ci95": [
+          0.1367,
+          0.3133
+        ],
+        "stale_rate": 0.05,
+        "reviews": 5.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "M6-TR-ID+review@5:trace": {
+        "n": 300,
+        "correct": 125,
+        "stale": 31,
+        "wrong": 49,
+        "refused": 95,
+        "crag": 0.15,
+        "crag_ci95": [
+          0.0567,
+          0.2433
+        ],
+        "stale_rate": 0.1033,
+        "reviews": 5.0,
+        "m6_cost": 2.097,
+        "m6_stale_coverage": 0.1071
+      },
+      "oracle": {
+        "n": 300,
+        "correct": 130,
+        "stale": 14,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.2,
+        "crag_ci95": [
+          0.11,
+          0.2933
+        ],
+        "stale_rate": 0.0467,
+        "reviews": 3.3,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:R-SAGE": {
+        "n": 300,
+        "correct": 102,
+        "stale": 52,
+        "wrong": 53,
+        "refused": 93,
+        "crag": -0.01,
+        "crag_ci95": [
+          -0.1033,
+          0.0833
+        ],
+        "stale_rate": 0.1733,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:SGC": {
+        "n": 300,
+        "correct": 101,
+        "stale": 54,
+        "wrong": 52,
+        "refused": 93,
+        "crag": -0.0167,
+        "crag_ci95": [
+          -0.1101,
+          0.0767
+        ],
+        "stale_rate": 0.18,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:edit_focus": {
+        "n": 300,
+        "correct": 102,
+        "stale": 51,
+        "wrong": 53,
+        "refused": 94,
+        "crag": -0.0067,
+        "crag_ci95": [
+          -0.1,
+          0.0867
+        ],
+        "stale_rate": 0.17,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:pair-GBM": {
+        "n": 300,
+        "correct": 102,
+        "stale": 50,
+        "wrong": 53,
+        "refused": 95,
+        "crag": -0.0033,
+        "crag_ci95": [
+          -0.0967,
+          0.09
+        ],
+        "stale_rate": 0.1667,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@1:trace": {
+        "n": 300,
+        "correct": 99,
+        "stale": 56,
+        "wrong": 52,
+        "refused": 93,
+        "crag": -0.03,
+        "crag_ci95": [
+          -0.1267,
+          0.0633
+        ],
+        "stale_rate": 0.1867,
+        "reviews": 1.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:R-SAGE": {
+        "n": 300,
+        "correct": 108,
+        "stale": 40,
+        "wrong": 54,
+        "refused": 98,
+        "crag": 0.0467,
+        "crag_ci95": [
+          -0.0467,
+          0.14
+        ],
+        "stale_rate": 0.1333,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:SGC": {
+        "n": 300,
+        "correct": 106,
+        "stale": 41,
+        "wrong": 54,
+        "refused": 99,
+        "crag": 0.0367,
+        "crag_ci95": [
+          -0.0567,
+          0.13
+        ],
+        "stale_rate": 0.1367,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:edit_focus": {
+        "n": 300,
+        "correct": 108,
+        "stale": 40,
+        "wrong": 56,
+        "refused": 96,
+        "crag": 0.04,
+        "crag_ci95": [
+          -0.0567,
+          0.1333
+        ],
+        "stale_rate": 0.1333,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:pair-GBM": {
+        "n": 300,
+        "correct": 110,
+        "stale": 36,
+        "wrong": 55,
+        "refused": 99,
+        "crag": 0.0633,
+        "crag_ci95": [
+          -0.0333,
+          0.1567
+        ],
+        "stale_rate": 0.12,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@2:trace": {
+        "n": 300,
+        "correct": 106,
+        "stale": 46,
+        "wrong": 53,
+        "refused": 95,
+        "crag": 0.0233,
+        "crag_ci95": [
+          -0.07,
+          0.1167
+        ],
+        "stale_rate": 0.1533,
+        "reviews": 2.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:R-SAGE": {
+        "n": 300,
+        "correct": 117,
+        "stale": 27,
+        "wrong": 55,
+        "refused": 101,
+        "crag": 0.1167,
+        "crag_ci95": [
+          0.0267,
+          0.21
+        ],
+        "stale_rate": 0.09,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:SGC": {
+        "n": 300,
+        "correct": 114,
+        "stale": 31,
+        "wrong": 55,
+        "refused": 100,
+        "crag": 0.0933,
+        "crag_ci95": [
+          0.0033,
+          0.1867
+        ],
+        "stale_rate": 0.1033,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:edit_focus": {
+        "n": 300,
+        "correct": 108,
+        "stale": 36,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.0533,
+        "crag_ci95": [
+          -0.0433,
+          0.1433
+        ],
+        "stale_rate": 0.12,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:pair-GBM": {
+        "n": 300,
+        "correct": 118,
+        "stale": 26,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.12,
+        "crag_ci95": [
+          0.0267,
+          0.2133
+        ],
+        "stale_rate": 0.0867,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@3:trace": {
+        "n": 300,
+        "correct": 114,
+        "stale": 38,
+        "wrong": 53,
+        "refused": 95,
+        "crag": 0.0767,
+        "crag_ci95": [
+          -0.0167,
+          0.1733
+        ],
+        "stale_rate": 0.1267,
+        "reviews": 3.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:R-SAGE": {
+        "n": 300,
+        "correct": 123,
+        "stale": 21,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.1533,
+        "crag_ci95": [
+          0.06,
+          0.2467
+        ],
+        "stale_rate": 0.07,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:SGC": {
+        "n": 300,
+        "correct": 123,
+        "stale": 22,
+        "wrong": 56,
+        "refused": 99,
+        "crag": 0.15,
+        "crag_ci95": [
+          0.06,
+          0.2433
+        ],
+        "stale_rate": 0.0733,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:edit_focus": {
+        "n": 300,
+        "correct": 108,
+        "stale": 36,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.0533,
+        "crag_ci95": [
+          -0.0433,
+          0.1433
+        ],
+        "stale_rate": 0.12,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:pair-GBM": {
+        "n": 300,
+        "correct": 123,
+        "stale": 21,
+        "wrong": 56,
+        "refused": 100,
+        "crag": 0.1533,
+        "crag_ci95": [
+          0.0633,
+          0.2467
+        ],
+        "stale_rate": 0.07,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "review@5:trace": {
+        "n": 300,
+        "correct": 119,
+        "stale": 33,
+        "wrong": 53,
+        "refused": 95,
+        "crag": 0.11,
+        "crag_ci95": [
+          0.0167,
+          0.2033
+        ],
+        "stale_rate": 0.11,
+        "reviews": 5.0,
+        "m6_cost": 0.0,
+        "m6_stale_coverage": 0.0
+      },
+      "reviews_to_full_repair:R-SAGE": {
+        "n": 300,
+        "mean_reviews": 3.62,
+        "median_reviews": 3.0
+      },
+      "reviews_to_full_repair:SGC": {
+        "n": 300,
+        "mean_reviews": 4.003,
+        "median_reviews": 3.0
+      },
+      "reviews_to_full_repair:edit_focus": {
+        "n": 300,
+        "mean_reviews": 6.203,
+        "median_reviews": 3.0
+      },
+      "reviews_to_full_repair:pair-GBM": {
+        "n": 300,
+        "mean_reviews": 5.56,
+        "median_reviews": 3.0
+      },
+      "reviews_to_full_repair:trace": {
+        "n": 300,
+        "mean_reviews": 15.237,
+        "median_reviews": 15.0
+      }
+    },
+    "paired_mean_ci95_n": {
+      "M6-TR-ID+review@1: R-SAGE - pair-GBM": [
+        -0.02,
+        -0.0433,
+        0.0,
+        300
+      ],
+      "M6-TR-ID+review@1: R-SAGE - edit_focus": [
+        -0.01,
+        -0.0367,
+        0.0133,
+        300
+      ],
+      "M6-TR-ID+review@1: R-SAGE - trace": [
+        0.0133,
+        -0.0033,
+        0.0367,
+        300
+      ],
+      "M6-TR-ID+review@1: R-SAGE - SGC": [
+        0.0033,
+        -0.0133,
+        0.0233,
+        300
+      ],
+      "M6-TR-ID+review@1:R-SAGE - M6-TR-ID alone": [
+        0.0367,
+        0.01,
+        0.07,
+        300
+      ],
+      "M6-TR-ID+review@2: R-SAGE - pair-GBM": [
+        -0.0267,
+        -0.0567,
+        -0.0033,
+        300
+      ],
+      "M6-TR-ID+review@2: R-SAGE - edit_focus": [
+        -0.02,
+        -0.05,
+        0.0033,
+        300
+      ],
+      "M6-TR-ID+review@2: R-SAGE - trace": [
+        0.05,
+        0.02,
+        0.0867,
+        300
+      ],
+      "M6-TR-ID+review@2: R-SAGE - SGC": [
+        0.0233,
+        0.0,
+        0.0533,
+        300
+      ],
+      "M6-TR-ID+review@2:R-SAGE - M6-TR-ID alone": [
+        0.0867,
+        0.0467,
+        0.1333,
+        300
+      ],
+      "M6-TR-ID+review@3: R-SAGE - pair-GBM": [
+        0.0,
+        0.0,
+        0.0,
+        300
+      ],
+      "M6-TR-ID+review@3: R-SAGE - edit_focus": [
+        0.0,
+        0.0,
+        0.0,
+        300
+      ],
+      "M6-TR-ID+review@3: R-SAGE - trace": [
+        0.0833,
+        0.0433,
+        0.13,
+        300
+      ],
+      "M6-TR-ID+review@3: R-SAGE - SGC": [
+        0.0067,
+        -0.0067,
+        0.0267,
+        300
+      ],
+      "M6-TR-ID+review@3:R-SAGE - M6-TR-ID alone": [
+        0.1267,
+        0.0767,
+        0.1833,
+        300
+      ],
+      "M6-TR-ID+review@5: R-SAGE - pair-GBM": [
+        0.0,
+        0.0,
+        0.0,
+        300
+      ],
+      "M6-TR-ID+review@5: R-SAGE - edit_focus": [
+        0.0,
+        0.0,
+        0.0,
+        300
+      ],
+      "M6-TR-ID+review@5: R-SAGE - trace": [
+        0.0733,
+        0.0367,
+        0.1167,
+        300
+      ],
+      "M6-TR-ID+review@5: R-SAGE - SGC": [
+        0.0033,
+        0.0,
+        0.01,
+        300
+      ],
+      "M6-TR-ID+review@5:R-SAGE - M6-TR-ID alone": [
+        0.1267,
+        0.0767,
+        0.1833,
+        300
+      ],
+      "review@1: R-SAGE - pair-GBM": [
+        -0.0067,
+        -0.03,
+        0.0167,
+        300
+      ],
+      "review@1: R-SAGE - edit_focus": [
+        -0.0033,
+        -0.0267,
+        0.02,
+        300
+      ],
+      "review@1: R-SAGE - trace": [
+        0.02,
+        0.0,
+        0.0467,
+        300
+      ],
+      "review@1: R-SAGE - SGC": [
+        0.0067,
+        -0.0067,
+        0.0234,
+        300
+      ],
+      "review@2: R-SAGE - pair-GBM": [
+        -0.0167,
+        -0.0533,
+        0.0133,
+        300
+      ],
+      "review@2: R-SAGE - edit_focus": [
+        0.0067,
+        -0.0267,
+        0.04,
+        300
+      ],
+      "review@2: R-SAGE - trace": [
+        0.0233,
+        -0.01,
+        0.06,
+        300
+      ],
+      "review@2: R-SAGE - SGC": [
+        0.01,
+        -0.0067,
+        0.0333,
+        300
+      ],
+      "review@3: R-SAGE - pair-GBM": [
+        -0.0033,
+        -0.0267,
+        0.02,
+        300
+      ],
+      "review@3: R-SAGE - edit_focus": [
+        0.0633,
+        0.0267,
+        0.1067,
+        300
+      ],
+      "review@3: R-SAGE - trace": [
+        0.04,
+        -0.01,
+        0.09,
+        300
+      ],
+      "review@3: R-SAGE - SGC": [
+        0.0233,
+        0.0033,
+        0.05,
+        300
+      ],
+      "review@5: R-SAGE - pair-GBM": [
+        0.0,
+        -0.02,
+        0.02,
+        300
+      ],
+      "review@5: R-SAGE - edit_focus": [
+        0.1,
+        0.0533,
+        0.1533,
+        300
+      ],
+      "review@5: R-SAGE - trace": [
+        0.0433,
+        -0.0067,
+        0.0933,
+        300
+      ],
+      "review@5: R-SAGE - SGC": [
+        0.0033,
+        -0.0167,
+        0.0233,
+        300
+      ],
+      "reviews saved to full repair: pair-GBM - R-SAGE": [
+        1.94,
+        1.397,
+        2.523,
+        300
+      ],
+      "reviews saved to full repair: edit_focus - R-SAGE": [
+        2.583,
+        2.033,
+        3.19,
+        300
+      ],
+      "reviews saved to full repair: trace - R-SAGE": [
+        11.617,
+        10.833,
+        12.4,
+        300
+      ],
+      "reviews saved to full repair: SGC - R-SAGE": [
+        0.383,
+        0.223,
+        0.563,
+        300
+      ]
+    }
+  }
+}

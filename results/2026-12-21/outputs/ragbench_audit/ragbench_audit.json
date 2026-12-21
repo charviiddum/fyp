@@ -1,0 +1,14 @@
+{
+  "subset": "techqa",
+  "split": "test",
+  "documents": 769,
+  "typed_conflicts": 0,
+  "typed_clusters": 0,
+  "scorer": "cross-encoder:cross-encoder/nli-deberta-v3-small",
+  "threshold": 0.995,
+  "sibling_doc_pairs": 2576,
+  "candidate_sentence_pairs": 27626,
+  "scored_pairs": 5000,
+  "flagged": 1017,
+  "documents_in_flagged_pairs": 142
+}

@@ -1,0 +1,78 @@
+{
+  "detection": {
+    "CREATE": {
+      "gold": 10,
+      "detected": 10,
+      "true_positive": 10
+    },
+    "UPDATE": {
+      "gold": 30,
+      "detected": 30,
+      "true_positive": 30
+    },
+    "DELETE": {
+      "gold": 10,
+      "detected": 10,
+      "true_positive": 10
+    }
+  },
+  "fact_diff_named_mutated_key": "29/30",
+  "queue": {
+    "published": 50,
+    "duplicates_dropped_on_redetect": 50,
+    "added_on_redetect": 0
+  },
+  "workers": {
+    "M0": {
+      "processed": 50,
+      "by_type": {
+        "UPDATE": 30,
+        "DELETE": 10,
+        "CREATE": 10
+      },
+      "actions": {},
+      "seconds": 0.04,
+      "errors": [],
+      "lag": 0
+    },
+    "M6": {
+      "processed": 50,
+      "by_type": {
+        "UPDATE": 30,
+        "DELETE": 10,
+        "CREATE": 10
+      },
+      "actions": {
+        "INVALIDATE": 70,
+        "RE_EMBED": 50
+      },
+      "seconds": 6.25,
+      "errors": [],
+      "lag": 0
+    }
+  },
+  "probes": {
+    "M0": {
+      "labels": {
+        "CORRECT": 8,
+        "REFUSED": 5,
+        "STALE": 10,
+        "WRONG": 7
+      },
+      "crag_mean": -0.3,
+      "deleted_not_retrievable": true,
+      "created_retrievable": true
+    },
+    "M6": {
+      "labels": {
+        "CORRECT": 10,
+        "REFUSED": 12,
+        "WRONG": 6,
+        "STALE": 2
+      },
+      "crag_mean": 0.0667,
+      "deleted_not_retrievable": true,
+      "created_retrievable": true
+    }
+  }
+}

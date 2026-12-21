@@ -1,0 +1,639 @@
+{
+  "versions": [
+    {
+      "version": 1,
+      "created_at": "2026-10-02T14:07:47+00:00",
+      "priority_weights": {
+        "authority": 0.9271,
+        "reliability": 0.0,
+        "recency": 0.0672,
+        "criticality": 0.0058
+      },
+      "trust": {
+        "betas": [
+          -0.46828014621248776,
+          2.6154198303446425,
+          -0.001232429179533919,
+          1.088627369993898
+        ],
+        "beta0": -1.7241007018292995
+      },
+      "efficacy": {
+        "CHUNK|INVALIDATE": {
+          "eff": 0.35064935064935066,
+          "lo": 0.2727272727272727,
+          "hi": 0.43506493506493504,
+          "n": 77.0
+        },
+        "CHUNK|UPDATE": {
+          "eff": 0.7567567567567568,
+          "lo": 0.6216216216216216,
+          "hi": 0.8918918918918919,
+          "n": 37.0
+        }
+      },
+      "provenance": {
+        "calibration_seeds": [
+          11,
+          12,
+          13
+        ],
+        "test_seeds": [
+          21,
+          22
+        ],
+        "modes": [
+          "FACT_LEVEL",
+          "INJECTED",
+          "ADVERSARIAL_LOW",
+          "ADVERSARIAL"
+        ],
+        "n_train_decisions": 392,
+        "train_modes": {
+          "FACT_LEVEL": 121,
+          "INJECTED": 43,
+          "ADVERSARIAL_LOW": 110,
+          "ADVERSARIAL": 118
+        },
+        "n_efficacy_observations": 114,
+        "corpus": "data/erb",
+        "held_out_before": {
+          "n": 273,
+          "resolution_accuracy": 0.4066,
+          "trust_brier": 0.2131,
+          "trust_ece": 0.1028,
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 0.0
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0
+            }
+          }
+        },
+        "held_out_after": {
+          "n": 273,
+          "resolution_accuracy": 0.6886,
+          "trust_brier": 0.1766,
+          "trust_ece": 0.2794,
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 1.0
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": 2,
+      "created_at": "2026-10-02T14:23:09+00:00",
+      "priority_weights": {
+        "authority": 0.9271,
+        "reliability": 0.0,
+        "recency": 0.0672,
+        "criticality": 0.0058
+      },
+      "trust": {
+        "betas": [
+          1.0,
+          1.0,
+          1.0,
+          0.5
+        ],
+        "beta0": null,
+        "selected": "default",
+        "fitted_betas": [
+          -0.46828014621248776,
+          2.6154198303446425,
+          -0.001232429179533919,
+          1.088627369993898
+        ],
+        "fitted_beta0": -1.7241007018292995,
+        "selection": {
+          "validation_seed": 13,
+          "ece_fitted": 0.1949,
+          "ece_default": 0.1131
+        }
+      },
+      "efficacy": {
+        "CHUNK|INVALIDATE": {
+          "eff": 0.35064935064935066,
+          "lo": 0.2727272727272727,
+          "hi": 0.43506493506493504,
+          "n": 77.0
+        },
+        "CHUNK|UPDATE": {
+          "eff": 0.7567567567567568,
+          "lo": 0.6216216216216216,
+          "hi": 0.8918918918918919,
+          "n": 37.0
+        }
+      },
+      "provenance": {
+        "calibration_seeds": [
+          11,
+          12,
+          13
+        ],
+        "test_seeds": [
+          21,
+          22
+        ],
+        "modes": [
+          "FACT_LEVEL",
+          "INJECTED",
+          "ADVERSARIAL_LOW",
+          "ADVERSARIAL"
+        ],
+        "n_train_decisions": 392,
+        "train_modes": {
+          "FACT_LEVEL": 121,
+          "INJECTED": 43,
+          "ADVERSARIAL_LOW": 110,
+          "ADVERSARIAL": 118
+        },
+        "n_efficacy_observations": 114,
+        "corpus": "data/erb",
+        "held_out_before": {
+          "n": 273,
+          "resolution_accuracy": 0.4066,
+          "trust_brier": 0.2131,
+          "trust_ece": 0.1028,
+          "trust_auc": 0.8816,
+          "trust_distinct_values": 134,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 202,
+              "confidence": 0.3380740297029703,
+              "accuracy": 0.29207920792079206
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 71,
+              "confidence": 0.46808138028169016,
+              "accuracy": 0.7323943661971831
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 0.0
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0
+            }
+          }
+        },
+        "held_out_after": {
+          "n": 273,
+          "resolution_accuracy": 0.6886,
+          "trust_brier": 0.1766,
+          "trust_ece": 0.2794,
+          "trust_auc": 0.8918,
+          "trust_distinct_values": 128,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 134,
+              "confidence": 0.31300002985074626,
+              "accuracy": 0.007462686567164179
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 84,
+              "confidence": 0.4571038928571428,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.8,
+              "n": 39,
+              "confidence": 0.6573822051282051,
+              "accuracy": 0.7948717948717948
+            },
+            {
+              "lo": 0.8,
+              "hi": 1.0,
+              "n": 16,
+              "confidence": 0.8215695000000001,
+              "accuracy": 0.8125
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 1.0
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0
+            }
+          }
+        },
+        "held_out_deployed": {
+          "n": 273,
+          "resolution_accuracy": 0.6886,
+          "trust_brier": 0.2131,
+          "trust_ece": 0.1028,
+          "trust_auc": 0.8816,
+          "trust_distinct_values": 134,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 202,
+              "confidence": 0.3380740297029703,
+              "accuracy": 0.29207920792079206
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 71,
+              "confidence": 0.46808138028169016,
+              "accuracy": 0.7323943661971831
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 1.0
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0
+            }
+          }
+        }
+      }
+    },
+    {
+      "version": 3,
+      "created_at": "2026-10-02T14:31:16+00:00",
+      "priority_weights": {
+        "authority": 0.9271,
+        "reliability": 0.0,
+        "recency": 0.0672,
+        "criticality": 0.0058
+      },
+      "trust": {
+        "betas": [
+          1.0,
+          1.0,
+          1.0,
+          0.5
+        ],
+        "beta0": null,
+        "selected": "default",
+        "fitted_betas": [
+          -0.46828014621248776,
+          2.6154198303446425,
+          -0.001232429179533919,
+          1.088627369993898
+        ],
+        "fitted_beta0": -1.7241007018292995,
+        "selection": {
+          "validation_seed": 13,
+          "ece_fitted": 0.1949,
+          "ece_default": 0.1131
+        }
+      },
+      "efficacy": {
+        "CHUNK|INVALIDATE": {
+          "eff": 0.35064935064935066,
+          "lo": 0.2727272727272727,
+          "hi": 0.43506493506493504,
+          "n": 77.0
+        },
+        "CHUNK|UPDATE": {
+          "eff": 0.7567567567567568,
+          "lo": 0.6216216216216216,
+          "hi": 0.8918918918918919,
+          "n": 37.0
+        }
+      },
+      "provenance": {
+        "calibration_seeds": [
+          11,
+          12,
+          13
+        ],
+        "test_seeds": [
+          21,
+          22
+        ],
+        "modes": [
+          "FACT_LEVEL",
+          "INJECTED",
+          "ADVERSARIAL_LOW",
+          "ADVERSARIAL"
+        ],
+        "n_train_decisions": 392,
+        "train_modes": {
+          "FACT_LEVEL": 121,
+          "INJECTED": 43,
+          "ADVERSARIAL_LOW": 110,
+          "ADVERSARIAL": 118
+        },
+        "n_efficacy_observations": 114,
+        "corpus": "data/erb",
+        "held_out_before": {
+          "n": 273,
+          "resolution_accuracy": 0.4066,
+          "trust_brier": 0.2131,
+          "trust_ece": 0.1028,
+          "trust_auc": 0.8816,
+          "trust_distinct_values": 134,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 202,
+              "confidence": 0.3380740297029703,
+              "accuracy": 0.29207920792079206
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 71,
+              "confidence": 0.46808138028169016,
+              "accuracy": 0.7323943661971831
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3504,
+              "trust_quartiles": [
+                0.325,
+                0.328,
+                0.333
+              ],
+              "share_below_0.4": 0.8706
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 0.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3359,
+              "trust_quartiles": [
+                0.321,
+                0.326,
+                0.332
+              ],
+              "share_below_0.4": 0.8961
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.4073,
+              "trust_quartiles": [
+                0.361,
+                0.383,
+                0.43
+              ],
+              "share_below_0.4": 0.5333
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.4258,
+              "trust_quartiles": [
+                0.363,
+                0.382,
+                0.463
+              ],
+              "share_below_0.4": 0.5278
+            }
+          }
+        },
+        "held_out_after": {
+          "n": 273,
+          "resolution_accuracy": 0.6886,
+          "trust_brier": 0.1766,
+          "trust_ece": 0.2794,
+          "trust_auc": 0.8918,
+          "trust_distinct_values": 128,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 134,
+              "confidence": 0.31300002985074626,
+              "accuracy": 0.007462686567164179
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 84,
+              "confidence": 0.4571038928571428,
+              "accuracy": 0.7857142857142857
+            },
+            {
+              "lo": 0.6000000000000001,
+              "hi": 0.8,
+              "n": 39,
+              "confidence": 0.6573822051282051,
+              "accuracy": 0.7948717948717948
+            },
+            {
+              "lo": 0.8,
+              "hi": 1.0,
+              "n": 16,
+              "confidence": 0.8215695000000001,
+              "accuracy": 0.8125
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3735,
+              "trust_quartiles": [
+                0.321,
+                0.322,
+                0.324
+              ],
+              "share_below_0.4": 0.8
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3451,
+              "trust_quartiles": [
+                0.307,
+                0.322,
+                0.324
+              ],
+              "share_below_0.4": 0.8442
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.537,
+              "trust_quartiles": [
+                0.42,
+                0.481,
+                0.605
+              ],
+              "share_below_0.4": 0.0133
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.5703,
+              "trust_quartiles": [
+                0.423,
+                0.47,
+                0.68
+              ],
+              "share_below_0.4": 0.0
+            }
+          }
+        },
+        "held_out_deployed": {
+          "n": 273,
+          "resolution_accuracy": 0.6886,
+          "trust_brier": 0.2131,
+          "trust_ece": 0.1028,
+          "trust_auc": 0.8816,
+          "trust_distinct_values": 134,
+          "reliability_diagram": [
+            {
+              "lo": 0.2,
+              "hi": 0.4,
+              "n": 202,
+              "confidence": 0.3380740297029703,
+              "accuracy": 0.29207920792079206
+            },
+            {
+              "lo": 0.4,
+              "hi": 0.6000000000000001,
+              "n": 71,
+              "confidence": 0.46808138028169016,
+              "accuracy": 0.7323943661971831
+            }
+          ],
+          "winner_correct_rate": 0.4066,
+          "by_mode": {
+            "ADVERSARIAL": {
+              "n": 85,
+              "resolution_accuracy": 0.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3504,
+              "trust_quartiles": [
+                0.325,
+                0.328,
+                0.333
+              ],
+              "share_below_0.4": 0.8706
+            },
+            "ADVERSARIAL_LOW": {
+              "n": 77,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 0.0,
+              "trust_mean": 0.3359,
+              "trust_quartiles": [
+                0.321,
+                0.326,
+                0.332
+              ],
+              "share_below_0.4": 0.8961
+            },
+            "FACT_LEVEL": {
+              "n": 75,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.4073,
+              "trust_quartiles": [
+                0.361,
+                0.383,
+                0.43
+              ],
+              "share_below_0.4": 0.5333
+            },
+            "INJECTED": {
+              "n": 36,
+              "resolution_accuracy": 1.0,
+              "winner_correct_rate": 1.0,
+              "trust_mean": 0.4258,
+              "trust_quartiles": [
+                0.363,
+                0.382,
+                0.463
+              ],
+              "share_below_0.4": 0.5278
+            }
+          }
+        }
+      }
+    }
+  ]
+}
