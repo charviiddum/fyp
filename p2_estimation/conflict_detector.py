@@ -289,3 +289,31 @@ def calibrate_threshold(scores_labels: Sequence[Tuple[float, int]], min_precisio
         if precision_at_threshold(scores_labels, t) >= min_precision:
             return t
     return 1.0
+
+
+# ─────────────────────────────── Phase 2: link-aware candidate generation ───────────────────────────────
+def linked_fact_pairs(facts: Sequence[Fact], graph, *, edge_types: Sequence[str] = ("CONTAINS", "SIMILAR_TO"),
+                      min_weight: float = 0.0, as_of: Optional[datetime] = None) -> Set[Tuple[str, str]]:
+    """Fact pairs whose chunks are joined by a cross-source link edge and that share attribute and value type but
+    NOT the exact subject (identical subjects are already exact-key blocked). Intended as ConflictDetector.detect
+    `context_pairs`: subject check relaxed, score discounted. Cost is O(link edges × facts per chunk), not
+    O(facts²), which is the point — the links pick the few pairs worth an NLI / typed test."""
+    by_art: Dict[str, List[Fact]] = defaultdict(list)
+    for f in facts:
+        if f.value_type != "TEXT":
+            by_art[f.artifact_id].append(f)
+    pairs: Set[Tuple[str, str]] = set()
+    seen: Set[Tuple[str, str]] = set()
+    for t in edge_types:
+        for e in graph.edges(t, as_of=as_of):
+            if e.weight < min_weight:
+                continue
+            key = tuple(sorted((e.src, e.dst)))
+            if key in seen:
+                continue
+            seen.add(key)
+            for a in by_art.get(e.src, ()):
+                for b in by_art.get(e.dst, ()):
+                    if a.attribute == b.attribute and a.value_type == b.value_type and a.subject != b.subject:
+                        pairs.add(tuple(sorted((a.fact_id, b.fact_id))))
+    return pairs

@@ -43,6 +43,10 @@ DEFAULT_TYPE_WEIGHTS: Dict[str, float] = {
     "PARENT_OF": 0.3,      # containment: sibling chunks rarely change together
     "SUPERSEDES": 0.0,     # history, not a propagation path
     "CONTRADICTS": 0.0,    # handled by the audit, not by impact propagation
+    # Phase 2 link edges. They exist only when a linker has run, so Phase 1 numbers are unchanged.
+    "CONTAINS": 0.9,       # a contained sentence restates its container: near-copy
+    "SIMILAR_TO": 0.4,     # topical relatedness, weaker than a copy
+    "SAME_ENTITY": 0.0,    # conflict blocking only; as a propagation path it would approximate the FACT_LEVEL label
 }
 
 
