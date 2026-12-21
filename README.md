@@ -39,6 +39,21 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 | **Peer-authority attacks: mitigated by trust-gated resolution** | Plain M6 − M0 = −0.37 (all 150 cases). **M6-TR (θ = 0.345, fixed in advance, fresh seeds 31–35): +0.14 vs M0 +0.11**; M6-TR − M6 = **+0.39** (0.29, 0.50); poisoned answers 10 (M0) → **5**; FACT_LEVEL gain kept (M6 − M6-TR = +0.06, n.s.) | Tier-based `M6-strict` could only trade one for the other (−1.00 on legitimate updates); trust separates correct from incorrect resolutions (AUC 0.89) |
 | **Final system M6-TR-ID vs no maintenance (seeds 41–45)** | legitimate updates **≈ +1.51**, unlinked chat copies **+0.28**, one-tier-below attack **+0.04**, peer attack **−0.08** (recovers 84% of plain M6's loss; across seed sets 83%–100%+) | Peer attack: mitigated to near no-maintenance level, not reliably above it; narrow θ plateau |
 
+### Phase 2 headline results (cross-source maintenance)
+
+Details, commands and caveats: [`docs/PHASE2_REVIEW1.md`](docs/PHASE2_REVIEW1.md) and [`docs/SECOND_CORPUS.md`](docs/SECOND_CORPUS.md). Thresholds are learned on DEV data only (`scripts/calibrate_thresholds.py`).
+
+| Claim | Result | Evidence |
+|---|---|---|
+| **Cross-source linking finds the stale copies** | UPDATE candidate-pool recall **0.29 → 0.99** on held-out documents (gain CI 0.62 to 0.77) | Cross-source benchmark, 100 cases per attack per split, seed 11; containment alone fails on embedded copies (0.06) |
+| **Lineage stops repost flooding** | naive majority picks the poisoned value **100%** of the time; lineage-aware majority **0%** | ADVERSARIAL cases; lineage is the benchmark's recorded provenance |
+| **Graph structure improves impact ranking** | AP **0.918** (R-SAGE) vs 0.802 (pair-GBM), gain +0.116 (0.093, 0.140); removing all edges costs −0.077 | 288 held-out cases, 3 seeds, paired ablation |
+| **A small review budget closes the gap to the oracle** | M6-TR-ID acts on only 19.8% of stale copies alone; with 3 ranked reviews per change CRAG **+0.36** vs oracle +0.375 (paired +0.53, CI 0.33 to 0.72) | Held-out seeds 41–43, 72 exposed cases |
+| **Graph ranking cuts review effort** | reviews to full repair **4.32** (R-SAGE) vs 6.31 (pair-GBM), 8.31 (edit-focus), 15.69 (TRACE); −2.0 reviews (CI −3.3 to −0.8) | Same run; no answer-quality gain over pair-GBM at B ≤ 2 |
+| **Final system replicates with learned thresholds** | trust gate learned at θ = 0.345; M6-TR-ID FACT_LEVEL **+0.79** (0.61, 0.93) | Held-out seeds 21–25 |
+| **Result replicates on real company text** | WixQA FACT_LEVEL M6 − M0 **+0.97** (0.67, 1.27); INJECTED +0.25 (0.04, 0.50) | Wix Help Center articles, seeds 11–12 |
+| **Entity resolution: not yet validated** | precision on 80 real merges was 0.088; fix merged, re-measurement pending | Labels made by an LLM (Claude), disclosed |
+
 ---
 
 ## 2. Quick start
@@ -223,7 +238,7 @@ flowchart TB
 | | Semantic similarity | `serving/dense.py` (`SemanticEstimator`) | 🟢 | Built; needs `--embed bge` run |
 | | PPR | `impact.py` | ✅ | Sparse power iteration, top-500 output |
 | | LightGBM | `p2_estimation/lgbm_estimator.py`, `eval/e1_supervised.py` | 🟢 | Document-level split; LightGBM or HistGB fallback; with/without fact features |
-| | GraphSAGE | — | ❌ | Stretch goal, as planned |
+| | GraphSAGE | `p2_estimation/gnn.py`, `eval/gnn_eval.py` | ✅ | Phase 2: SGC and relational GraphSAGE; held-out AP 0.918 vs 0.802 (pair-GBM). See `docs/PHASE2_REVIEW1.md` |
 | | Baselines B0–B5 | `eval/erb_setup.run_e1` | ✅ | B0 none, B1 all, B2 random, B3 MinHash, B4 BM25, B5 co-retrieval (+ B6 semantic) |
 | | Aggregator + agreement | `impact.aggregate` | ✅ | Plus max-relatedness evidence for the conflict filter |
 | L6 | Truth discovery (CRH) | `truth_discovery.py` | ✅ | Copy-aware, time-aware, superseded-value signal, support |
@@ -449,7 +464,8 @@ REBUILD of a generated summary now regenerates it from its current sources, fact
 * **Peer-authority attacks** are mitigated, not eliminated: trust-gated resolution relies on a narrow threshold plateau (θ = 0.34–0.35) tied to the current trust model; authority alone cannot separate them.
 * **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
 * **Audit recall** is 9 of 20 Conflicting Info questions with the NLI path (typed alone: 5); the remaining 11 are lost at candidate generation (title-sibling rule). Corpus precision labels for both audits are pending.
-* **Synthetic changes.** Replacement events come from the mutation engine; TemporalWiki supplies real ADDITIONS only (its probes hold no old values), so real replacements remain unevaluated.
+* **Synthetic changes.** Replacement events come from the mutation engine; TemporalWiki supplies real ADDITIONS only. The GitLab Handbook adds real replacements from git history, but yields only 4 usable cases (a case study, not a statistical result; see `docs/SECOND_CORPUS.md`).
+* **Entity-resolution precision** on real mentions is pending re-measurement after the fix, and the adjudication labels were made by an LLM, not a human.
 * **Placeholders** remain for some thresholds and weights (documented in the validity review).
 
 ---
@@ -459,6 +475,7 @@ REBUILD of a generated summary now regenerates it from its current sources, fact
 | Step | Item |
 |---|---|
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
+| Phase 2 | claim ledger (P2-7), cost model (P2-8), span actions + verification (P2-9), active learning (P2-10); entity-resolution precision re-measurement |
 
 ---
 

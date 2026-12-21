@@ -1,5 +1,7 @@
 # Validity Review — Trust-Aware Knowledge Maintenance for Enterprise RAG
 
+> Phase 1 results. Phase 2 (cross-source linking, GNN impact ranking, end-to-end reviewer budget, learned thresholds) is in [`PHASE2_REVIEW1.md`](PHASE2_REVIEW1.md); the second corpus is in [`SECOND_CORPUS.md`](SECOND_CORPUS.md).
+
 Reviewed: 25 Sep 2026, against the build handoff (v3 architecture). Verdict at the end.
 
 Legend: **✔ verified** (fetched this session) · **◐ verified with correction** · **○ known, not re-fetched** · **✘ unverified — do not cite yet**
