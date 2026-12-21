@@ -27,6 +27,7 @@ ChangeType = Literal["CREATE", "UPDATE", "DELETE"]
 EdgeType = Literal[
     "DERIVED_FROM", "EMBEDS", "CITES", "DUPLICATES",
     "PARENT_OF", "ASSERTS", "CONTRADICTS", "SUPERSEDES",
+    "CONTAINS", "SIMILAR_TO", "SAME_ENTITY",            # Phase 2 (F0): cross-source links
 ]
 ValueType = Literal["NUMERIC", "DATE", "ENUM", "ENTITY", "TEXT"]
 ConflictKind = Literal[
@@ -39,7 +40,16 @@ ARTIFACT_TYPES: Tuple[str, ...] = ("SOURCE", "DOCUMENT", "CHUNK", "EMBEDDING", "
 EDGE_TYPES: Tuple[str, ...] = (
     "DERIVED_FROM", "EMBEDS", "CITES", "DUPLICATES",
     "PARENT_OF", "ASSERTS", "CONTRADICTS", "SUPERSEDES",
+    "CONTAINS", "SIMILAR_TO", "SAME_ENTITY",
 )
+# Phase 2 cross-source link edges (additive; Phase 1 behaviour is unchanged unless a linker is run).
+#   CONTAINS     container chunk -> contained chunk (other document); weight = shingle containment of dst in src
+#                (Broder, 1997). A planted / pasted copy of one sentence is contained in its origin chunk.
+#   SIMILAR_TO   chunk <-> chunk (other document); weight = embedding cosine. "Related", NOT "copy".
+#   SAME_ENTITY  chunk <-> chunk whose facts name the same resolved entity under DIFFERENT surface subjects
+#                and share an attribute (p2_estimation/entity_resolver.py). Feeds conflict blocking, not
+#                impact propagation (TRACE weight 0 by default): same-entity is close to the FACT_LEVEL label.
+LINK_EDGES: Tuple[str, ...] = ("CONTAINS", "SIMILAR_TO", "SAME_ENTITY")
 # Edges along which a *stale value* can be inherited. Used by copy-aware truth
 # discovery (Dong, Berti-Equille & Srivastava, PVLDB 2(1), 2009).
 DEPENDENCE_EDGES: Tuple[str, ...] = ("DUPLICATES", "DERIVED_FROM", "CITES")

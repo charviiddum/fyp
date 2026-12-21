@@ -147,3 +147,52 @@ def build_semantic_duplicate_edges(g: BiTemporalGraph, reg: Registry, ids, M, *,
                 added += 1
     stats.semantic_duplicates += added
     return stats
+
+
+# ─────────────────────────────── Phase 2: cross-source links ───────────────────────────────
+@dataclass
+class LinkReport:
+    """Evidence for Review 1 (template §4.2): edges by type, cross-document share, edges per chunk, runtime."""
+    edges_by_type: Dict[str, int]
+    cross_document: Dict[str, int]
+    chunks: int
+    edges_per_chunk: Dict[str, float]
+    seconds: Dict[str, float]
+
+
+def build_link_edges(g: BiTemporalGraph, reg: Optional[Registry] = None, *, containment: bool = True,
+                     containment_threshold: float = 0.6, dense_index=None, similarity_threshold: float = 0.80,
+                     similarity_k: int = 5, resolution=None, at: Optional[datetime] = None) -> LinkReport:
+    """One entry point for the Phase 2 linkers; each is opt-in so the Phase 1 graph is untouched by default.
+      containment=True        CONTAINS edges   (p2_estimation.containment)
+      dense_index=DenseIndex  SIMILAR_TO edges (p2_estimation.embed_links)
+      resolution=EntityResolution  SAME_ENTITY edges (p2_estimation.entity_resolver)"""
+    seconds: Dict[str, float] = {}
+    if containment:
+        from p2_estimation.containment import build_containment_edges
+        seconds["CONTAINS"] = build_containment_edges(g, reg, threshold=containment_threshold, at=at).seconds
+    if dense_index is not None:
+        from p2_estimation.embed_links import build_similarity_edges_from_index
+        seconds["SIMILAR_TO"] = build_similarity_edges_from_index(g, dense_index, threshold=similarity_threshold,
+                                                                  k=similarity_k, at=at).seconds
+    if resolution is not None:
+        import time
+        from p2_estimation.entity_resolver import build_same_entity_edges
+        t0 = time.perf_counter()
+        build_same_entity_edges(g, resolution, at=at)
+        seconds["SAME_ENTITY"] = round(time.perf_counter() - t0, 3)
+    return link_report(g, seconds)
+
+
+def link_report(g: BiTemporalGraph, seconds: Optional[Dict[str, float]] = None) -> LinkReport:
+    chunks = [n.artifact_id for n in g.nodes("CHUNK")]
+    parent = {c: (_parent_doc(g, c) or c.split("#c")[0]) for c in chunks}
+    by_type: Dict[str, int] = defaultdict(int)
+    cross: Dict[str, int] = defaultdict(int)
+    for e in g.edges():
+        by_type[e.edge_type] += 1
+        if e.src in parent and e.dst in parent and parent[e.src] != parent[e.dst]:
+            cross[e.edge_type] += 1
+    n = max(1, len(chunks))
+    per = {t: round(2 * cross[t] / n, 4) for t in ("DUPLICATES", "CITES", "CONTAINS", "SIMILAR_TO", "SAME_ENTITY")}
+    return LinkReport(dict(sorted(by_type.items())), dict(sorted(cross.items())), len(chunks), per, dict(seconds or {}))
