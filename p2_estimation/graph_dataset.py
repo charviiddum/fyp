@@ -198,21 +198,25 @@ def case_view(data: GraphData, ex: ImpactExample, *, embedder=None, registry=Non
         X = np.vstack([data.X, Xn])
     else:
         X = data.X
-    n = len(ids)
-    adj = {}
-    for r, A in data.adj.items():
-        A = A.tocoo()
-        rows, cols, vals = list(A.row), list(A.col), list(A.data)
-        for a, b, rel, w in ex.new_edges:
-            if rel == r and a in index and b in index:
-                rows += [index[a], index[b]]
-                cols += [index[b], index[a]]
-                vals += [w, w]
-        M = coo_matrix((vals, (rows, cols)), shape=(n, n)).tocsr()
-        M.sum_duplicates()
-        M.data = np.minimum(M.data, 1.0)
-        adj[r] = M
+    adj = extend_adjacency(data.adj, len(ids), index, ex.new_edges)
     return X, adj, index[ex.changed], np.array([index[c] for c in ex.candidates], dtype=np.int64)
+
+
+def extend_adjacency(base: Mapping[str, csr_matrix], n: int, index: Mapping[str, int],
+                     new_edges: Sequence[Tuple[str, str, str, float]]) -> Dict[str, csr_matrix]:
+    """Base adjacency padded to n nodes plus the case's new (symmetric) edges, entries capped at 1. O(nnz)."""
+    out = {}
+    for r, A in base.items():
+        A = A.tocsr()
+        k = n - A.shape[0]
+        P = csr_matrix((A.data, A.indices, np.concatenate([A.indptr, np.full(k, A.indptr[-1])])), shape=(n, n))
+        e = [(index[a], index[b], w) for a, b, rel, w in new_edges if rel == r and a in index and b in index]
+        if e:
+            rows, cols, vals = (list(t) for t in zip(*e))
+            P = P + _sym(rows, cols, vals, n)
+            P.data = np.minimum(P.data, 1.0)
+        out[r] = P
+    return out
 
 
 def save_examples(examples: Sequence[ImpactExample], path: Path) -> None:

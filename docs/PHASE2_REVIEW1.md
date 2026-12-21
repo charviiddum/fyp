@@ -172,3 +172,57 @@ python -m scripts.run_link_eval --set edit_focus_k=5                     # one-o
 
 Report both rows in the thesis: "hand-set prior" and "learned on DEV". The calibrated values will change the held-out
 tables, so re-run them.
+
+# Cross-source benchmark on EnterpriseRAG-Bench (5,003 docs, 100 cases per attack per split, seed 7)
+
+| Split | Attack | Pool recall before → after | Gain CI95 | Naive majority wrong | Lineage majority wrong |
+|---|---|---|---|---|---|
+| DEV | UPDATE | 0.283 → 1.000 | [0.643, 0.789] | n/a | n/a |
+| DEV | CONTRADICT | 0.987 → 0.987 | [0, 0] | 0.0 | 0.0 |
+| DEV | ADVERSARIAL | 0.983 → 0.983 | [0, 0] | **1.0** | **0.0** |
+| HELDOUT | UPDATE | 0.293 → 0.991 | [0.622, 0.768] | n/a | n/a |
+| HELDOUT | CONTRADICT | 0.884 → 0.884 | [0, 0] | 0.0 | 0.0 |
+| HELDOUT | ADVERSARIAL | 0.895 → 0.895 | [0, 0] | **1.0** | **0.0** |
+
+Planted-copy recall by generator on HELDOUT: edit-focus 1.00 / 1.00 / 0.94 / 0.99 (verbatim / reworded / reformatted
+/ embedded), containment 0.84 / 0.77 / 0.80 / **0.06**, anchor ~0.5 throughout.
+
+How to read it:
+- **UPDATE**: Phase 2 linking closes the copy gap (recall roughly 0.29 to 0.99), and it holds on test documents with two copy
+  styles never seen in DEV. Edit-focused BM25 does nearly all the work; containment alone fails on EMBEDDED copies
+  (the copied sentence is a small share of the host chunk, so |S(A)∩S(B)|/|S(A)| stays low).
+- **CONTRADICT / ADVERSARIAL**: Phase 1's pool already finds what the bad post contradicts, so links add nothing
+  (CI [0, 0]). That is a no-effect result, not a failure.
+- **Majority voting**: under repost flooding, counting artifacts picks the poisoned value in every case; counting
+  independent lineage groups never does. Caveat for the report: lineage here is the benchmark's recorded provenance.
+  A deployment would have to infer it from the copy links. Use that as the next experiment, not this claim.
+- **Recall ≈ 1 means the candidate-generation problem is solved on this benchmark**, so the remaining question is
+  ranking (precision): which candidates must a maintainer actually touch. That is the GNN's job (below).
+- Template paraphrases are lexically close to the source, which is why BM25 on the edited sentence finds them all.
+  LLM paraphrases are the stress test still owed.
+
+# P2-5 graph impact rankers (SGC and relational GraphSAGE)
+
+`p2_estimation/gnn.py`, `eval/gnn_eval.py`, `scripts/run_gnn_eval.py`. numpy/scipy only; no new dependency.
+
+- **Task**: rank each case's candidate pool. Train on DEV cases (20% held for early stopping), test on HELDOUT cases.
+- **SGC** (Wu et al. 2019): S²X on the union graph and on each relation, plus the propagated proximity S[c,v] and
+  S²[c,v]. A logistic ranker scores per-view cosines, Hadamard products and the pair scores.
+- **R-SAGE**: two-layer GraphSAGE with one mean aggregator per relation (R-GCN style). The first hop is exact and the
+  second is sampled (at most 10 neighbours per relation).
+  - The changed node is marked in the input (labeling trick, Zhang et al. 2021), and the pair head is bilinear plus
+    unary.
+  - Training: Adam with weight decay 1e-2. Scores are averaged over 3 seeds.
+  - The hand-written gradients are checked against finite differences in tests.
+- **Baselines on the same pools**: the single pair scores (edit_focus, bm25, trace, containment, ppr), and
+  logistic regression and gradient boosting on the pair features (the LightGBM-style B9 baseline).
+- **Shortcut check**: `planted-probe` ranks by "is a planted benchmark node". In UPDATE and CONTRADICT every planted
+  node is a positive, so this probe is strong there. Read **AP_natural** too: AP with planted candidates removed,
+  which no such shortcut can inflate. Use `--drop-degree` to also remove degree features.
+- **Relation ablation** (`--ablate`): retrain without each relation, and without its degree feature.
+
+```bash
+python -m scripts.run_gnn_eval --data data/erb_xs                 # ~5-15 min on a laptop
+python -m scripts.run_gnn_eval --data data/erb_xs --ablate        # + one retrain per relation
+python -m scripts.run_gnn_eval --data data/erb_xs --drop-degree --out data/erb_xs/gnn_nodeg.json
+```
