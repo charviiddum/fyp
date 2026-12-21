@@ -222,6 +222,9 @@ def erb_extractor(whitelist: Optional[set] = None, precision_mode: bool = True) 
     lexicon, policy = ERB_LEXICON, erb_policy()
     from p2_estimation.corpus_profiles import active_profile, apply_policy, merge_lexicon
     prof = active_profile()                      # KGEVO_CORPUS; None = EnterpriseRAG-Bench (unchanged)
+    if prof is not None and prof.line_facts:
+        from p2_estimation.line_facts import LineFactExtractor
+        return LineFactExtractor(subject_resolver=CodenameResolver(whitelist or set()))
     if prof is not None:
         if prof.name not in _PROFILE_LEXICONS:   # one object per profile: the phrase cache is keyed by id()
             _PROFILE_LEXICONS[prof.name] = merge_lexicon(ERB_LEXICON, prof)

@@ -25,6 +25,7 @@ import csv
 import json
 import os
 import time
+from collections import Counter
 from dataclasses import asdict
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -51,9 +52,6 @@ def main() -> None:
     ap.add_argument("--all-changes", action="store_true", help="also cases with no copy (maintenance cannot help)")
     ap.add_argument("--max-cases", type=int, default=0)
     a = ap.parse_args()
-    prof = os.environ.setdefault("KGEVO_CORPUS", "handbook")
-    if prof != "handbook":
-        raise SystemExit(f"KGEVO_CORPUS={prof!r}; this cache was built with the 'handbook' profile")
 
     from p1_data.loaders.enterprise_rag_bench import load_documents_jsonl, load_questions_jsonl
     from p1_data.loaders.gitlab_handbook import RealChange
@@ -64,53 +62,72 @@ def main() -> None:
     from eval.real_history_eval import (MODE, as_dicts, case_rows, cases_from_changes, label_summary,
                                         staleness_labels)
 
-    src, out = Path(a.cache_from), Path(a.out)
-    if not (src / "real_changes.jsonl").exists():
-        raise SystemExit(f"No handbook cache in {src}/ — run `python -m scripts.build_handbook_cache` first.")
-    plan = json.loads((src / "subset_plan.json").read_text())
-    t0, t1 = datetime.fromisoformat(plan["t0"]), datetime.fromisoformat(plan["t1"])
+    root, out = Path(a.cache_from), Path(a.out)
+    windows = sorted((d for d in root.glob("w*") if (d / "real_changes.jsonl").exists()),
+                     key=lambda d: int(d.name[1:]) if d.name[1:].isdigit() else 0)
+    if (root / "real_changes.jsonl").exists():
+        windows = [root]
+    if not windows:
+        raise SystemExit(f"No handbook cache in {root}/ — run `python -m scripts.build_handbook_cache` first.")
+    plans = [json.loads((w / "subset_plan.json").read_text()) for w in windows]
+    profiles = {p.get("profile", "handbook") for p in plans}
+    if len(profiles) != 1:
+        raise SystemExit(f"windows were built with different profiles: {profiles}")
+    profile = profiles.pop()
+    if os.environ.setdefault("KGEVO_CORPUS", profile) != profile:
+        raise SystemExit(f"KGEVO_CORPUS={os.environ['KGEVO_CORPUS']!r} but the cache was built with {profile!r}")
     out.mkdir(parents=True, exist_ok=True)
     started = time.time()
-    docs = load_documents_jsonl(src / "subset_docs.jsonl")
-    t1_docs = {d.doc_id: d for d in load_documents_jsonl(src / "t1_docs.jsonl")}
-    changes = [RealChange(**json.loads(l)) for l in (src / "real_changes.jsonl").read_text().splitlines() if l.strip()]
-    print(f"loaded {len(docs)} pages at T0, {len(changes)} real value replacements in ({plan['t0']}, {plan['t1']}]")
-    s = build(docs, load_questions_jsonl(src / "questions.jsonl"), ingest_time=t0)
-    print(f"[{time.time() - started:5.1f}s] graph: {s.ingest_stats.chunks} chunks, {s.n_facts} facts")
-
-    at = t1 + timedelta(days=1)
-    cases, skipped, origin = cases_from_changes(s, changes, at=at, require_copies=not a.all_changes)
-    cases.sort(key=lambda c: c.effective)
-    if a.max_cases:
-        cases = cases[:a.max_cases]
-    print(f"cases: {len(cases)}; skipped: {dict(skipped)}")
-    if not cases:
-        raise SystemExit("no usable real changes — widen the window (--t0/--t1) or use --all-changes")
-
-    ex = erb_extractor(s.whitelist)
-    titles = {d.doc_id: d.title for d in docs}
-
-    def still_old(doc, key, old):
-        d = t1_docs.get(doc)
-        if d is None:
-            return None
-        fs = ex.extract(d.content, artifact_id="t1", source_id="confluence", domain="general",
-                        subject_hint=normalise_title(titles.get(doc, "")))
-        return any((f.subject, f.attribute) == key and f.value.strip().lower() == old.strip().lower() for f in fs)
-
-    labels = staleness_labels(s, cases, changes, origin, still_old)
-    lsum = label_summary(labels)
-    print(f"copies: {lsum}")
-    confirmed = {l.case_id for l in labels if l.label in ("propagated_same_commit", "fixed_later")}
-
-    chunks = {n.artifact_id: n.content for n in s.graph.nodes("CHUNK", retrievable_only=True)}
     strategies = tuple(x.strip() for x in a.strategies.split(",") if x.strip())
+    cases, records, labels, origin, skipped = [], [], [], {}, Counter()
 
-    def prog(i, n):
-        print(f"    case {i + 1}/{n}      ", end="\r", flush=True)
-    records = run(s, BM25(chunks), n_cases=len(cases), mode=MODE, at=at, k=a.k, strategies=strategies,
-                  cases=cases, include_v1=False, ablation=False, progress=prog)
-    print()
+    for w, plan in zip(windows, plans):
+        t0, t1 = datetime.fromisoformat(plan["t0"]), datetime.fromisoformat(plan["t1"])
+        docs = load_documents_jsonl(w / "subset_docs.jsonl")
+        t1_docs = {d.doc_id: d for d in load_documents_jsonl(w / "t1_docs.jsonl")}
+        changes = [RealChange(**json.loads(l)) for l in (w / "real_changes.jsonl").read_text().splitlines()
+                   if l.strip()]
+        print(f"\n[{w.name}] {len(docs)} pages at T0, {len(changes)} real value replacements in "
+              f"({plan['t0']}, {plan['t1']}]  (profile {profile})")
+        s = build(docs, load_questions_jsonl(w / "questions.jsonl"), ingest_time=t0)
+        print(f"[{time.time() - started:5.1f}s] graph: {s.ingest_stats.chunks} chunks, {s.n_facts} facts")
+        at = t1 + timedelta(days=1)
+        wc, wsk, worig = cases_from_changes(s, changes, at=at, require_copies=not a.all_changes)
+        wc.sort(key=lambda c: c.effective)
+        if a.max_cases:
+            wc = wc[:a.max_cases]
+        skipped.update(wsk)
+        print(f"cases: {len(wc)}; skipped: {dict(wsk)}")
+        if not wc:
+            continue
+        ex = erb_extractor(s.whitelist)
+        titles = {d.doc_id: d.title for d in docs}
+
+        def still_old(doc, key, old, t1_docs=t1_docs, ex=ex, titles=titles):
+            d = t1_docs.get(doc)
+            if d is None:
+                return None
+            fs = ex.extract(d.content, artifact_id="t1", source_id="confluence", domain="general",
+                            subject_hint=normalise_title(titles.get(doc, "")))
+            return any((f.subject, f.attribute) == key and f.value.strip().lower() == old.strip().lower()
+                       for f in fs)
+
+        labels += staleness_labels(s, wc, changes, worig, still_old)
+        chunks = {n.artifact_id: n.content for n in s.graph.nodes("CHUNK", retrievable_only=True)}
+
+        def prog(i, n):
+            print(f"    case {i + 1}/{n}      ", end="\r", flush=True)
+        records += run(s, BM25(chunks), n_cases=len(wc), mode=MODE, at=at, k=a.k, strategies=strategies,
+                       cases=wc, include_v1=False, ablation=False, progress=prog)
+        print()
+        cases += wc
+        origin.update(worig)
+    if not cases:
+        raise SystemExit("no usable real changes — widen the windows or use --all-changes")
+    lsum = label_summary(labels)
+    print(f"\ncases: {len(cases)}; skipped: {dict(skipped)}\ncopies: {lsum}")
+    confirmed = {l.case_id for l in labels if l.label in ("propagated_same_commit", "fixed_later")}
+    plan = {"windows": [{k: p[k] for k in ("t0", "t1", "n_docs", "history")} for p in plans], "profile": profile}
     _write_csv(out / "cases.csv", case_rows(cases, origin))
     _write_csv(out / "copy_labels.csv", as_dicts(labels), extra=("LABEL_is_real_copy(y/n)",))
     _write_csv(out / "records.csv", as_dicts(records))
