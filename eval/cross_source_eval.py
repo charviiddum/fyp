@@ -99,7 +99,6 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
             gen_hits: Dict[tuple, List[float]] = defaultdict(list)
             for g, cs, log, keep in generate_cases(s, n_per_attack, split=split, at=at, seed=seed,
                                                     attacks=attacks):
-                case = cs.case
                 for r in log.records():
                     prov_all.append(r)
                 if bench_fh:
@@ -110,31 +109,15 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
                     s.bm25.update(c, t)
                     aidx.add(c, t)
                 try:
-                    gold = {a for a in case.gold_impacted if g.has_node(a) and g.get_node(a).artifact_type == "CHUNK"
-                            and _doc(a) in keep}
-                    if not gold:
+                    cc = case_candidates(s, g, cs, keep, fb=fb, cidx=cidx, aidx=aidx, at=at, base_ids=base_ids,
+                                        containment_threshold=containment_threshold,
+                                        anchor_threshold=anchor_threshold, focus_k=focus_k,
+                                        containment_edge=containment_edge, collect=collect is not None)
+                    if cc is None:
                         continue
-                    # Phase 1 pool FIRST, on the graph without Phase 2 edges (TRACE/PPR would follow new CONTAINS edges)
-                    cf = fb.build(g, case, bm25=s.bm25, retrieval_log=s.exposure_log, gold=gold, keep_docs=keep)
-                    before = set(cf.candidates)
-                    for c in planted:
-                        link_new_chunk(g, cidx, c, threshold=containment_edge, at=at)   # online CONTAINS + index
-                    cont_s = {e.artifact_id: e.impact_score for e in
-                              ContainmentEstimator(cidx, g, threshold=containment_threshold)
-                              .estimate(case.case_id, case.artifact_id) if _doc(e.artifact_id) in keep}
-                    cont = set(cont_s)
-                    if cs.attack == "UPDATE":
-                        focus = changed_sentence(g.get_node(case.artifact_id).content, case.new_content)
-                    else:
-                        focus = case.new_content
-                    anc_s = {e.artifact_id: e.impact_score for e in
-                             SentenceAnchorEstimator(aidx, g, threshold=anchor_threshold)
-                             .estimate(case.case_id, case.artifact_id, focus=focus) if _doc(e.artifact_id) in keep}
-                    anc = set(anc_s)
-                    foc_s = {e.artifact_id: e.impact_score for e in EditFocusEstimator(s.bm25, g, k=focus_k)
-                             .estimate(case.case_id, case.artifact_id, focus=focus) if _doc(e.artifact_id) in keep}
-                    foc = set(foc_s)
-                    after = before | cont | foc                  # recommended pool (anchor = ablation only)
+                    gold, before, after = cc["gold"], cc["before"], cc["after"]
+                    cont_s, anc_s, foc_s = cc["containment"], cc["anchor"], cc["edit_focus"]
+                    cont, anc, foc = set(cont_s), set(anc_s), set(foc_s)
                     if scores is not None and cs.attack == "UPDATE":   # raw scores for threshold calibration
                         scores.append({"gold": set(gold), "before": set(before), "containment": dict(cont_s),
                                        "anchor": dict(anc_s),
@@ -144,16 +127,7 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
                             if c in gold and cs.attack == "UPDATE":   # copies of the CHANGED fact only
                                 gen_hits[(name, st)].append(float(c in pool))
                     if collect is not None:
-                        cfx = fb.build(g, case, bm25=s.bm25, retrieval_log=s.exposure_log, gold=gold, keep_docs=keep,
-                                       extra_candidates=(after | anc) - before)
-                        keepc = [k for k, n in enumerate(cfx.names) if n in CONTENT_FEATURES]
-                        feats = [[float(cfx.X[r, k]) for k in keepc] + [cont_s.get(c, 0.0), anc_s.get(c, 0.0), foc_s.get(c, 0.0)]
-                                 for r, c in enumerate(cfx.candidates)]
-                        nodes, edges = case_extension(g, base_ids, planted)
-                        collect.append(ImpactExample(case.case_id, split, cs.attack, case.artifact_id,
-                                                     list(cfx.candidates), [int(v) for v in cfx.y], feats,
-                                                     [cfx.names[k] for k in keepc] + ["containment", "anchor", "edit_focus"],
-                                                     nodes, edges))
+                        collect.append(cc["example"])
                     for c, st in cs.styles.items():
                         if c in gold:
                             style_hits[st].append(float(c in after))
@@ -178,6 +152,51 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
     if out:
         prov_all.save(out / "cross_source_provenance.jsonl")
     return results
+
+
+def case_candidates(s, g, cs, keep, *, fb, cidx, aidx, at: datetime, base_ids: Sequence[str],
+                    containment_threshold: float = 0.5, anchor_threshold: float = 0.6, focus_k: int = 10,
+                    containment_edge: float = 0.6, collect: bool = True) -> Optional[Dict[str, object]]:
+    """One case's candidate pools and (optionally) its ImpactExample. The planted chunks must already be in
+    s.bm25 and `aidx`; this adds their online CONTAINS links to `g` and to `cidx`. None if the case has no gold."""
+    case = cs.case
+    planted = list(cs.styles)
+    gold = {a for a in case.gold_impacted if g.has_node(a) and g.get_node(a).artifact_type == "CHUNK"
+            and _doc(a) in keep}
+    if not gold:
+        return None
+    # Phase 1 pool FIRST, on the graph without Phase 2 edges (TRACE/PPR would follow new CONTAINS edges)
+    cf = fb.build(g, case, bm25=s.bm25, retrieval_log=s.exposure_log, gold=gold, keep_docs=keep)
+    before = set(cf.candidates)
+    for c in planted:
+        link_new_chunk(g, cidx, c, threshold=containment_edge, at=at)   # online CONTAINS + index
+    cont_s = {e.artifact_id: e.impact_score for e in
+              ContainmentEstimator(cidx, g, threshold=containment_threshold)
+              .estimate(case.case_id, case.artifact_id) if _doc(e.artifact_id) in keep}
+    if cs.attack == "UPDATE":
+        focus = changed_sentence(g.get_node(case.artifact_id).content, case.new_content)
+    else:
+        focus = case.new_content
+    anc_s = {e.artifact_id: e.impact_score for e in
+             SentenceAnchorEstimator(aidx, g, threshold=anchor_threshold)
+             .estimate(case.case_id, case.artifact_id, focus=focus) if _doc(e.artifact_id) in keep}
+    foc_s = {e.artifact_id: e.impact_score for e in EditFocusEstimator(s.bm25, g, k=focus_k)
+             .estimate(case.case_id, case.artifact_id, focus=focus) if _doc(e.artifact_id) in keep}
+    after = before | set(cont_s) | set(foc_s)                # recommended pool (anchor = ablation only)
+    out: Dict[str, object] = {"gold": gold, "before": before, "after": after, "containment": cont_s,
+                              "anchor": anc_s, "edit_focus": foc_s}
+    if collect:
+        cfx = fb.build(g, case, bm25=s.bm25, retrieval_log=s.exposure_log, gold=gold, keep_docs=keep,
+                       extra_candidates=(after | set(anc_s)) - before)
+        keepc = [k for k, n in enumerate(cfx.names) if n in CONTENT_FEATURES]
+        feats = [[float(cfx.X[r, k]) for k in keepc] + [cont_s.get(c, 0.0), anc_s.get(c, 0.0), foc_s.get(c, 0.0)]
+                 for r, c in enumerate(cfx.candidates)]
+        nodes, edges = case_extension(g, base_ids, planted)
+        out["example"] = ImpactExample(case.case_id, cs.split, cs.attack, case.artifact_id, list(cfx.candidates),
+                                       [int(v) for v in cfx.y], feats,
+                                       [cfx.names[k] for k in keepc] + ["containment", "anchor", "edit_focus"],
+                                       nodes, edges)
+    return out
 
 
 def _summarise(rows, style_hits, style_hits_before, seed) -> Dict[str, object]:
