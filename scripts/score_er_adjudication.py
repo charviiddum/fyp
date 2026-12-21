@@ -67,7 +67,12 @@ def score_sheet(path: Path) -> Dict[str, object]:
             if s is not None:
                 compared += 1
                 changed += int(s != y)
-    k, n = sum(y for _, y in labelled), len(labelled)
+    if "merged" in cols:     # stratified sheet: the headline is precision of the pairs merged at the run's threshold
+        merged = [(float(r.get("score") or "nan"), _label(r.get(lab_col))) for r in rows if r.get("merged") == "1"]
+        merged = [(sc, y) for sc, y in merged if y is not None]
+        k, n = sum(y for _, y in merged), len(merged)
+    else:
+        k, n = sum(y for _, y in labelled), len(labelled)
     lo, hi = wilson(k, n)
     bands = {}
     for a, b in BANDS:
@@ -76,7 +81,8 @@ def score_sheet(path: Path) -> Dict[str, object]:
             bl, bh = wilson(sum(xs), len(xs))
             bands[f"[{a:.1f}, {min(b, 1.0):.1f})"] = {"n": len(xs), "precision": round(sum(xs) / len(xs), 4),
                                                      "wilson95": [round(bl, 4), round(bh, 4)]}
-    return {"sheet": str(path), "rows": len(rows), "labelled": n, "unsure_or_blank": unsure,
+    return {"sheet": str(path), "rows": len(rows), "labelled": len(labelled), "merged_labelled": n,
+            "unsure_or_blank": unsure,
             "precision": round(k / n, 4) if n else None, "wilson95": [round(lo, 4), round(hi, 4)],
             "by_score_band": bands,
             "by_threshold": by_threshold(weighted) if has_w else None,
@@ -113,9 +119,15 @@ def by_threshold(rows: List[Tuple[float, bool, float]], reps: int = 2000, seed: 
         b = sorted(boots[t])
         ci = [round(b[int(0.025 * (len(b) - 1))], 4), round(b[int(0.975 * (len(b) - 1))], 4)] if b else [None, None]
         kept = sum(w for s, y, w in rows if s >= t and y)
+        above = [(s, y, w) for s, y, w in rows if s >= t]
+        census = bool(above) and all(abs(w - 1.0) < 1e-9 for _, _, w in above)
+        if census:   # every pair above t was labelled: no sampling error, report a Wilson interval instead
+            lo, hi = wilson(sum(y for _, y, _ in above), len(above))
+            ci = [round(lo, 4), round(hi, 4)]
         out[f"{t:.1f}"] = {"labelled": sum(1 for s, _, _ in rows if s >= t),
                            "est_merges": round(sum(w for s, _, w in rows if s >= t), 1),
-                           "precision": round(p, 4) if p == p else None, "bootstrap95": ci,
+                           "precision": round(p, 4) if p == p else None, "ci95": ci,
+                           "ci_kind": "wilson (all pairs labelled)" if census else "stratified bootstrap",
                            "share_of_true_pairs_kept": round(kept / true_all, 4) if true_all else None}
     return out
 
@@ -127,13 +139,13 @@ def main() -> None:
     a = ap.parse_args()
     res = score_sheet(Path(a.sheet))
     print(f"labelled {res['labelled']} of {res['rows']} pairs ({res['unsure_or_blank']} unsure/blank)")
-    print(f"precision of accepted merges: {res['precision']}  Wilson 95% [{res['wilson95'][0]}, {res['wilson95'][1]}]")
+    print(f"precision of accepted merges (n={res['merged_labelled']}): {res['precision']}  Wilson 95% [{res['wilson95'][0]}, {res['wilson95'][1]}]")
     for band, m in res["by_score_band"].items():
         print(f"  score {band}: n={m['n']:3d}  precision {m['precision']:.3f}  [{m['wilson95'][0]:.3f}, {m['wilson95'][1]:.3f}]")
     if res.get("by_threshold"):
         print("if the threshold were t (estimated from the stratified sample):")
         for t, m in res["by_threshold"].items():
-            print(f"  t={t}: ~{m['est_merges']:7.1f} merges  precision {m['precision']}  95% {m['bootstrap95']}  "
+            print(f"  t={t}: ~{m['est_merges']:7.1f} merges  precision {m['precision']}  95% {m['ci95']} ({m['ci_kind']})  "
                   f"true pairs kept {m['share_of_true_pairs_kept']}  (labelled {m['labelled']})")
     if res["labels_changed_from_suggestions"]:
         c = res["labels_changed_from_suggestions"]

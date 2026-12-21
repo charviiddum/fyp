@@ -35,6 +35,8 @@ The logs were pasted into the project chat. The exact local commit was not recor
 | [`06_wixqa.log`](2026-12-21/06_wixqa.log) | WixQA (real Wix Help Center text), seeds 11–15: M6 − M0 +0.88 (0.71, 1.05) FACT_LEVEL, +0.26 (0.13, 0.41) INJECTED. |
 | [`07_er_precision.json`](2026-12-21/07_er_precision.json) | ER precision on 80 real merges, old resolver: 0.088 (Wilson 0.043 to 0.170). Labels in `docs/annotations/er_adjudication_labelled.csv` (LLM-annotated, disclosed). |
 | [`08_link_eval_after_er_fix.log`](2026-12-21/08_link_eval_after_er_fix.log) | Re-calibration after the resolver fix chose ER threshold 0.8 and merged nothing (0 SAME_ENTITY edges, audit conflicts 11 → 11). Linking recall unchanged. Cause and fix in PHASE2_REVIEW1. |
+| [`09_link_eval_er_hard_positives.log`](2026-12-21/09_link_eval_er_hard_positives.log) | After PR 16: ER threshold learned at 0.4; 9 merges among 1,020 mentions; 37 scored pairs exported. |
+| [`10_er_precision_v2.json`](2026-12-21/10_er_precision_v2.json) | **Reportable ER precision on real mentions:** 6 of 9 merges correct at 0.4 = 0.67 (Wilson 0.35 to 0.88); 5/5 at 0.5. Labels in `docs/annotations/er_adjudication_v2_labelled.csv` (LLM-annotated, disclosed). |
 
 Phase 1 runs (before this folder existed) are summarised in `docs/RESULTS.md`, which `scripts/make_report_tables.py`
 generates from the saved run outputs; those raw outputs are not in the repository.

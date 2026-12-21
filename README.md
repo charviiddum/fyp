@@ -52,7 +52,7 @@ Details, commands and caveats: [`docs/PHASE2_REVIEW1.md`](docs/PHASE2_REVIEW1.md
 | **Graph ranking cuts review effort** | reviews to full repair **4.32** (R-SAGE) vs 6.31 (pair-GBM), 8.31 (edit-focus), 15.69 (TRACE); −2.0 reviews (CI −3.3 to −0.8) | Same run; no answer-quality gain over pair-GBM at B ≤ 2. [run](results/2026-12-21/05_e2e_maintenance.log) |
 | **Final system replicates with learned thresholds** | trust gate learned at θ = 0.345; M6-TR-ID FACT_LEVEL **+0.79** (0.61, 0.93) | Held-out seeds 21–25. [run](results/2026-12-21/04_calibrate_link_maintenance.log) |
 | **Result replicates on real company text** | WixQA FACT_LEVEL M6 − M0 **+0.88** (0.71, 1.05), n = 84; INJECTED **+0.26** (0.13, 0.41), n = 69 | Wix Help Center articles, seeds 11–15. [run](results/2026-12-21/06_wixqa.log) |
-| **Entity resolution: not yet validated** | precision on 80 real merges was 0.088; fix merged, re-measurement pending | Labels made by an LLM (Claude), disclosed. [scores](results/2026-12-21/07_er_precision.json) |
+| **Entity resolution: validated on real mentions, small effect** | precision **0.67** (6/9 merges, Wilson 0.35 to 0.88) at the learned threshold 0.4, up from 0.088 before the fixes; 5/5 at 0.5; only 9 merges in 5,003 docs | Labels made by an LLM (Claude), disclosed. [run](results/2026-12-21/09_link_eval_er_hard_positives.log), [scores](results/2026-12-21/10_er_precision_v2.json) |
 
 ---
 
@@ -467,7 +467,7 @@ REBUILD of a generated summary now regenerates it from its current sources, fact
 * **Inert components at this scale:** learned reliability (N3), precedent memory (N5), γ and closure showed no measurable effect.
 * **Audit recall** is 9 of 20 Conflicting Info questions with the NLI path (typed alone: 5); the remaining 11 are lost at candidate generation (title-sibling rule). Corpus precision labels for both audits are pending.
 * **Synthetic changes.** Replacement events come from the mutation engine; TemporalWiki supplies real ADDITIONS only. The GitLab Handbook adds real replacements from git history, but yields only 4 usable cases (a case study, not a statistical result; see `docs/SECOND_CORPUS.md`).
-* **Entity-resolution precision** on real mentions is pending re-measurement after the fix, and the adjudication labels were made by an LLM, not a human.
+* **Entity-resolution precision** on real mentions (0.67, n = 9 merges) rests on labels made by an LLM, not a human, and on few merges.
 * **Placeholders** remain for some thresholds and weights (documented in the validity review).
 
 ---
@@ -477,7 +477,7 @@ REBUILD of a generated summary now regenerates it from its current sources, fact
 | Step | Item |
 |---|---|
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
-| Phase 2 | claim ledger (P2-7), cost model (P2-8), span actions + verification (P2-9), active learning (P2-10); entity-resolution precision re-measurement |
+| Phase 2 | claim ledger (P2-7), cost model (P2-8), span actions + verification (P2-9), active learning (P2-10) |
 
 ---
 

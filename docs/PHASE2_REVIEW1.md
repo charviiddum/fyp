@@ -432,3 +432,35 @@ python -m scripts.run_link_eval --cache-from data/erb --thresholds data/calibrat
 python -m scripts.score_er_adjudication data/erb_links/er_adjudication_labelled.csv --out data/erb_links/er_precision.json
 ```
 
+## Entity resolution precision after both fixes (reportable)
+
+Stored run: [`09_link_eval_er_hard_positives.log`](../results/2026-12-21/09_link_eval_er_hard_positives.log). Scores:
+[`10_er_precision_v2.json`](../results/2026-12-21/10_er_precision_v2.json). Labels:
+`docs/annotations/er_adjudication_v2_labelled.csv`.
+
+Calibration on DEV learned a threshold of **0.4**. On the 1,020 real ERB mentions, the resolver merged **9 pairs**, which
+gives 11 SAME_ENTITY edges and audit conflicts 11 → 16. All 37 exported pairs were labelled. Every pair scoring 0.4 or
+above is in the sheet, so precision at 0.4 and above is a census, not a sample.
+
+| Threshold | Merges | Precision (95% CI) | Share of true pairs kept |
+|---|---|---|---|
+| 0.3 | ~27 (est.) | 0.27 (0.15 to 0.40, stratified bootstrap) | 1.00 |
+| **0.4 (learned)** | **9** | **0.67 (Wilson 0.35 to 0.88)** | 0.82 |
+| 0.5 | 5 | 1.00 (Wilson 0.57 to 1.00) | 0.69 |
+| 0.6 | 3 | 1.00 (Wilson 0.44 to 1.00) | 0.41 |
+
+- **Before the fixes:** precision was 0.088 (7 of 80) at 0.3. The term-vs-title errors are gone.
+- **The 3 remaining errors at 0.4:** operator-configurable / tenant-configurable; api-gateway / inference-gateway; and two
+  different telemetry playbooks. These are sibling terms that share a head word, a shape the benchmark does not yet
+  cover.
+- **Missed true pair:** function-calling / tool-calling (0.38), a rename with no shared surface form. That needs
+  embeddings or a synonym list, not string similarity.
+- **Scale caveat for the report:** entity resolution is now precise but small. It makes 9 merges in a 5,003-document
+  corpus, and the GNN ablation found SAME_ENTITY edges did not help ranking. Report it as a validated component with
+  a small effect, not as a driver of the results.
+- **The 5 new audit conflicts** (11 → 16) have not been adjudicated, so they remain candidates, not confirmed errors.
+
+**Disclosure:** labels were assigned by an LLM (Claude), not a human annotator, from the mention strings alone, with a
+reason per pair. They follow the same conventions as the first sheet. 23 of the 37 pairs also appear in that sheet,
+and every one of the 23 got the same label.
+
