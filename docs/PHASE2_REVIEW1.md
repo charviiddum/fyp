@@ -320,3 +320,25 @@ and `scripts/score_er_adjudication.py`. **Precision is 0.088 (Wilson 95% CI 0.04
 **Disclosure:** the labels were assigned by an LLM (Claude), not a human annotator, from the mention strings alone,
 with a reason recorded per pair. The two judgement calls (function-calling/tool-calling: same;
 crestline_slateworks/crestline_systems: different) move precision only within 0.075 to 0.100.
+
+## Entity resolution fix (after the real-corpus adjudication)
+
+Two changes, based on the error shapes in the adjudication, not on tuning to the labels:
+1. **Mention kinds:** a product/component term and a document-title subject are never merged
+   (`mention_kind`: underscore-joined with 4+ informative tokens, or 5+ however written, is a title).
+2. **Extensions are not aliases:** when one name is the other plus informative tokens ('inference' vs 'inference
+   runtime'), the residual features are 0. Before, they were 0.5, which let token containment carry the merge.
+
+The alias benchmark gains two kinds of hard negatives: extension entities ('X-runtime') and document titles about
+X ('runbook_for_X_latency_triage'). Threshold calibration now sees the error that the real corpus exposed.
+
+Check on the 80 labelled pairs (evaluation only). Corpus idf and attribute context are not in the sheet, so idf is
+computed over the sheet's own mentions, which is an approximation:
+
+| Threshold | Pairs still accepted | Correct | Correct pairs kept |
+|---|---|---|---|
+| 0.3 | 19 of 80 | 7 (precision 0.37, was 0.09) | 7 of 7 |
+| 0.5 | 4 of 80 | 4 (precision 1.00) | 4 of 7 |
+
+The fixed resolver also produces NEW pairs on ERB that this sheet never labelled. Re-run `run_link_eval` with a
+re-calibrated threshold, then label the new `er_adjudication.csv`, to get the reportable precision.

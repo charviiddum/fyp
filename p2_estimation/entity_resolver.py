@@ -80,6 +80,14 @@ def _jacc(a: Set, b: Set) -> float:
     return len(a & b) / len(a | b) if a | b else 0.0
 
 
+def mention_kind(text: str) -> str:
+    """'title' for document-title subjects (the extractor's title fallback: underscore-joined, 4+ informative
+    tokens; or 5+ informative tokens however written), else 'term' (product, component, company or concept names).
+    The two kinds are never merged with each other: a runbook ABOUT inference-api is not inference-api."""
+    n = len(normalise(text.replace("_", " ")).split())
+    return "title" if n >= 5 or ("_" in text and n >= 4) else "term"
+
+
 @dataclass(frozen=True)
 class Mention:
     """One distinct subject string, with the attributes it is used with (context) and where it occurs."""
@@ -138,7 +146,11 @@ def pair_features(a: Mention, b: Mention, emb: Optional[Callable[[str], np.ndarr
     if not ra and not rb:
         tri, edit = 1.0, 1.0
     elif not ra or not rb:
-        tri, edit = 0.5, 0.5                     # one name extends the other ('orion' / 'orion gateway')
+        # one name extends the other with INFORMATIVE tokens (generic heads and corporate suffixes are already gone
+        # from norm): 'inference' vs 'inference runtime', or a product term inside a document title. That is a
+        # more specific, different thing, not an alias — real-corpus adjudication found 52 of 80 accepted merges of
+        # this shape (docs/annotations/er_adjudication_labelled.csv). Was 0.5, which let containment carry them.
+        tri, edit = 0.0, 0.0
     else:
         tri, edit = _jacc(_trigrams(ra), _trigrams(rb)), difflib.SequenceMatcher(None, ra, rb).ratio()
     return np.array([
@@ -256,8 +268,11 @@ class EntityResolver:
         for ids in by_norm.values():
             pairs.update(combinations(sorted(ids), 2))
         idf = token_idf(mentions)
+        kind = [mention_kind(m.text) for m in mentions]
         scored = []
         for i, j in pairs:
+            if kind[i] != kind[j] and mentions[i].norm != mentions[j].norm:
+                continue                                 # a term and a document title are never one entity
             s = self.score(mentions[i], mentions[j], idf)
             if s >= self.threshold:
                 scored.append((s, i, j))
