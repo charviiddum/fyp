@@ -228,3 +228,46 @@ python -m scripts.run_gnn_eval --data data/erb_xs                 # ~5-15 min on
 python -m scripts.run_gnn_eval --data data/erb_xs --ablate        # + one retrain per relation
 python -m scripts.run_gnn_eval --data data/erb_xs --drop-degree --out data/erb_xs/gnn_nodeg.json
 ```
+
+## GNN results on EnterpriseRAG-Bench (cross-source export, seed 7; train 300 DEV cases, test 288 HELDOUT cases)
+
+| Ranker | AP | AP_natural | nDCG@10 | ADVERSARIAL AP |
+|---|---|---|---|---|
+| edit_focus (best single score) | 0.612 | 0.731 | 0.660 | 0.436 |
+| pair-GBM (pair features, LightGBM-style) | 0.802 | 0.793 | 0.856 | 0.638 |
+| planted-probe (shortcut check) | 0.763 | 0.208 | 0.817 | 0.490 |
+| SGC | 0.863 | 0.902 | 0.912 | 0.703 |
+| **R-SAGE** (3 seeds, per-seed sd 0.003) | **0.918** | **0.906** | **0.951** | **0.798** |
+
+R-SAGE − pair-GBM: AP +0.116 (CI95 0.093 to 0.140); AP_natural +0.113 (CI95 0.072 to 0.151).
+
+**Where the gain comes from (paired ablation, same 3 seeds; deltas above about 0.01 exceed seed noise):**
+
+| Removed | R-SAGE ΔAP | R-SAGE ΔAP_natural | SGC ΔAP_natural |
+|---|---|---|---|
+| all edges (node + pair features only) | **−0.077** | **−0.053** | −0.038 |
+| CONTAINS | **−0.063** | **−0.055** | **−0.070** |
+| SIBLING | −0.003 | +0.007 | −0.015 |
+| DUPLICATES | +0.001 | +0.004 | −0.001 |
+| SAME_ENTITY | +0.004 | +0.016 | +0.003 |
+| CITES | +0.008 | +0.019 | +0.003 |
+
+Reading:
+- **About two-thirds of R-SAGE's gain over pair-GBM is graph structure.** Without edges, R-SAGE falls from 0.918 to
+  0.841: 0.077 of the 0.116 gain. The remaining 0.04 comes from node features (text embeddings of the changed and
+  candidate chunks) in a nonlinear pair model.
+- **The structural gain is the cross-source copy links.** Removing CONTAINS alone costs 0.063 AP, which accounts for
+  almost all of the edge effect. The base graph has only 10 CONTAINS edges, so these are the online links that
+  attach each new copy to the chunks that contain the same sentence. They are built from text and never from gold
+  labels.
+- **They also help on natural candidates** (ΔAP_natural −0.055), so it is not the planted-copy shortcut. A copy links
+  the change to other natural holders of the same fact two hops away.
+- **SIBLING structure is not the source**: removing it changes AP by 0.003, within seed noise.
+- **SAME_ENTITY and CITES slightly hurt natural AP** (removing them gains +0.016 and +0.019). Here they act as noise
+  rather than impact paths. Do not drop them based on this held-out run, because that would tune on test data. Decide
+  on a DEV split, or report the effect as it is.
+- **SGC** gets its AP gain from node features (with no edges, AP is 0.877, higher than with edges). It uses CONTAINS
+  only for natural candidates. R-SAGE is the model that turns structure into ranking quality.
+
+Limits: one benchmark seed; template paraphrases; CONTAINS links were built at the hand-set 0.6 threshold (the
+export predates calibration); the planted-probe reaches 0.76 AP, so AP_natural is the metric to headline.
