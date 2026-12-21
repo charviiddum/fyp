@@ -155,7 +155,7 @@ Held-out runs load that file frozen; nothing is re-tuned on held-out seeds.
 | `containment_estimator` (+ `containment_edge`, tied) | cross-source DEV split (train docs), UPDATE cases | knee: fewest added candidates with recall ≥ (1 − tol) × best |
 | `anchor` | same | same knee rule |
 | `edit_focus_k` | same | same knee rule over k ∈ {1,2,3,5,10,20,50} |
-| `entity_resolution` | DEV alias benchmark | max pairwise F1 |
+| `entity_resolution` | DEV alias benchmark | max pairwise F1 of the deployed resolver (prior weights) |
 | `trust_gate_resolution` | maintenance eval, DEV seeds (11,12), FACT_LEVEL + ADVERSARIAL | max over θ of the worst mode's mean CRAG (ties → 0.345) |
 
 Kept as priors, with the reason written into the file: `num_tol`, `context_blocking`, `minhash_duplicate`,
