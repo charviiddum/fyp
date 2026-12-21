@@ -59,15 +59,33 @@ def variants(base: str, rng: random.Random, n: int = 4) -> List[str]:
     return rng.sample(pool, min(n, len(pool)))
 
 
+TITLE_FRAMES = (("runbook", "for", "{}", "latency", "triage"), ("{}", "rollout", "playbook", "for", "enterprise", "tenants"),
+                ("postmortem", "{}", "outage", "and", "fallback", "activation"), ("prd", "{}", "migration", "workflow", "ga"))
+EXTENSIONS = ("runtime", "gateway", "router", "scheduler", "exporter", "broker", "console", "agent")
+
+
 def build_alias_benchmark(bases: Sequence[str], *, seed: int = 0, n_variants: int = 4,
-                          sibling_share: float = 0.3) -> Dict[str, str]:
-    """mention -> gold entity. Adds versioned siblings as separate entities (hard negatives)."""
+                          sibling_share: float = 0.3, extension_share: float = 0.3,
+                          title_share: float = 0.3) -> Dict[str, str]:
+    """mention -> gold entity. Hard negatives, each a separate entity:
+      versioned siblings      'X-v2' vs 'X-v3'
+      extensions              'X' vs 'X runtime' — a more specific, different component
+      document titles         'X' vs 'runbook_for_X_latency_triage' — a document ABOUT X is not X
+    The last two are the error shapes found by adjudicating real ERB merges (52 of 80 were term-vs-title)."""
     rng = random.Random(seed)
     gold: Dict[str, str] = {}
     for b in sorted(set(bases)):
         ents = [b]
         if rng.random() < sibling_share:
             ents += [f"{b}-v2", f"{b}-v3"]
+        toks = raw_tokens(b)
+        if toks and rng.random() < extension_share:
+            ext = rng.choice([e for e in EXTENSIONS if e not in toks] or ["x"])
+            gold.setdefault(f"{'-'.join(toks)}-{ext}", f"{'-'.join(toks)}-{ext}")
+        if toks and rng.random() < title_share:
+            frame = rng.choice(TITLE_FRAMES)
+            t = "_".join(w for part in frame for w in (toks if part == "{}" else [part]))
+            gold.setdefault(t, t)
         for e in ents:
             gold.setdefault(e, e)
             for v in variants(e, rng, n_variants):
