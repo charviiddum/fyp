@@ -130,6 +130,14 @@ class TypedValue:
     span: Tuple[int, int]
 
 
+def _valid_date(iso: str) -> bool:
+    try:
+        datetime.fromisoformat(iso)
+        return True
+    except ValueError:
+        return False
+
+
 def extract_values(sentence: str) -> List[TypedValue]:
     out: List[TypedValue] = []
     taken: List[Tuple[int, int]] = []
@@ -198,10 +206,12 @@ def extract_values(sentence: str) -> List[TypedValue]:
             out.append(TypedValue("NUMERIC", f"{num:g} {unit}", num, unit, m.span()))
             taken.append(m.span())
     for m in ISO_DATE_RE.finditer(sentence):
-        out.append(TypedValue("DATE", m.group(0), None, None, m.span()))
+        if _valid_date(m.group(0)):                       # '2025-02-30' in real text is a typo, not a date
+            out.append(TypedValue("DATE", m.group(0), None, None, m.span()))
     for m in LONG_DATE_RE.finditer(sentence):
         iso = f"{int(m.group(3)):04d}-{_MONTHS[m.group(1)]:02d}-{int(m.group(2)):02d}"
-        out.append(TypedValue("DATE", iso, None, None, m.span()))
+        if _valid_date(iso):
+            out.append(TypedValue("DATE", iso, None, None, m.span()))
     return sorted(out, key=lambda v: v.span)
 
 

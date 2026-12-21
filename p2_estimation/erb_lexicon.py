@@ -219,5 +219,15 @@ def erb_extractor(whitelist: Optional[set] = None, precision_mode: bool = True) 
     precision_mode=False reproduces the increment-2 behaviour, kept for the before/after comparison."""
     if not precision_mode:
         return FactExtractor(lexicons={"*": ERB_LEXICON_V1}, subject_resolver=codename_resolver)
-    return FactExtractor(lexicons={"*": ERB_LEXICON}, subject_resolver=CodenameResolver(whitelist or set()),
-                         policy=erb_policy(), emit_text=False)
+    lexicon, policy = ERB_LEXICON, erb_policy()
+    from p2_estimation.corpus_profiles import active_profile, apply_policy, merge_lexicon
+    prof = active_profile()                      # KGEVO_CORPUS; None = EnterpriseRAG-Bench (unchanged)
+    if prof is not None:
+        if prof.name not in _PROFILE_LEXICONS:   # one object per profile: the phrase cache is keyed by id()
+            _PROFILE_LEXICONS[prof.name] = merge_lexicon(ERB_LEXICON, prof)
+        lexicon, policy = _PROFILE_LEXICONS[prof.name], apply_policy(policy, prof)
+    return FactExtractor(lexicons={"*": lexicon}, subject_resolver=CodenameResolver(whitelist or set()),
+                         policy=policy, emit_text=False)
+
+
+_PROFILE_LEXICONS: Dict[str, DomainLexicon] = {}

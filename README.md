@@ -75,6 +75,8 @@ python -m scripts.run_real_demo --cache-from data/erb                   # end-to
 python -m scripts.visualize_graph --cache-from data/erb --conflict-cluster 0   # interactive graph views
 ```
 
+**Second corpus** (real company text): WixQA (Wix Help Center, MIT) and the GitLab Handbook with its git history (real value changes, CC BY-SA 4.0). Commands, assumptions and first results: [`docs/SECOND_CORPUS.md`](docs/SECOND_CORPUS.md).
+
 Useful options for `run_maintenance_eval`:
 
 | Option | Purpose |
