@@ -249,8 +249,10 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
         decision_log: Optional[list] = None, procedural=None,
         trust_resolution_sweep: Sequence[float] = (),
         progress: Optional[Callable[[int, int], None]] = None,
-        trace: Optional[list] = None, thresholds=None) -> List[CaseRecord]:
-    """thresholds: p1_data.thresholds.Thresholds; None -> setup.thresholds -> the Phase 1 literal (θ = 0.345)."""
+        trace: Optional[list] = None, thresholds=None, cases: Optional[Sequence] = None) -> List[CaseRecord]:
+    """thresholds: p1_data.thresholds.Thresholds; None -> setup.thresholds -> the Phase 1 literal (θ = 0.345).
+    cases: prebuilt MutationCase objects against setup.graph (e.g. REAL changes from eval/real_history_eval.py);
+    when given they replace the mutation engine and n_cases/seed only order them. Not for adversarial modes."""
     from p3_optimization.priority_resolver import PolicyConfig
     from p3_optimization.optimizer import optimize
     from p3_optimization.conflict_graph import EfficacyObservation
@@ -268,8 +270,11 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
     #   ADVERSARIAL_LOW  poison from a source ONE tier below: contested resolution, the gate decides.
     adversarial = mode in ("ADVERSARIAL", "ADVERSARIAL_LOW")
     peer_attack = mode == "ADVERSARIAL"
-    pool = authoritative_candidates(setup, MutationEngine(base, seed=seed), "INJECTED" if adversarial else mode,
-                                    9 if peer_attack else max_source_tier)
+    if cases is not None and adversarial:
+        raise ValueError("prebuilt cases cannot be used with adversarial modes")
+    pool = list(cases) if cases is not None else authoritative_candidates(
+        setup, MutationEngine(base, seed=seed), "INJECTED" if adversarial else mode,
+        9 if peer_attack else max_source_tier)
     sources_by_tier: Dict[int, List[str]] = defaultdict(list)
     for sid, info in sorted(setup.registry.sources.items()):
         sources_by_tier[info.authority_tier].append(sid)
@@ -324,6 +329,8 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
             except ValueError:
                 skipped.append(f0.fact_id)            # copy not extractable as the same fact: skip, count
                 continue
+        elif cases is not None:
+            case = f0                                 # prebuilt case: ids refer to the base graph, kept by fork()
         else:
             case = eng.make_case(g.get_fact(f0.fact_id), mode=mode, at=at, effective=at, k_inject=k_inject,
                                  inject_sources=inject_sources)
