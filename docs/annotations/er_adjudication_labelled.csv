@@ -1,0 +1,81 @@
+mention_a,mention_b,score,same_entity (y/n),why
+inference-api,managed_inference_resilience_and_fallback_liability_clause_bank,0.6462,n,product/component term vs a document title that mentions it
+hosted-api,rollout_orchestrator_service_hosted_canary_rollouts,0.6243,n,product/component term vs a document title that mentions it
+hosted-api,prd_hosted_canary_rollout_workflow_ga,0.6051,n,product/component term vs a document title that mentions it
+indemnity_liability_for_ephemeral_inference_responses_template,inference-api,0.5821,n,product/component term vs a document title that mentions it
+crestline_slateworks,crestline_systems,0.3289,n,two different company names sharing one word
+edge_telemetry_validation_and_onboarding_playbook_for_enterprise_tenants,telemetry_normalization_and_fidelity_acceptance_playbook_for_enterprise_tenants,0.4006,n,different documents with overlapping words
+inference-api,tideway_shipping_integration_inference_evaluation_kit,0.5902,n,product/component term vs a document title that mentions it
+audit-log,runway_velocity_decision_guardrails_for_sso_saml_and_audit_log_compliance_delive,0.6743,n,product/component term vs a document title that mentions it
+inference-api,rfi_and_negotiation_toolkit_for_dedicated_inference,0.617,n,product/component term vs a document title that mentions it
+hosted-api,postmortem_hosted_api_latency_spike_and_model_fallback_activation,0.5934,n,product/component term vs a document title that mentions it
+risk_thread_notes_soc2_prep_scratch,safeguard_scratch_lab_soc2_prep_fragments,0.3308,n,different documents with overlapping words
+archipelago_retail_intelligence,hexalane_retail_intelligence,0.3549,n,different documents with overlapping words
+gullstone_solar_edge_inference_intake_scratch_notes,inference-api,0.5831,n,product/component term vs a document title that mentions it
+dedicated_tenant_cutover_safety_net_playbook,tenant-dedicated,0.6942,n,product/component term vs a document title that mentions it
+adaptive_on_prem_entitlement_bundles_and_controlled_upgrade_cadence_experiment,on_prem_packaging_commitment_bands_sq_automation_and_upgrade_cadence_experiment,0.3308,n,different documents with overlapping words
+cache-hit,cs_kpi_lexicon_and_operational_workbook_latency_uptime_cost_per_token_cache_hit,0.6133,n,product/component term vs a document title that mentions it
+inference-api,inference-runtime,0.779,n,different components/terms
+inference-api,mixed_priority_cgroup_and_soft_quota_playbook_for_multi_tenant_inference,0.5655,n,product/component term vs a document title that mentions it
+inference-api,pinnacle_azura_inference,0.6775,n,product/component term vs a document title that mentions it
+cold_start_warmup_sequence_specification_for_inference_nodes,inference-api,0.5707,n,product/component term vs a document title that mentions it
+hosted-api,support_sla_policy_by_customer_tier_hosted_dedicated_private_enterprise,0.5734,n,product/component term vs a document title that mentions it
+add_slo_customer_impact_classifier_remediation_workflow_doc_scoring_comms,slo_to_customer_impact_classifier_and_remediation_workflow,0.5255,y,same PRD; one title is the edit-request version
+telemetry-gatekeeper,telemetry_gatekeeper_onboarding_qbr_integration_guide,0.7467,n,product/component term vs a document title that mentions it
+private_deploy_telemetry_and_data_classification_policy,private_deploy_telemetry_integration_contract,0.3624,n,different documents with overlapping words
+copperfield_nimbus_solutions,copperfield_nimbus_solutions_dedicated_sizing_security_notes_gtm_working_doc,0.7273,n,different documents with overlapping words
+api-gateway,sli_specification_api_gateway_smart_routing_tiered_slo_program,0.5993,n,product/component term vs a document title that mentions it
+as-you-go,pay-as-you-go,0.8709,y,truncated form of the same pricing term
+inference-api,nimbus_fleet_onramp_telemetry_edge_inference_call_notes,0.5806,n,product/component term vs a document title that mentions it
+dashboard_spec_hot_route_capacity_protection_hosted_api_dedicated,hosted_api_slos_enterprise_route_tiers_hot_route_capacity_protection,0.3342,n,different documents with overlapping words
+circuit-breaker,optimizer_circuit_breaker_guidance_for_tenant_batch_cache_quant_experiments,0.7137,n,product/component term vs a document title that mentions it
+inference-api,lacerta_inference_engineering,0.6854,n,product/component term vs a document title that mentions it
+latency-sensitive,latency_sensitive_code_patterns_and_defensive_api_contract_guidelines,0.6688,n,product/component term vs a document title that mentions it
+dashboard_spec_hot_route_capacity_protection_hosted_api_dedicated,hosted-api,0.5827,n,product/component term vs a document title that mentions it
+small-seq,small-sequence,0.4397,y,abbreviation of the same term
+acclivity_health_inference_intake_field_diary,inference-api,0.593,n,product/component term vs a document title that mentions it
+ambergrove_saasworks,oliveway_saasworks,0.303,n,different documents with overlapping words
+circuit-breaker,upgrade_rehearsal_and_failover_circuit_breaker_playbook,0.7205,n,product/component term vs a document title that mentions it
+scale-down,step-down,0.3173,n,different components/terms
+dedicated_first_routing_with_hosted_safety_net_and_variant_fallbacks,hosted-api,0.5736,n,product/component term vs a document title that mentions it
+unified_capacity_transition_migration_prd_slo_aligned_consumption_dedicated_migr,unified_capacity_transition_prd_slo_aligned_consumption_and_dedicated_migration,0.6323,y,"same PRD title, one truncated"
+incident-bot,incident_bot_access_audit_logging_config_diff_privileged_telemetry,0.6604,n,product/component term vs a document title that mentions it
+bridgepoint_inference_works,inference-api,0.6582,n,product/component term vs a document title that mentions it
+hosted-api,hosted_streaming_disconnects_questions_on_slo_accounting_client_abort_vs_server_,0.5595,n,product/component term vs a document title that mentions it
+hosted-api,hosted_model_performance_bar_catalog_launch_requirements,0.6074,n,product/component term vs a document title that mentions it
+company_operations_blueprint_access_change_data_procurement_vendor_lifecycle_and,operations_ecosystem_handbook_access_change_data_procurement_and_templates,0.3217,n,different documents with overlapping words
+inference-api,unplanned_routing_to_degraded_inference_variant_during_traffic_surge_causing_ele,0.5548,n,product/component term vs a document title that mentions it
+consumption_telemetry_enrichment_and_cost_attribution_prd,enterprise_telemetry_cost_attribution_connector_playbook,0.3189,n,different documents with overlapping words
+inference-api,interactive_latency_triage_runbook_for_gpu_inference,0.5938,n,product/component term vs a document title that mentions it
+function-calling,tool-calling,0.7797,y,same capability under two names (tool calling is the newer name for function calling)
+edge_shadow_telemetry_contract_for_private_and_dedicated_evaluations,private_deploy_telemetry_integration_contract,0.3286,n,different documents with overlapping words
+congestion_control_and_degradation_orchestration_playbook,consumption_contract_orchestration_playbook,0.3206,n,different documents with overlapping words
+hosted-api,rbac_rollout_runbook_hosted_dedicated_private,0.617,n,product/component term vs a document title that mentions it
+api-gateway,attestation_aware_secrets_gateway_roadmap_and_terraform_notes,0.5977,n,product/component term vs a document title that mentions it
+hosted-api,stream_aware_active_active_failover_playbook_for_hosted_edge_gateways,0.5814,n,product/component term vs a document title that mentions it
+api-gateway,self_serve_gpu_provisioning_gateway_ci_cd_rollback_playbook,0.5834,n,product/component term vs a document title that mentions it
+commercial_narrative_for_inference_resilience,inference-api,0.625,n,product/component term vs a document title that mentions it
+arkwind_enterprise_inference,inference-api,0.6857,n,product/component term vs a document title that mentions it
+inference-api,marketplace_inference_value_casebook_seller_growth_trust_use_cases,0.5757,n,product/component term vs a document title that mentions it
+operator-configurable,tenant-configurable,0.4389,n,different components/terms
+optimization_config_audit_events_safe_apply_rollback,prd_safe_apply_one_click_rollback_for_optimization_configs,0.3618,n,"related feature, but different documents (audit events vs the PRD)"
+inference-api,workload_rhythmifier_continuous_inference_pacing_cache_aware_recommendations,0.5704,n,product/component term vs a document title that mentions it
+fallback_experiment_matrix_cost_penalty_catalog_working_notes,operator_fallback_experiment_matrix_and_cost_penalty_catalog,0.6474,y,working notes of the same catalog
+inference-api,marlowe_agtech_remote_sensor_inference_notes,0.5869,n,product/component term vs a document title that mentions it
+emergency_rollback_serving_runtime_hosted_dedicated,hosted-api,0.6111,n,product/component term vs a document title that mentions it
+billing_dispute_and_chargeback_resolution_playbook,tenant_chargeback_and_internal_billing_reconciliation_playbook,0.3644,n,different documents with overlapping words
+inference-api,slo_ci_gates_and_test_harness_for_inference_rollouts,0.6116,n,product/component term vs a document title that mentions it
+geo_anchor_policy_engine_and_retention_evidence_stream_for_hosted_endpoints,hosted-api,0.567,n,product/component term vs a document title that mentions it
+client_hints_edge_decision_patterns_for_latency_sensitive_requests,latency-sensitive,0.6501,n,product/component term vs a document title that mentions it
+inference-api,platform_brief_saas_gtm_inference_value_metrics_battlecards,0.6139,n,product/component term vs a document title that mentions it
+deal_acceleration_playbook_and_enterprise_messaging_security_faq,enterprise_deal_acceleration_playbook_security_faq_working,0.6873,y,working version of the same playbook
+hosted-api,runtime_lts_slo_and_escalation_expectations_hosted_dedicated_private,0.5825,n,product/component term vs a document title that mentions it
+inference-api,omnichannel_inference_proposal_pocket_brief_technical_pitch,0.6014,n,product/component term vs a document title that mentions it
+hosted-api,hosted_api_slos_enterprise_route_tiers_hot_route_capacity_protection,0.5805,n,product/component term vs a document title that mentions it
+inference-api,inference-gateway,0.7593,n,different components/terms
+inference-api,papertrail_sessionization_inference_gotchas_field_diary,0.5872,n,product/component term vs a document title that mentions it
+inference-api,resilience_fallback_sales_deck_for_critical_inference,0.6087,n,product/component term vs a document title that mentions it
+enterprise_sla_playbook_for_dedicated_inference,inference-api,0.6401,n,product/component term vs a document title that mentions it
+api-gateway,inference-gateway,0.8102,n,different components/terms
+inference-api,inference_telemetry_minimization_and_proof_of_deletion_annex,0.5733,n,product/component term vs a document title that mentions it
+incident-bot,infra-bot,0.3101,n,different components/terms

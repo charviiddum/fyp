@@ -305,3 +305,18 @@ What counts as evidence: R-SAGE − pair-GBM and R-SAGE − edit_focus with CIs 
 `M6-TR-ID+review@B`, and fewer `reviews_to_full_repair`. If M6-TR-ID alone already acts on nearly every stale copy,
 then the reviewer, and therefore the ranker, has no headroom in the combined mode. Report that as it stands: the
 GNN's value is then where fact extraction fails, or where no automatic maintainer is deployed.
+
+# Entity resolution precision on real mentions (model-annotated)
+
+The resolver (threshold 0.3) was scored on 80 accepted ERB merges, using `docs/annotations/er_adjudication_labelled.csv`
+and `scripts/score_er_adjudication.py`. **Precision is 0.088 (Wilson 95% CI 0.043 to 0.170)**.
+- **52 of 80 errors** match a product term with a document title that contains it, for example `inference-api` ↔
+  `interactive_latency_triage_runbook_for_gpu_inference`.
+- **13 pairs** are two different documents with overlapping titles.
+- **Why the benchmark missed it:** the synthetic alias benchmark (F1 0.92) has no such pairs.
+- **Consequence:** SAME_ENTITY edges and the 11 → 16 audit-conflict gain are not reported as results until the
+  resolver is fixed.
+
+**Disclosure:** the labels were assigned by an LLM (Claude), not a human annotator, from the mention strings alone,
+with a reason recorded per pair. The two judgement calls (function-calling/tool-calling: same;
+crestline_slateworks/crestline_systems: different) move precision only within 0.075 to 0.100.
