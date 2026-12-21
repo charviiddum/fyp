@@ -6,7 +6,10 @@ Precision of entity resolution on REAL corpus mentions, from your hand labels.
     python -m scripts.score_er_adjudication data/erb_links/er_adjudication_labelled.csv
 
 Reports precision of the accepted merges with a Wilson 95% interval, precision by score band, and, if the sheet
-has a "suggested" column (pre-filled labels), how many of your labels differ from the suggestions. Report that
+has a "suggested" column (pre-filled labels), how many of your labels differ from the suggestions.
+If the sheet has a "weight" column (stratified sample of scored pairs, the default export), it also reports, for
+each threshold, the estimated number of merges, their precision (stratified bootstrap 95% CI) and the share of the
+true pairs (score >= 0.2) that the threshold keeps. Report that
 count with the precision, so a reader can see the labels are yours.
 """
 from __future__ import annotations
@@ -48,6 +51,8 @@ def score_sheet(path: Path) -> Dict[str, object]:
         raise SystemExit(f"no label column (expected 'same_entity (y/n)' or 'label') in {cols}")
     sug_col = next((c for c in cols if c.lower().startswith("suggested")), None)
     labelled: List[Tuple[float, bool]] = []
+    weighted: List[Tuple[float, bool, float]] = []
+    has_w = "weight" in cols
     unsure = changed = compared = 0
     for r in rows:
         y = _label(r.get(lab_col))
@@ -55,6 +60,8 @@ def score_sheet(path: Path) -> Dict[str, object]:
             unsure += 1
             continue
         labelled.append((float(r.get("score") or "nan"), y))
+        if has_w:
+            weighted.append((labelled[-1][0], y, float(r["weight"])))
         if sug_col:
             s = _label(r.get(sug_col))
             if s is not None:
@@ -72,7 +79,45 @@ def score_sheet(path: Path) -> Dict[str, object]:
     return {"sheet": str(path), "rows": len(rows), "labelled": n, "unsure_or_blank": unsure,
             "precision": round(k / n, 4) if n else None, "wilson95": [round(lo, 4), round(hi, 4)],
             "by_score_band": bands,
+            "by_threshold": by_threshold(weighted) if has_w else None,
             "labels_changed_from_suggestions": {"changed": changed, "compared": compared} if sug_col else None}
+
+
+THRESHOLDS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+
+
+def _wprec(rows, t):
+    num = sum(w for s, y, w in rows if s >= t and y)
+    den = sum(w for s, y, w in rows if s >= t)
+    return num / den if den else float("nan")
+
+
+def by_threshold(rows: List[Tuple[float, bool, float]], reps: int = 2000, seed: int = 0) -> Dict[str, dict]:
+    """Rows are a stratified sample (weight = band size / rows sampled from the band). Estimates per threshold."""
+    import random
+    strata: Dict[float, list] = {}
+    for r in rows:
+        strata.setdefault(r[2], []).append(r)
+    rng = random.Random(seed)
+    boots = {t: [] for t in THRESHOLDS}
+    for _ in range(reps):
+        sample = [rng.choice(g) for g in strata.values() for _ in g]
+        for t in THRESHOLDS:
+            v = _wprec(sample, t)
+            if v == v:
+                boots[t].append(v)
+    true_all = sum(w for s, y, w in rows if y)
+    out = {}
+    for t in THRESHOLDS:
+        p = _wprec(rows, t)
+        b = sorted(boots[t])
+        ci = [round(b[int(0.025 * (len(b) - 1))], 4), round(b[int(0.975 * (len(b) - 1))], 4)] if b else [None, None]
+        kept = sum(w for s, y, w in rows if s >= t and y)
+        out[f"{t:.1f}"] = {"labelled": sum(1 for s, _, _ in rows if s >= t),
+                           "est_merges": round(sum(w for s, _, w in rows if s >= t), 1),
+                           "precision": round(p, 4) if p == p else None, "bootstrap95": ci,
+                           "share_of_true_pairs_kept": round(kept / true_all, 4) if true_all else None}
+    return out
 
 
 def main() -> None:
@@ -85,6 +130,11 @@ def main() -> None:
     print(f"precision of accepted merges: {res['precision']}  Wilson 95% [{res['wilson95'][0]}, {res['wilson95'][1]}]")
     for band, m in res["by_score_band"].items():
         print(f"  score {band}: n={m['n']:3d}  precision {m['precision']:.3f}  [{m['wilson95'][0]:.3f}, {m['wilson95'][1]:.3f}]")
+    if res.get("by_threshold"):
+        print("if the threshold were t (estimated from the stratified sample):")
+        for t, m in res["by_threshold"].items():
+            print(f"  t={t}: ~{m['est_merges']:7.1f} merges  precision {m['precision']}  95% {m['bootstrap95']}  "
+                  f"true pairs kept {m['share_of_true_pairs_kept']}  (labelled {m['labelled']})")
     if res["labels_changed_from_suggestions"]:
         c = res["labels_changed_from_suggestions"]
         print(f"your labels differ from the pre-filled suggestions on {c['changed']} of {c['compared']} pairs")

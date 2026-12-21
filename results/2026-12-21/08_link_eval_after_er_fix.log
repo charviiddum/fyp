@@ -1,0 +1,36 @@
+# Run: re-calibrate (skip trust) and re-run linking with the fixed resolver (PR 11)
+# Commands:
+#   python -m scripts.calibrate_thresholds --cache-from data/erb --skip-trust
+#   python -m scripts.run_link_eval --cache-from data/erb --thresholds data/calibrated_thresholds.yaml --seed 41
+# Machine: charvi's laptop. Pasted: 2026-12-21 13:12 UTC. Code: main 138005a (after git pull in the same paste).
+# Result: calibration chose entity_resolution = 0.8 and NOTHING merged on real mentions (0 pairs to adjudicate).
+# Cause and fix: docs/PHASE2_REVIEW1.md, "Entity resolution: re-calibration merged nothing".
+
+[  71.5s] 5003 docs loaded; calibrating on DEV data only
+[ 158.9s] generators: {'containment_estimator': 0.3, 'anchor': 0.8, 'edit_focus_k': 3, 'containment_edge': 0.3}
+[ 950.3s] entity resolution: {'entity_resolution': 0.8}
+done in 950.3s -> data/calibrated_thresholds.yaml
+{
+ "trust_gate_resolution": 0.345,
+ "num_tol": 0.01,
+ "context_blocking": 0.4,
+ "minhash_duplicate": 0.5,
+ "semantic_duplicate": 0.9,
+ "containment_edge": 0.3,
+ "containment_estimator": 0.3,
+ "anchor": 0.8,
+ "edit_focus_k": 3,
+ "similarity_link": 0.8,
+ "entity_resolution": 0.8
+}
+[   0.4s] 5003 docs; building graph (Phase 1 pipeline) …
+[  71.5s] link eval (verbatim, 150 cases) …
+    recall 0.3489 -> 0.9511  (gain CI95 [0.5322, 0.6711]), planted 0.2867 -> 0.9467, pool 18.1733 -> 19.5267
+[ 212.3s] link eval (paraphrased, 150 cases) …
+    recall 0.3278 -> 0.9622  (gain CI95 [0.5633, 0.7022]), planted 0.2633 -> 0.9533, pool 18.1467 -> 19.56
+[ 592.8s] entity resolution: 1020 mentions -> 1020 entities (0 merged); alias-benchmark F1 {'exact': 0.0, 'normalised': 0.75, 'prior': 0.8526, 'fitted': 0.8626}; 0 pairs exported for adjudication
+[ 611.2s] edges: {'CITES': 0, 'CONTAINS': 62, 'DUPLICATES': 2, 'SAME_ENTITY': 0, 'SIMILAR_TO': 0}  per chunk: {'DUPLICATES': 0.0002, 'CITES': 0.0, 'CONTAINS': 0.0055, 'SIMILAR_TO': 0.0, 'SAME_ENTITY': 0.0}
+[ 611.5s] audit conflicts 11 -> 11 (linked pairs 31, resolved pairs 0)
+done in 611.5s -> data/erb_links/
+$ cat data/erb_links/er_adjudication.csv
+mention_a,mention_b,score,same_entity (y/n)

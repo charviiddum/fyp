@@ -6,7 +6,8 @@ Gold must not come from the resolver (research safeguard, template §4.3). Two s
   1. CONSTRUCTION-DERIVED alias benchmark (this module). Base entity names are taken from the corpus (the subjects
      the extractor found, or a given list) and rewritten into surface variants the way enterprise text varies them:
      case and separator changes, generic heads ('Project X', 'X service'), corporate suffixes, a transposition
-     typo, a dropped hyphen. Every variant's gold cluster is its base. HARD NEGATIVES are added on purpose:
+     typo, a dropped hyphen; plus HARD POSITIVES (abbreviations, truncated titles, a title's draft/working-notes
+     version; see hard_aliases). Every variant's gold cluster is its base. HARD NEGATIVES are added on purpose:
      versioned siblings ('X-v2' vs 'X-v3') and token-sharing siblings — the cases a similarity threshold gets wrong.
      Bases are split by hash into DEV (fit weights / pick threshold) and TEST (report).
   2. A hand-adjudicated sample of resolved ERB pairs (export_adjudication_sample) — precision on real mentions.
@@ -27,8 +28,8 @@ from itertools import combinations
 from pathlib import Path
 from typing import Dict, List, Sequence, Tuple
 
-from p2_estimation.entity_resolver import (EntityResolution, EntityResolver, Mention, candidate_pairs, normalise,
-                                           pairwise_prf, raw_tokens)
+from p2_estimation.entity_resolver import (EntityResolution, EntityResolver, Mention, candidate_pairs, mention_kind,
+                                           normalise, pairwise_prf, raw_tokens)
 
 
 def _typo(tok: str, rng: random.Random) -> str:
@@ -64,9 +65,40 @@ TITLE_FRAMES = (("runbook", "for", "{}", "latency", "triage"), ("{}", "rollout",
 EXTENSIONS = ("runtime", "gateway", "router", "scheduler", "exporter", "broker", "console", "agent")
 
 
+TITLE_STATUS = ("draft", "working_notes", "edit_request", "v_final")
+
+
+def hard_aliases(entity: str, rng: random.Random) -> List[str]:
+    """Hard POSITIVES: surface forms of the same entity that share little surface text.
+      abbreviation      'small-sequence'  -> 'small-seq'      (a long token cut to its first 3-5 letters)
+      truncated title   long_title_with_many_tokens -> its first ~70% of tokens (file-name length limits)
+      status version    'title' -> 'title_working_notes' / 'draft_title' (the same document in another state)
+    Shapes taken from the positive pairs of the real-corpus adjudication, as the hard negatives were taken from its
+    errors. Without them every benchmark positive is an easy variant, the F1 curve is flat from 0.4 to 0.8, and the
+    calibrated threshold (0.8) merged nothing on real mentions, whose true aliases score 0.38 to 0.60."""
+    toks = raw_tokens(entity)
+    out: List[str] = []
+    if not toks:
+        return out
+    if mention_kind(entity) == "title":
+        sep = "_"
+        k = max(3, int(round(len(toks) * 0.7)))
+        if k < len(toks):
+            out.append(sep.join(toks[:k]))
+        st = rng.choice(TITLE_STATUS)
+        out.append(sep.join(toks + [st]) if rng.random() < 0.5 else sep.join([st] + toks))
+    else:
+        long = [i for i, t in enumerate(toks) if len(t) >= 7 and t.isalpha()]
+        if long:
+            i = rng.choice(long)
+            cut = toks[i][:rng.choice((3, 4, 5))]
+            out.append("-".join(t if j != i else cut for j, t in enumerate(toks)))
+    return [o for o in out if o != entity]
+
+
 def build_alias_benchmark(bases: Sequence[str], *, seed: int = 0, n_variants: int = 4,
                           sibling_share: float = 0.3, extension_share: float = 0.3,
-                          title_share: float = 0.3) -> Dict[str, str]:
+                          title_share: float = 0.3, hard_alias_share: float = 0.5) -> Dict[str, str]:
     """mention -> gold entity. Hard negatives, each a separate entity:
       versioned siblings      'X-v2' vs 'X-v3'
       extensions              'X' vs 'X runtime' — a more specific, different component
@@ -90,6 +122,9 @@ def build_alias_benchmark(bases: Sequence[str], *, seed: int = 0, n_variants: in
             gold.setdefault(e, e)
             for v in variants(e, rng, n_variants):
                 gold.setdefault(v, e)
+            if hard_alias_share and rng.random() < hard_alias_share:
+                for v in hard_aliases(e, rng):
+                    gold.setdefault(v, e)
     return gold
 
 
@@ -161,15 +196,32 @@ def run_entity_resolution_eval(bases: Sequence[str], *, seed: int = 0, threshold
             "fitted_weights": [round(float(w), 3) for w in fitted.w] if fitted.fitted else None}
 
 
-def export_adjudication_sample(res: EntityResolution, path: Path, n: int = 100, seed: int = 0) -> int:
-    """Random sample of resolved multi-mention pairs for manual labelling (columns: a, b, score, label)."""
-    pairs = sorted(res.scores.items())
-    pairs = [p for p in pairs if p[0][0] != p[0][1]]
-    random.Random(seed).shuffle(pairs)
+ADJ_BANDS = ((0.9, 1.01), (0.7, 0.9), (0.6, 0.7), (0.5, 0.6), (0.4, 0.5), (0.3, 0.4), (0.2, 0.3))
+
+
+def export_adjudication_sample(res: EntityResolution, path: Path, n: int = 100, seed: int = 0,
+                               threshold: float = 0.5) -> int:
+    """Stratified sample of SCORED candidate pairs (merged or not) for manual labelling.
+
+    Sampling only the accepted merges makes the sheet empty when the threshold is high, and gives precision at one
+    threshold only. Here every score band from 0.2 up gets an equal share of the n rows (fewer if the band is
+    smaller), and each row carries `weight` = band size / rows sampled from the band, so
+    scripts/score_er_adjudication.py can estimate precision and merge count at ANY threshold. `merged` says whether
+    the pair was accepted at the run's threshold."""
+    cands = res.candidates or dict(res.scores)
+    pairs = sorted((k, v) for k, v in cands.items() if k[0] != k[1])
+    rng = random.Random(seed)
+    per = max(1, n // len(ADJ_BANDS))
+    rows = []
+    for lo, hi in ADJ_BANDS:
+        band = [p for p in pairs if lo <= p[1] < hi]
+        rng.shuffle(band)
+        take = band[:per]
+        rows += [(a, b, s_, round(len(band) / len(take), 4), int(s_ >= threshold)) for (a, b), s_ in take]
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["mention_a", "mention_b", "score", "same_entity (y/n)"])
-        for (a, b), s in pairs[:n]:
-            w.writerow([a, b, s, ""])
-    return min(n, len(pairs))
+        w.writerow(["mention_a", "mention_b", "score", "weight", "merged", "same_entity (y/n)"])
+        for r in sorted(rows, key=lambda r: -r[2]):
+            w.writerow([*r, ""])
+    return len(rows)

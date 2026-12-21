@@ -46,3 +46,29 @@ class TestEntityKinds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_hard_aliases_are_positives_of_their_entity():
+    import random
+    from eval.entity_resolution_eval import hard_aliases
+    rng = random.Random(0)
+    assert any(a.startswith("small-seq") and a != "small-sequence" for a in
+               (hard_aliases("small-sequence", random.Random(s))[0] for s in range(5)))
+    t = "unified_capacity_transition_prd_slo_aligned_consumption_migration"
+    al = hard_aliases(t, rng)
+    assert al and all(a != t for a in al)
+    gold = build_alias_benchmark(["small-sequence", t], seed=0, hard_alias_share=1.0)
+    assert sum(1 for v in gold.values() if v == t) >= 3
+
+
+def test_stratified_export_never_empty_and_weighted(tmp_path):
+    import csv
+    from eval.entity_resolution_eval import export_adjudication_sample
+    from p2_estimation.entity_resolver import EntityResolution
+    cands = {(f"a{i}", f"b{i}"): round(0.2 + 0.79 * i / 199, 4) for i in range(200)}
+    res = EntityResolution({}, {}, {}, candidates=cands)          # nothing merged at the run's threshold
+    n = export_adjudication_sample(res, tmp_path / "s.csv", n=70, threshold=0.8)
+    rows = list(csv.DictReader(open(tmp_path / "s.csv")))
+    assert n == len(rows) == 70
+    assert abs(sum(float(r["weight"]) for r in rows) - 200) < 1e-6
+    assert {r["merged"] for r in rows} == {"0", "1"}

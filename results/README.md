@@ -34,6 +34,7 @@ The logs were pasted into the project chat. The exact local commit was not recor
 | [`05_e2e_maintenance.log`](2026-12-21/05_e2e_maintenance.log) | End to end: M6-TR-ID acts on 19.8% of stale copies; +3 reviews → +0.36 vs oracle +0.375; reviews to full repair 4.32 (R-SAGE) vs 6.31 (pair-GBM). |
 | [`06_wixqa.log`](2026-12-21/06_wixqa.log) | WixQA (real Wix Help Center text), seeds 11–15: M6 − M0 +0.88 (0.71, 1.05) FACT_LEVEL, +0.26 (0.13, 0.41) INJECTED. |
 | [`07_er_precision.json`](2026-12-21/07_er_precision.json) | ER precision on 80 real merges, old resolver: 0.088 (Wilson 0.043 to 0.170). Labels in `docs/annotations/er_adjudication_labelled.csv` (LLM-annotated, disclosed). |
+| [`08_link_eval_after_er_fix.log`](2026-12-21/08_link_eval_after_er_fix.log) | Re-calibration after the resolver fix chose ER threshold 0.8 and merged nothing (0 SAME_ENTITY edges, audit conflicts 11 → 11). Linking recall unchanged. Cause and fix in PHASE2_REVIEW1. |
 
 Phase 1 runs (before this folder existed) are summarised in `docs/RESULTS.md`, which `scripts/make_report_tables.py`
 generates from the saved run outputs; those raw outputs are not in the repository.
