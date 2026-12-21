@@ -89,3 +89,55 @@ Fill report Table 5.4 from `data/erb_links/`:
   filtering is needed for those.
 * Link precision against construction gold is a lower bound: a link to a non-gold chunk can be a genuine relation.
 * The alias benchmark tests the variation it generates; real precision needs the adjudicated ERB sample.
+
+## EnterpriseRAG-Bench results (5,003 documents, Phase 1 E1 INJECTED test cases, seed 7, n = 150)
+
+| Setting | Pool recall before | after (Review 1 pool) | gain CI95 | planted-copy recall | pool size |
+|---|---|---|---|---|---|
+| verbatim copies | 0.3317 (= Phase 1) | 0.9161 | +0.51 to +0.66 | 0.25 → 0.90 | 18.2 → 20.3 |
+| reworded copies | 0.3089 | 0.9111 | +0.53 to +0.67 | 0.23 → 0.90 | 18.1 → 20.3 |
+
+Generator ablation, reworded copies (recall of gold chunks by each generator alone):
+**BM25 queried with the edited sentence 0.965**, 3-shingle containment 0.763, sentence-anchor index 0.504.
+
+Reading: the Phase 1 ceiling was caused by querying with the whole changed chunk. Querying with the edited
+sentence ("edit-focused retrieval", `EditFocusEstimator`) is the main generator from now on; containment is
+kept because it yields CONTAINS edges for the graph estimators; the anchor index is an ablation only.
+`recall_after_focus` in the link-eval JSON reports the recommended pool (Phase 1 ∪ containment ∪ edit focus).
+
+Other outputs: 1,020 subject mentions → 958 entities (16 merged; 62 pairs exported for adjudication); alias benchmark
+pairwise F1 exact 0.00 / normalised 0.75 / prior 0.87 / fitted 0.91; link edges CONTAINS 24, SAME_ENTITY 300,
+DUPLICATES 2 (natural cross-document copies are rare in ERB, consistent with the Phase 1 scope note).
+Conflict audit: typed conflicts 11 → 16, **conflict-question recall unchanged at 5/20** — the added candidates do not
+touch the gold documents of the conflicting-information questions (negative result; report it).
+
+# Phase 2 P2-1 / P2-2: provenance and the cross-source benchmark
+
+| File | Purpose |
+|---|---|
+| `config/provenance.yaml` | simulated roles, per-source author mixes (the hidden world; estimators never read it) |
+| `p1_data/provenance.py` | `EditRecord` (PROV-DM-style: artifact, author, role, channel, kind, parent), append-only `ProvenanceLog` with `origin_of`, `copies_of`, `independent_groups`; deterministic `EditGenerator` |
+| `p1_data/cross_source.py` | `CrossSourceGenerator`: copy styles VERBATIM / REWORDED / REFORMATTED / EMBEDDED, attacks UPDATE / CONTRADICT / ADVERSARIAL, gold impacted sets, conflict pairs, lineage, truth value |
+| `eval/cross_source_eval.py` | dev (train docs, VERBATIM + REWORDED) and held-out (test docs, all four styles) cases; recall per attack, per style, per generator; naive vs lineage-aware majority; optional training-example collection |
+| `p2_estimation/graph_dataset.py` | GNN input: chunk graph with typed symmetric adjacency (DUPLICATES, CONTAINS, SIMILAR_TO, SAME_ENTITY, CITES, SIBLING), node features, per-case extensions, `case_view`, `normalized` |
+| `p2_estimation/containment.py` | + `EditFocusEstimator` |
+| `p2_estimation/lgbm_estimator.py` | `FeatureBuilder.build(extra_candidates=…)` (default unchanged); split key handles `xs:` copies |
+| `scripts/run_cross_source.py` | builds the benchmark, evaluates, exports `graph/` and `examples.jsonl` |
+
+Design notes:
+* The Phase 1 pool is computed BEFORE the online linker adds CONTAINS edges to the case graph; otherwise TRACE/PPR
+  would follow the new edges and the "before" number would silently include Phase 2.
+* ADVERSARIAL re-posts the wrong value until more artifacts state it than state the truth, so naive counting favours
+  the poison by construction; the wrong post is a CREATE (a new claim), its re-posts are COPIES of it. Lineage-aware
+  counting then sees one wrong origin against one true origin. This is the premise P2-7 (claim ledger) must exploit;
+  it is true by construction here, so it validates the benchmark, not a method.
+* Held-out styles (REFORMATTED, EMBEDDED) are never used on dev; report the held-out drop.
+
+```bash
+python -m scripts.run_cross_source --cache-from data/erb --cases 100             # dev + held-out, seed 11
+python -m scripts.run_cross_source --cache-from data/erb --cases 100 --seed 41   # second seed set
+```
+
+Synthetic smoke (NOT reportable): UPDATE pool recall dev 0.23 → 1.00, held-out 0.31 → 1.00; containment alone
+finds 0–13% of reworded copies and 44–50% of embedded/reformatted ones, edit focus finds all of them on this corpus.
+Full suite: 252 tests, 1 skipped. CI: `.github/workflows/tests.yml` runs the suite on every push.

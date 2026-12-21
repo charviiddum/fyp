@@ -140,6 +140,9 @@ def run_link_eval(s, n_cases: int, *, at: datetime, seed: int = 7, copy_style: s
             rows.append({
                 "recall_before": len(before & gold) / len(gold),
                 "recall_after": len(after & gold) / len(gold),
+                # recommended configuration after the ERB run: Phase 1 pool ∪ containment ∪ edit-focused BM25
+                "recall_after_focus": len((before | cont | bm_focus) & gold) / len(gold),
+                "pool_after_focus": len(before | cont | bm_focus),
                 "recall_containment_only": len(cont & gold) / len(gold),
                 "recall_anchor_only": len(anchor & gold) / len(gold),
                 "anchor_links": len(anchor),
