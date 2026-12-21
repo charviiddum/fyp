@@ -1,5 +1,7 @@
 # Phase 2 — Review 1 increment: cross-source linking (M3) and entity resolution (M4)
 
+> Every corpus result in this file links to its stored run under [`results/`](../results/README.md).
+
 This increment implements F0 (contracts), M3 (cross-source knowledge linking) and M4 (cross-document entity
 resolution) from the Phase 2 plan, plus the evaluation that produces the "evidence to be produced" list of
 report §4.2 and §4.3. Phase 1 behaviour is unchanged unless a linker is explicitly run.
@@ -92,6 +94,8 @@ Fill report Table 5.4 from `data/erb_links/`:
 
 ## EnterpriseRAG-Bench results (5,003 documents, Phase 1 E1 INJECTED test cases, seed 7, n = 150)
 
+Stored run: [`01_link_eval_handset.log`](../results/2026-12-21/01_link_eval_handset.log) (hand-set thresholds). With learned thresholds: [`04_calibrate_link_maintenance.log`](../results/2026-12-21/04_calibrate_link_maintenance.log) (verbatim 0.35 → 0.95, paraphrased 0.33 → 0.96).
+
 | Setting | Pool recall before | after (Review 1 pool) | gain CI95 | planted-copy recall | pool size |
 |---|---|---|---|---|---|
 | verbatim copies | 0.3317 (= Phase 1) | 0.9161 | +0.51 to +0.66 | 0.25 → 0.90 | 18.2 → 20.3 |
@@ -175,6 +179,8 @@ tables, so re-run them.
 
 ## Results with the learned thresholds (held-out seeds 21–25)
 
+Stored run: [`04_calibrate_link_maintenance.log`](../results/2026-12-21/04_calibrate_link_maintenance.log) (learned thresholds, link eval, maintenance eval).
+
 - **Trust gate:** calibration on DEV seeds 11–12 chose θ = **0.345**, the value Phase 1 had fixed in advance. The gate
   is genuinely learned, not inherited.
 - **Entity resolution:** learned threshold 0.3 (31 merges on ERB). Its precision on real mentions turned out low; see
@@ -185,6 +191,8 @@ tables, so re-run them.
   case query-time filtering (M8) exists for.
 
 # Cross-source benchmark on EnterpriseRAG-Bench (5,003 docs, 100 cases per attack per split, seed 11)
+
+Stored run: [`02_cross_source.log`](../results/2026-12-21/02_cross_source.log).
 
 | Split | Attack | Pool recall before → after | Gain CI95 | Naive majority wrong | Lineage majority wrong |
 |---|---|---|---|---|---|
@@ -241,6 +249,8 @@ python -m scripts.run_gnn_eval --data data/erb_xs --drop-degree --out data/erb_x
 ```
 
 ## GNN results on EnterpriseRAG-Bench (cross-source export, seed 11; train 300 DEV cases, test 288 HELDOUT cases)
+
+Stored run: [`03_gnn_eval.log`](../results/2026-12-21/03_gnn_eval.log).
 
 | Ranker | AP | AP_natural | nDCG@10 | ADVERSARIAL AP |
 |---|---|---|---|---|
@@ -319,6 +329,8 @@ GNN's value is then where fact extraction fails, or where no automatic maintaine
 
 ## End-to-end results (held-out seeds 41–43, 72 exposed cases)
 
+Stored run: [`05_e2e_maintenance.log`](../results/2026-12-21/05_e2e_maintenance.log).
+
 | Finding | Number |
 |---|---|
 | Share of stale copies M6-TR-ID acts on by itself | **19.8%** (CRAG −0.17) |
@@ -346,6 +358,8 @@ How to read it:
   answers than pair-GBM at B ≤ 2, because the top one or two candidates are usually the same for both.
 
 # Entity resolution precision on real mentions (model-annotated)
+
+Stored scores: [`07_er_precision.json`](../results/2026-12-21/07_er_precision.json); labels: `docs/annotations/er_adjudication_labelled.csv`.
 
 The resolver (threshold 0.3) was scored on 80 accepted ERB merges, using `docs/annotations/er_adjudication_labelled.csv`
 and `scripts/score_er_adjudication.py`. **Precision is 0.088 (Wilson 95% CI 0.043 to 0.170)**.

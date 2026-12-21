@@ -41,18 +41,18 @@ All numbers are **paired** comparisons on identical mutation cases (95% bootstra
 
 ### Phase 2 headline results (cross-source maintenance)
 
-Details, commands and caveats: [`docs/PHASE2_REVIEW1.md`](docs/PHASE2_REVIEW1.md) and [`docs/SECOND_CORPUS.md`](docs/SECOND_CORPUS.md). Thresholds are learned on DEV data only (`scripts/calibrate_thresholds.py`).
+Details, commands and caveats: [`docs/PHASE2_REVIEW1.md`](docs/PHASE2_REVIEW1.md) and [`docs/SECOND_CORPUS.md`](docs/SECOND_CORPUS.md). Thresholds are learned on DEV data only (`scripts/calibrate_thresholds.py`). Every number links to its stored run in [`results/`](results/README.md).
 
 | Claim | Result | Evidence |
 |---|---|---|
-| **Cross-source linking finds the stale copies** | UPDATE candidate-pool recall **0.29 → 0.99** on held-out documents (gain CI 0.62 to 0.77) | Cross-source benchmark, 100 cases per attack per split, seed 11; containment alone fails on embedded copies (0.06) |
-| **Lineage stops repost flooding** | naive majority picks the poisoned value **100%** of the time; lineage-aware majority **0%** | ADVERSARIAL cases; lineage is the benchmark's recorded provenance |
-| **Graph structure improves impact ranking** | AP **0.918** (R-SAGE) vs 0.802 (pair-GBM), gain +0.116 (0.093, 0.140); removing all edges costs −0.077 | 288 held-out cases, 3 seeds, paired ablation |
-| **A small review budget closes the gap to the oracle** | M6-TR-ID acts on only 19.8% of stale copies alone; with 3 ranked reviews per change CRAG **+0.36** vs oracle +0.375 (paired +0.53, CI 0.33 to 0.72) | Held-out seeds 41–43, 72 exposed cases |
-| **Graph ranking cuts review effort** | reviews to full repair **4.32** (R-SAGE) vs 6.31 (pair-GBM), 8.31 (edit-focus), 15.69 (TRACE); −2.0 reviews (CI −3.3 to −0.8) | Same run; no answer-quality gain over pair-GBM at B ≤ 2 |
-| **Final system replicates with learned thresholds** | trust gate learned at θ = 0.345; M6-TR-ID FACT_LEVEL **+0.79** (0.61, 0.93) | Held-out seeds 21–25 |
-| **Result replicates on real company text** | WixQA FACT_LEVEL M6 − M0 **+0.97** (0.67, 1.27); INJECTED +0.25 (0.04, 0.50) | Wix Help Center articles, seeds 11–12 |
-| **Entity resolution: not yet validated** | precision on 80 real merges was 0.088; fix merged, re-measurement pending | Labels made by an LLM (Claude), disclosed |
+| **Cross-source linking finds the stale copies** | UPDATE candidate-pool recall **0.29 → 0.99** on held-out documents (gain CI 0.62 to 0.77) | Cross-source benchmark, 100 cases per attack per split, seed 11; containment alone fails on embedded copies (0.06). [run](results/2026-12-21/02_cross_source.log) |
+| **Lineage stops repost flooding** | naive majority picks the poisoned value **100%** of the time; lineage-aware majority **0%** | ADVERSARIAL cases; lineage is the benchmark's recorded provenance. [run](results/2026-12-21/02_cross_source.log) |
+| **Graph structure improves impact ranking** | AP **0.918** (R-SAGE) vs 0.802 (pair-GBM), gain +0.116 (0.093, 0.140); removing all edges costs −0.077 | 288 held-out cases, 3 seeds, paired ablation. [run](results/2026-12-21/03_gnn_eval.log) |
+| **A small review budget closes the gap to the oracle** | M6-TR-ID acts on only 19.8% of stale copies alone; with 3 ranked reviews per change CRAG **+0.36** vs oracle +0.375 (paired +0.53, CI 0.33 to 0.72) | Held-out seeds 41–43, 72 exposed cases. [run](results/2026-12-21/05_e2e_maintenance.log) |
+| **Graph ranking cuts review effort** | reviews to full repair **4.32** (R-SAGE) vs 6.31 (pair-GBM), 8.31 (edit-focus), 15.69 (TRACE); −2.0 reviews (CI −3.3 to −0.8) | Same run; no answer-quality gain over pair-GBM at B ≤ 2. [run](results/2026-12-21/05_e2e_maintenance.log) |
+| **Final system replicates with learned thresholds** | trust gate learned at θ = 0.345; M6-TR-ID FACT_LEVEL **+0.79** (0.61, 0.93) | Held-out seeds 21–25. [run](results/2026-12-21/04_calibrate_link_maintenance.log) |
+| **Result replicates on real company text** | WixQA FACT_LEVEL M6 − M0 **+0.88** (0.71, 1.05), n = 84; INJECTED **+0.26** (0.13, 0.41), n = 69 | Wix Help Center articles, seeds 11–15. [run](results/2026-12-21/06_wixqa.log) |
+| **Entity resolution: not yet validated** | precision on 80 real merges was 0.088; fix merged, re-measurement pending | Labels made by an LLM (Claude), disclosed. [scores](results/2026-12-21/07_er_precision.json) |
 
 ---
 
@@ -91,6 +91,8 @@ python -m scripts.visualize_graph --cache-from data/erb --conflict-cluster 0   #
 ```
 
 **Second corpus** (real company text): WixQA (Wix Help Center, MIT) and the GitLab Handbook with its git history (real value changes, CC BY-SA 4.0). Commands, assumptions and first results: [`docs/SECOND_CORPUS.md`](docs/SECOND_CORPUS.md).
+
+**Storing runs:** `data/` is git-ignored. Save each run's console output with `2>&1 | tee results/$(date +%F)/<name>.log`, then `python -m scripts.collect_results` copies the small summary files from `data/` into `results/<date>/outputs/` with a manifest (git commit, checksums). See [`results/README.md`](results/README.md).
 
 Useful options for `run_maintenance_eval`:
 

@@ -1,0 +1,147 @@
+# Run: second corpus WixQA (real Wix Help Center text): audit + E1 smoke, maintenance eval (5 seeds), native QA
+# Commands:
+#   KGEVO_CORPUS=wixqa python -m scripts.run_erb_audit --from-cache --cache-from data/wixqa --out data/wixqa --e1-cases 100
+#   KGEVO_CORPUS=wixqa python -m scripts.run_maintenance_eval --cache-from data/wixqa --out data/wixqa_eval --seeds 5
+#   KGEVO_CORPUS=wixqa python -m scripts.run_native_qa --cache-from data/wixqa --out data/wixqa_qa
+# Machine: charvi's laptop. Seeds 11-15. Run without --ablations intra_doc_tr, so M6-TR-ID is not in these tables.
+# Pasted: 2026-12-21 12:34 UTC. Code: main at or before 2e95020 (PR 13); exact local commit not recorded.
+# Outputs on the machine: data/wixqa/, data/wixqa_eval/, data/wixqa_qa/
+# Analysis of this run: docs/SECOND_CORPUS.md
+
+loaded cache: 6216 docs, 400 questions
+[  0.1s] building graph, edges, facts, BM25 …
+[ 39.9s] auditing (typed path) …
+stale copies via in-text updates: 0  (-> stale_copies.csv)
+extraction funnel: {'accepted': 250, 'conditional_clause': 350, 'range': 20, 'relative': 22, 'not_normative': 30, 'unit_not_allowed': 214, 'too_far': 35}
+{
+  "documents": 6216,
+  "chunks": 13607,
+  "dated_document_share": 0.0008,
+  "facts": 250,
+  "typed_fact_share": 1.0,
+  "duplicate_candidates": 72475,
+  "duplicate_edges": 9832,
+  "semantic_duplicate_edges": 0,
+  "cite_edges": 486,
+  "conflicts": 7,
+  "supersessions": 0,
+  "conflict_clusters": 3,
+  "largest_cluster_pairs": 4,
+  "conflicts_with_exposure": 0,
+  "kii": 0.0,
+  "intra_document_conflicts_excluded": 14,
+  "cross_doc_dropped_not_same_object": 10,
+  "marked_entities": 2,
+  "precision_mode": true,
+  "whitelist_size": 67,
+  "in_text_updates": 0,
+  "seconds": 40.0,
+  "stale_copies_via_in_text_updates": 0
+}
+conflict-question recall: 0/0
+adjudication sheet: 3 rows -> data/wixqa/adjudication_top100.csv
+week-4 gate: 7 conflicts -> USE INJECTION (report natural + injected)
+[ 40.0s] E1 smoke, FACT_LEVEL, 100 cases …
+  estimator             P      R     F1  PR-AUC  R@|gold|     n
+  B0_NONE           0.000  0.000  0.000   0.000     0.000    66
+  B1_ALL            0.000  1.000  0.000   0.000     0.000    66
+  B2_RANDOM         0.000  0.000  0.000   0.000     0.000    66
+  B3_MINHASH_DUP    0.000  0.000  0.000   0.000     0.000    66
+  B4_BM25           0.148  0.864  0.223   0.528     0.359    66
+  B5_CORET          0.011  0.061  0.018   0.012     0.000    66
+  B7_TRACE          0.459  0.894  0.545   0.637     0.439    66
+  B8_PPR            0.461  0.894  0.548   0.623     0.424    66
+[ 49.3s] E1 smoke, INJECTED, 100 cases …
+  estimator             P      R     F1  PR-AUC  R@|gold|     n
+  B0_NONE           0.000  0.000  0.000   0.000     0.000   100
+  B1_ALL            0.000  1.000  0.000   0.039     0.010   100
+  B2_RANDOM         0.000  0.000  0.000   0.000     0.000   100
+  B3_MINHASH_DUP    0.000  0.000  0.000   0.000     0.000   100
+  B4_BM25           0.095  0.377  0.138   0.237     0.195   100
+  B5_CORET          0.003  0.003  0.003   0.001     0.000   100
+  B7_TRACE          0.096  0.078  0.077   0.057     0.075   100
+  B8_PPR            0.097  0.078  0.077   0.052     0.065   100
+done in 69.7s
+loaded 6216 docs; building graph + facts (embed=none, semantic_links=False) …
+[ 39.5s] links: MinHash 9832, semantic 0, cites 486
+[ 40.6s] FACT_LEVEL seed=11: 30 cases
+[ 75.2s] FACT_LEVEL seed=12: 30 cases
+[109.6s] FACT_LEVEL seed=13: 30 cases
+[144.2s] FACT_LEVEL seed=14: 30 cases
+[178.7s] FACT_LEVEL seed=15: 30 cases
+[213.5s] INJECTED seed=11: 30 cases
+[248.2s] INJECTED seed=12: 30 cases
+[282.4s] INJECTED seed=13: 30 cases
+[316.9s] INJECTED seed=14: 30 cases
+[351.6s] INJECTED seed=15: 30 cases
+
+FACT_LEVEL: 150 cases, 84 exposed; M6 solver {'OPTIMAL': 150}; 0.97s/case
+  memory: 0/279 precedent hits across seeds (0%); signatures [5, 5, 5, 4, 3]
+  [exposed] strategy      correct  stale wrong refused  CRAG (95% CI)        cost  ctx-mix  actions
+            M0               17     63     4       0  -0.60 (-0.76,-0.43)       0.00     45%
+            M1               17     63     4       0  -0.60 (-0.76,-0.43)    6803.50     45%
+            M2               17     63     4       0  -0.60 (-0.76,-0.43)     283.48     45%
+            M3               14     66     4       0  -0.67 (-0.81,-0.50)       0.50     45%
+            M4               17     63     4       0  -0.60 (-0.76,-0.43)      24.97     45%  RE_EMBED:7719
+            M5               29     51     4       0  -0.31 (-0.52,-0.12)       1.89     49%  INVALIDATE:32,RE_EMBED:211,UPDATE:45
+            M6               38      8     6      32  +0.29 (+0.13,+0.44)       3.75     27%  INVALIDATE:354,RE_EMBED:195,UPDATE:45
+            M7               17     63     4       0  -0.60 (-0.76,-0.43)       0.00     45%
+            M8               38      8     6      32  +0.29 (+0.13,+0.44)       3.75     27%  INVALIDATE:354,RE_EMBED:195,UPDATE:45
+            M6-v1            31     10     6      37  +0.18 (+0.02,+0.32)       3.11     19%  INVALIDATE:444,RE_EMBED:150
+            M6-v8            38      8     6      32  +0.29 (+0.13,+0.44)       3.75     27%  INVALIDATE:354,RE_EMBED:195,UPDATE:45
+            M6-ng            38      8     6      32  +0.29 (+0.13,+0.44)       3.87     27%  INVALIDATE:330,RE_EMBED:207,UPDATE:57
+  paired, exposed cases: M6 minus X   (mean CRAG diff, 95% CI, p[M6 not better])
+            vs M0           +0.88  (+0.71,+1.05)  p=0.000   n=84
+            vs M1           +0.88  (+0.71,+1.05)  p=0.000   n=84
+            vs M2           +0.88  (+0.71,+1.05)  p=0.000   n=84
+            vs M3           +0.95  (+0.79,+1.12)  p=0.000   n=84
+            vs M4           +0.88  (+0.71,+1.05)  p=0.000   n=84
+            vs M5           +0.60  (+0.45,+0.75)  p=0.000   n=84
+            vs M6-ng        +0.00  (+0.00,+0.00)  p=1.000   n=84
+            vs M6-v1        +0.11  (+0.04,+0.19)  p=0.001   n=84
+            vs M6-v8        +0.00  (+0.00,+0.00)  p=1.000   n=84
+            vs M7           +0.88  (+0.71,+1.05)  p=0.000   n=84
+            vs M8           +0.00  (+0.00,+0.00)  p=1.000   n=84
+
+INJECTED: 150 cases, 69 exposed; M6 solver {'OPTIMAL': 150}; 0.97s/case
+  memory: 0/95 precedent hits across seeds (0%); signatures [4, 1, 3, 0, 0]
+  [exposed] strategy      correct  stale wrong refused  CRAG (95% CI)        cost  ctx-mix  actions
+            M0               32     21     2      14  +0.13 (-0.07,+0.33)       0.00     36%
+            M1               32     21     2      14  +0.13 (-0.07,+0.33)    6803.50     36%
+            M2               32     21     2      14  +0.13 (-0.07,+0.33)     283.48     36%
+            M3               29     24     2      14  +0.04 (-0.17,+0.25)       0.50     57%
+            M4               32     21     2      14  +0.13 (-0.07,+0.33)      28.25     36%  RE_EMBED:8237
+            M5               33     20     2      14  +0.16 (-0.04,+0.36)       1.15     35%  INVALIDATE:25,RE_EMBED:165,UPDATE:10
+            M6               37      7     3      22  +0.39 (+0.22,+0.55)       1.88     29%  INVALIDATE:120,RE_EMBED:160,UPDATE:10
+            M7               33     20     2      14  +0.16 (-0.04,+0.38)       0.00     36%
+            M8               38      6     3      22  +0.42 (+0.25,+0.58)       1.88     29%  INVALIDATE:120,RE_EMBED:160,UPDATE:10
+            M6-v1            36      7     3      23  +0.38 (+0.20,+0.54)       1.65     29%  INVALIDATE:140,RE_EMBED:150
+            M6-v8            37      7     3      22  +0.39 (+0.22,+0.55)       1.88     29%  INVALIDATE:120,RE_EMBED:160,UPDATE:10
+            M6-ng            37      7     3      22  +0.39 (+0.22,+0.55)       1.91     29%  INVALIDATE:114,RE_EMBED:163,UPDATE:13
+  paired, exposed cases: M6 minus X   (mean CRAG diff, 95% CI, p[M6 not better])
+            vs M0           +0.26  (+0.13,+0.41)  p=0.000   n=69
+            vs M1           +0.26  (+0.13,+0.41)  p=0.000   n=69
+            vs M2           +0.26  (+0.13,+0.41)  p=0.000   n=69
+            vs M3           +0.35  (+0.19,+0.52)  p=0.000   n=69
+            vs M4           +0.26  (+0.13,+0.41)  p=0.000   n=69
+            vs M5           +0.23  (+0.12,+0.36)  p=0.000   n=69
+            vs M6-ng        +0.00  (+0.00,+0.00)  p=1.000   n=69
+            vs M6-v1        +0.01  (+0.00,+0.04)  p=0.362   n=69
+            vs M6-v8        +0.00  (+0.00,+0.00)  p=1.000   n=69
+            vs M7           +0.23  (+0.09,+0.39)  p=0.001   n=69
+            vs M8           -0.03  (-0.09,+0.00)  p=1.000   n=69
+
+efficacy from 210 single-action interventions:
+   CHUNK|INVALIDATE   eff=0.37  95% CI (0.30,0.43)  n=122
+   CHUNK|UPDATE       eff=0.81  95% CI (0.73,0.89)  n=88
+wrote records.csv, summary.json, pareto.csv, efficacy.json to data/wixqa_eval/  (390.5s)
+[ 39.8s] 191 evaluation-split questions; types {'expertwritten': 98, 'simulated': 93}
+          types scored as 'refusal is correct': none
+
+baseline RAG (BM25 top-5, reader=none)
+                                   n  doc_hit  doc_recall  ctx_fact_recall       em       f1  ans_fact_recall  refusal_rate
+  all                            191    0.471       0.437                -        -        -                -             -
+  expertwritten                   98    0.541       0.505                -        -        -                -             -
+  simulated                       93    0.398       0.366                -        -        -                -             -
+
+wrote data/wixqa_qa/native_qa.json  (41.7s)

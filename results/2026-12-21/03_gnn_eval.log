@@ -1,0 +1,43 @@
+# Run: GNN impact rankers (SGC, R-SAGE) vs baselines, with paired edge-type ablation
+# Command: python -m scripts.run_gnn_eval --data data/erb_xs --ablate
+# Machine: charvi's laptop. Input: the export from 02_cross_source.log. Train = 300 DEV cases, test = 288 HELDOUT cases.
+# Pasted: 2026-12-21 11:10 UTC. Code: main at or before 87c15ab (PR 6; paired ablation is from PR 5); exact local commit not recorded.
+# Outputs on the machine: data/erb_xs/gnn_results.json
+
+python -m scripts.run_gnn_eval --data data/erb_xs --ablate
+[   0.2s] 22507 nodes, 600 cases, edges {'DUPLICATES': 2, 'CONTAINS': 10, 'SIMILAR_TO': 0, 'SAME_ENTITY': 300, 'CITES': 504, 'SIBLING': 50137}
+[  21.9s] prepared: 300 dev / 288 held-out cases (mean pool 21.5, positive rate 0.183)
+[ 143.5s] trained (R-SAGE stopped at epochs [15, 13, 12])
+[ 149.1s] R-SAGE AP per seed [0.9114, 0.9147, 0.9187] (sd 0.003); the reported R-SAGE averages the seeds' scores
+[ 349.6s] ablation -DUPLICATES: {'SGC': {'AP': 0.8631, 'AP_natural': 0.9015, 'delta_AP': 0.0006, 'delta_AP_natural': -0.0008}, 'R-SAGE': {'AP': 0.9186, 'AP_natural': 0.9101, 'delta_AP': 0.0007, 'delta_AP_natural': 0.0043}}
+[ 543.3s] ablation -CONTAINS: {'SGC': {'AP': 0.8629, 'AP_natural': 0.8325, 'delta_AP': 0.0004, 'delta_AP_natural': -0.0698}, 'R-SAGE': {'AP': 0.8553, 'AP_natural': 0.8507, 'delta_AP': -0.0626, 'delta_AP_natural': -0.0551}}
+[ 756.4s] ablation -SAME_ENTITY: {'SGC': {'AP': 0.8638, 'AP_natural': 0.9051, 'delta_AP': 0.0013, 'delta_AP_natural': 0.0028}, 'R-SAGE': {'AP': 0.9223, 'AP_natural': 0.9215, 'delta_AP': 0.0044, 'delta_AP_natural': 0.0157}}
+[ 941.0s] ablation -CITES: {'SGC': {'AP': 0.8629, 'AP_natural': 0.9049, 'delta_AP': 0.0004, 'delta_AP_natural': 0.0026}, 'R-SAGE': {'AP': 0.9255, 'AP_natural': 0.9248, 'delta_AP': 0.0076, 'delta_AP_natural': 0.019}}
+[ 995.7s] ablation -SIBLING: {'SGC': {'AP': 0.8598, 'AP_natural': 0.8871, 'delta_AP': -0.0027, 'delta_AP_natural': -0.0152}, 'R-SAGE': {'AP': 0.9149, 'AP_natural': 0.9127, 'delta_AP': -0.003, 'delta_AP_natural': 0.0069}}
+[1038.3s] ablation -ALL (no edges: node + pair features only): {'SGC': {'AP': 0.877, 'AP_natural': 0.8641, 'delta_AP': 0.0145, 'delta_AP_natural': -0.0382}, 'R-SAGE': {'AP': 0.8414, 'AP_natural': 0.8524, 'delta_AP': -0.0765, 'delta_AP_natural': -0.0534}}
+HELDOUT ranking of the candidate pool (train = DEV):
+  ranker                  AP  nDCG@10  R-prec  AP_nat   ADVERSARIAL   CONTRADICT       UPDATE
+  edit_focus          0.6120   0.6603  0.5138  0.7312        0.4355       0.4388       0.9406
+  bm25                0.4997   0.5533  0.3830  0.8412        0.3992       0.8970       0.2207
+  trace               0.5034   0.5486  0.3888  0.4906        0.4118       0.4940       0.5983
+  containment         0.5004   0.5590  0.3744  0.5042        0.3687       0.4354       0.6854
+  ppr                 0.5021   0.5473  0.3876  0.4906        0.4118       0.4900       0.5983
+  planted-probe       0.7626   0.8172  0.6997  0.2075        0.4896       0.8395       0.9470
+  pair-LR             0.7649   0.8465  0.6530  0.8336        0.5558       0.8231       0.9067
+  pair-GBM            0.8024   0.8562  0.7198  0.7933        0.6382       0.8347       0.9264
+  SGC (graph only)    0.8076   0.8656  0.7227  0.8716        0.6324       0.8907       0.8941
+  SGC                 0.8625   0.9117  0.7964  0.9023        0.7025       0.9281       0.9512
+  R-SAGE              0.9179   0.9508  0.8733  0.9058        0.7975       0.9670       0.9851
+  SGC - pair-GBM (AP)                      +0.0601  CI95 [+0.0373, +0.0845]
+  SGC - pair-GBM (AP_natural)              +0.1090  CI95 [+0.0696, +0.1464]
+  SGC - pair-LR (AP)                       +0.0976  CI95 [+0.0732, +0.1221]
+  SGC - pair-LR (AP_natural)               +0.0687  CI95 [+0.0323, +0.1038]
+  SGC - edit_focus (AP)                    +0.2505  CI95 [+0.2202, +0.2825]
+  SGC - edit_focus (AP_natural)            +0.1711  CI95 [+0.1261, +0.2182]
+  R-SAGE - pair-GBM (AP)                   +0.1155  CI95 [+0.0932, +0.1396]
+  R-SAGE - pair-GBM (AP_natural)           +0.1125  CI95 [+0.0724, +0.1513]
+  R-SAGE - pair-LR (AP)                    +0.1531  CI95 [+0.1285, +0.1781]
+  R-SAGE - pair-LR (AP_natural)            +0.0722  CI95 [+0.0387, +0.1042]
+  R-SAGE - edit_focus (AP)                 +0.3060  CI95 [+0.2775, +0.3355]
+  R-SAGE - edit_focus (AP_natural)         +0.1746  CI95 [+0.1282, +0.2220]
+done in 1038.3s -> data/erb_xs/gnn_results.json

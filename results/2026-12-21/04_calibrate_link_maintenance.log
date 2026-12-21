@@ -1,0 +1,119 @@
+# Run: learn thresholds on DEV, then link eval and held-out maintenance eval with the learned thresholds
+# Commands (the paste begins mid-command; the start below is reconstructed from docs/PHASE2_REVIEW1.md, the tail
+# "...ns intra_doc_tr" is what was pasted):
+#   python -m scripts.calibrate_thresholds --cache-from data/erb
+#   python -m scripts.run_link_eval --cache-from data/erb --thresholds data/calibrated_thresholds.yaml
+#   python -m scripts.run_maintenance_eval --thresholds data/calibrated_thresholds.yaml --seed-start 21 --seeds 5 ... --ablations intra_doc_tr
+# Machine: charvi's laptop, ERB 5,003-doc cached subset. Held-out seeds 21-25 (calibration used DEV only).
+# Pasted: 2026-12-21 11:36 UTC. Code: main at or before f21d4c6 (includes the ER calibration fix, PR 6; NOT the
+# resolver fix of PR 11, so the entity-resolution numbers here are from the old resolver).
+# Outputs on the machine: data/calibrated_thresholds.yaml, data/erb_links/, data/erb_eval/
+
+...ns intra_doc_tr
+[  71.1s] 5003 docs loaded; calibrating on DEV data only
+[ 154.9s] generators: {'containment_estimator': 0.3, 'anchor': 0.8, 'edit_focus_k': 3, 'containment_edge': 0.3}
+[ 737.1s] entity resolution: {'entity_resolution': 0.3}
+done in 737.1s -> data/calibrated_thresholds.yaml
+{
+ "trust_gate_resolution": 0.345,
+ "num_tol": 0.01,
+ "context_blocking": 0.4,
+ "minhash_duplicate": 0.5,
+ "semantic_duplicate": 0.9,
+ "containment_edge": 0.3,
+ "containment_estimator": 0.3,
+ "anchor": 0.8,
+ "edit_focus_k": 3,
+ "similarity_link": 0.8,
+ "entity_resolution": 0.3
+}
+[   0.4s] 5003 docs; building graph (Phase 1 pipeline) …
+[  71.6s] link eval (verbatim, 150 cases) …
+    recall 0.3489 -> 0.9511  (gain CI95 [0.5322, 0.6711]), planted 0.2867 -> 0.9467, pool 18.1733 -> 19.5267
+[ 212.4s] link eval (paraphrased, 150 cases) …
+    recall 0.3278 -> 0.9622  (gain CI95 [0.5633, 0.7022]), planted 0.2633 -> 0.9533, pool 18.1467 -> 19.56
+[ 538.0s] entity resolution: 1020 mentions -> 941 entities (31 merged); alias-benchmark F1 {'exact': 0.0, 'normalised': 0.748, 'prior': 0.9221, 'fitted': 0.7994}; 80 pairs exported for adjudication
+[ 556.5s] edges: {'CITES': 0, 'CONTAINS': 62, 'DUPLICATES': 2, 'SAME_ENTITY': 315, 'SIMILAR_TO': 0}  per chunk: {'DUPLICATES': 0.0002, 'CITES': 0.0, 'CONTAINS': 0.0055, 'SIMILAR_TO': 0.0, 'SAME_ENTITY': 0.028}
+[ 556.9s] audit conflicts 11 -> 16 (linked pairs 31, resolved pairs 396)
+done in 556.9s -> data/erb_links/
+loaded 5003 docs; building graph + facts (embed=none, semantic_links=False) …
+[ 71.0s] links: MinHash 2, semantic 0, cites 100
+[ 73.6s] FACT_LEVEL seed=21: 30 cases
+[144.0s] FACT_LEVEL seed=22: 30 cases
+[215.3s] FACT_LEVEL seed=23: 30 cases
+[283.6s] FACT_LEVEL seed=24: 30 cases
+[353.8s] FACT_LEVEL seed=25: 30 cases
+[423.2s] INJECTED seed=21: 30 cases
+[489.3s] INJECTED seed=22: 30 cases
+[564.0s] INJECTED seed=23: 30 cases
+[639.3s] INJECTED seed=24: 30 cases
+[716.3s] INJECTED seed=25: 30 cases
+
+FACT_LEVEL: 150 cases, 57 exposed; M6 solver {'OPTIMAL': 150}; 1.97s/case
+  memory: 0/362 precedent hits across seeds (0%); signatures [3, 2, 2, 0, 2]
+  [exposed] strategy      correct  stale wrong refused  CRAG (95% CI)        cost  ctx-mix  actions
+            M0                9     43     5       0  -0.68 (-0.86,-0.47)       0.00     44%
+            M1                9     43     5       0  -0.68 (-0.86,-0.47)   11253.50     44%
+            M2                9     43     5       0  -0.68 (-0.86,-0.47)     468.90     44%
+            M3                9     43     5       0  -0.68 (-0.86,-0.47)       0.50     44%
+            M4                9     43     5       0  -0.68 (-0.86,-0.47)      25.69     44%  RE_EMBED:11029
+            M5                9     40     7       1  -0.67 (-0.86,-0.46)       0.58     44%  INVALIDATE:10,RE_EMBED:160
+            M6               21      1    11      24  +0.16 (-0.04,+0.35)       2.32      9%  INVALIDATE:338,RE_EMBED:150
+            M7                7     41     9       0  -0.75 (-0.89,-0.58)       0.00     44%
+            M8               20      1    12      24  +0.12 (-0.07,+0.32)       2.32      9%  INVALIDATE:338,RE_EMBED:150
+            M6-v1            21      1    11      24  +0.16 (-0.04,+0.35)       2.32      9%  INVALIDATE:338,RE_EMBED:150
+            M6-v8            21      1    11      24  +0.16 (-0.04,+0.35)       2.32      9%  INVALIDATE:338,RE_EMBED:150
+            M6-ng            24      1     9      23  +0.25 (+0.05,+0.44)       2.42      9%  INVALIDATE:320,RE_EMBED:159,UPDATE:9
+            M6-TR-ID         51      1     5       0  +0.79 (+0.61,+0.93)       4.74     14%  INVALIDATE:2,RE_EMBED:318,UPDATE:168
+            M6-tr@0.34       20      2    11      24  +0.12 (-0.07,+0.32)       2.31      7%  INVALIDATE:340,RE_EMBED:148
+  paired, exposed cases: M6 minus X   (mean CRAG diff, 95% CI, p[M6 not better])
+            vs M0           +0.84  (+0.65,+1.04)  p=0.000   n=57
+            vs M1           +0.84  (+0.65,+1.04)  p=0.000   n=57
+            vs M2           +0.84  (+0.65,+1.04)  p=0.000   n=57
+            vs M3           +0.84  (+0.65,+1.04)  p=0.000   n=57
+            vs M4           +0.84  (+0.65,+1.04)  p=0.000   n=57
+            vs M5           +0.82  (+0.63,+1.02)  p=0.000   n=57
+            vs M6-TR-ID     -0.63  (-0.84,-0.44)  p=1.000   n=57
+            vs M6-ng        -0.09  (-0.19,+0.00)  p=1.000   n=57
+            vs M6-tr@0.34   +0.04  (+0.00,+0.11)  p=0.366   n=57
+            vs M6-v1        +0.00  (+0.00,+0.00)  p=1.000   n=57
+            vs M6-v8        +0.00  (+0.00,+0.00)  p=1.000   n=57
+            vs M7           +0.91  (+0.72,+1.11)  p=0.000   n=57
+            vs M8           +0.04  (-0.07,+0.18)  p=0.385   n=57
+
+INJECTED: 150 cases, 71 exposed; M6 solver {'OPTIMAL': 150}; 2.09s/case
+  memory: 0/186 precedent hits across seeds (0%); signatures [9, 0, 3, 0, 0]
+  [exposed] strategy      correct  stale wrong refused  CRAG (95% CI)        cost  ctx-mix  actions
+            M0                9     51     5       6  -0.66 (-0.82,-0.49)       0.00     39%
+            M1                9     51     5       6  -0.66 (-0.82,-0.49)   11253.50     39%
+            M2                9     51     5       6  -0.66 (-0.82,-0.49)     468.90     39%
+            M3                8     52     5       6  -0.69 (-0.83,-0.52)       0.50     44%
+            M4                9     51     5       6  -0.66 (-0.82,-0.49)      33.09     39%  RE_EMBED:9403
+            M5               13     46     5       7  -0.54 (-0.72,-0.34)       0.75     38%  INVALIDATE:12,RE_EMBED:162
+            M6               16     42     3      10  -0.41 (-0.59,-0.21)       1.45     32%  INVALIDATE:140,RE_EMBED:150
+            M7               27     30     8       6  -0.15 (-0.37,+0.06)       0.00     39%
+            M8               32     21     8      10  +0.04 (-0.17,+0.24)       1.45     32%  INVALIDATE:140,RE_EMBED:150
+            M6-v1            16     42     3      10  -0.41 (-0.59,-0.21)       1.45     32%  INVALIDATE:140,RE_EMBED:150
+            M6-v8            16     42     3      10  -0.41 (-0.59,-0.21)       1.45     32%  INVALIDATE:140,RE_EMBED:150
+            M6-ng            16     42     3      10  -0.41 (-0.59,-0.21)       1.48     32%  INVALIDATE:138,RE_EMBED:151,UPDATE:1
+            M6-TR-ID         22     39     3       7  -0.28 (-0.48,-0.07)       2.40     39%  INVALIDATE:26,RE_EMBED:206,UPDATE:57
+            M6-tr@0.34       14     43     4      10  -0.46 (-0.65,-0.27)       1.45     31%  INVALIDATE:142,RE_EMBED:144
+  paired, exposed cases: M6 minus X   (mean CRAG diff, 95% CI, p[M6 not better])
+            vs M0           +0.25  (+0.11,+0.41)  p=0.000   n=71
+            vs M1           +0.25  (+0.11,+0.41)  p=0.000   n=71
+            vs M2           +0.25  (+0.11,+0.41)  p=0.000   n=71
+            vs M3           +0.28  (+0.14,+0.44)  p=0.000   n=71
+            vs M4           +0.25  (+0.11,+0.41)  p=0.000   n=71
+            vs M5           +0.13  (+0.04,+0.24)  p=0.003   n=71
+            vs M6-TR-ID     -0.13  (-0.25,+0.00)  p=0.986   n=71
+            vs M6-ng        +0.00  (+0.00,+0.00)  p=1.000   n=71
+            vs M6-tr@0.34   +0.06  (+0.00,+0.14)  p=0.132   n=71
+            vs M6-v1        +0.00  (+0.00,+0.00)  p=1.000   n=71
+            vs M6-v8        +0.00  (+0.00,+0.00)  p=1.000   n=71
+            vs M7           -0.25  (-0.51,+0.00)  p=0.979   n=71
+            vs M8           -0.45  (-0.65,-0.25)  p=1.000   n=71
+
+efficacy from 207 single-action interventions:
+   CHUNK|INVALIDATE   eff=0.37  95% CI (0.30,0.44)  n=131
+   CHUNK|UPDATE       eff=0.75  95% CI (0.66,0.84)  n=76
+wrote records.csv, summary.json, pareto.csv, efficacy.json to data/erb_eval/  (798.0s)

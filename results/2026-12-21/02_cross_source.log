@@ -1,0 +1,22 @@
+# Run: cross-source benchmark (100 cases x 3 attacks x 2 splits, seed 11) + GNN dataset export
+# Command: python -m scripts.run_cross_source --cache-from data/erb --cases 100
+# Machine: charvi's laptop, ERB 5,003-doc cached subset. Hand-set thresholds (config/thresholds.yaml).
+# Pasted: 2026-12-21 10:23 UTC. Code: main at or before ce95034 (PR 3); exact local commit not recorded.
+# Outputs on the machine: data/erb_xs/ (GNN dataset used by 03_gnn_eval.log and 06_e2e_maintenance.log)
+
+python -m scripts.run_cross_source --cache-from data/erb --cases 100
+[   0.6s] 5003 docs; building graph (Phase 1 pipeline) …
+[  72.0s] cross-source benchmark: 100 cases × 3 attacks × 2 splits …
+  dev: 300 cases
+    UPDATE       recall 0.2832 -> 1.0  CI95 [0.6433, 0.7893]  naive-majority-wrong None  lineage-majority-wrong None
+    CONTRADICT   recall 0.9865 -> 0.9865  CI95 [0.0, 0.0]  naive-majority-wrong 0.0  lineage-majority-wrong 0.0
+    ADVERSARIAL  recall 0.983 -> 0.983  CI95 [0.0, 0.0]  naive-majority-wrong 1.0  lineage-majority-wrong 0.0
+    by generator/style: {'anchor/REWORDED': 0.526, 'anchor/VERBATIM': 0.4932, 'containment/REWORDED': 0.8701, 'containment/VERBATIM': 0.8151, 'edit_focus/REWORDED': 1.0, 'edit_focus/VERBATIM': 1.0}
+  heldout: 300 cases
+    UPDATE       recall 0.293 -> 0.9908  CI95 [0.622, 0.7678]  naive-majority-wrong None  lineage-majority-wrong None
+    CONTRADICT   recall 0.8835 -> 0.8835  CI95 [0.0, 0.0]  naive-majority-wrong 0.0  lineage-majority-wrong 0.0
+    ADVERSARIAL  recall 0.8948 -> 0.8948  CI95 [0.0, 0.0]  naive-majority-wrong 1.0  lineage-majority-wrong 0.0
+    by generator/style: {'anchor/EMBEDDED': 0.5444, 'anchor/REFORMATTED': 0.4857, 'anchor/REWORDED': 0.53, 'anchor/VERBATIM': 0.52, 'containment/EMBEDDED': 0.0556, 'containment/REFORMATTED': 0.8, 'containment/REWORDED': 0.77, 'containment/VERBATIM': 0.84, 'edit_focus/EMBEDDED': 0.9889, 'edit_focus/REFORMATTED': 0.9429, 'edit_focus/REWORDED': 1.0, 'edit_focus/VERBATIM': 1.0}
+[ 679.7s] linking the base graph and exporting the GNN dataset …
+    nodes 22507, features 269, edges {'DUPLICATES': 2, 'CONTAINS': 10, 'SIMILAR_TO': 0, 'SAME_ENTITY': 300, 'CITES': 504, 'SIBLING': 50137}, examples 600
+done in 740.4s -> data/erb_xs/
