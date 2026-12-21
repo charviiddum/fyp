@@ -130,17 +130,23 @@ def calibrate_entity_resolution(s, seed: int) -> Tuple[Dict[str, object], Dict[s
     X = [(ms[i], ms[j]) for i, j in sorted(pairs)]
     y = [int(gold[a.text] == gold[b.text]) for a, b in X]
     grid = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
-    fitted = EntityResolver().fit(X, y)
-    f1 = []
+    # Calibrate the model that is DEPLOYED: run_link_eval / run_cross_source build EntityResolver(threshold) with
+    # the prior weights, so the threshold must be chosen for those weights. (Choosing it for weights refit on these
+    # same pairs gave 0.9, which merged nothing on real mentions.) The fitted curve is kept for reference only.
+    deployed, fitted = EntityResolver(), EntityResolver().fit(X, y)
+    f1, f1_fit = [], []
     for t in grid:
-        fitted.threshold = t
-        f1.append(pairwise_prf(fitted.resolve(ms), gold)["f1"])
+        deployed.threshold = fitted.threshold = t
+        f1.append(round(pairwise_prf(deployed.resolve(ms), gold)["f1"], 4))
+        f1_fit.append(round(pairwise_prf(fitted.resolve(ms), gold)["f1"], 4))
     best = max(f1)
-    i = min((j for j, v in enumerate(f1) if v == best), key=lambda j: abs(grid[j] - 0.5))
+    i = min((j for j, v in enumerate(f1) if v >= best - 1e-9), key=lambda j: abs(grid[j] - 0.5))
     return ({"entity_resolution": grid[i]},
             {"entity_resolution": {"how": "calibrated", "data": f"alias benchmark DEV entities ({len(dev_b)}), seed {seed}",
-                                   "objective": "max DEV pairwise F1 (weights fitted on the same DEV pairs)",
+                                   "objective": "max DEV pairwise F1 of the deployed resolver (prior weights); "
+                                                "ties -> nearest 0.5",
                                    "grid": grid, "f1": f1, "chosen": grid[i],
+                                   "reference_f1_if_weights_refit": f1_fit,
                                    "fitted_weights": [round(float(w), 4) for w in fitted.w],
                                    "fitted_bias": round(float(fitted.b), 4)}})
 
