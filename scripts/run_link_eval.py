@@ -13,7 +13,7 @@ Writes to --out (default data/erb_links/):
     entity_resolution.json       alias benchmark (dev/test split) + resolution of the corpus's own subjects
     conflict_audit.json          typed audit before/after adding linked + resolved candidate pairs,
                                  with conflict-question recall (independent ERB gold)
-    er_adjudication.csv          100 resolved pairs to label by hand (precision on real mentions)
+    er_adjudication.csv          ~100 scored pairs, stratified by score band, to label by hand (precision vs threshold)
 
 Freeze thresholds on DEV seeds (default --seed 7) before running held-out seeds (e.g. --seed 41).
 """
@@ -128,7 +128,7 @@ def main() -> None:
                     "examples": dict(list(res.multi_mention_entities().items())[:20]),
                     "blocking": asdict(res.blocking)}
     (out / "entity_resolution.json").write_text(json.dumps(er, indent=2))
-    n_adj = export_adjudication_sample(res, out / "er_adjudication.csv")
+    n_adj = export_adjudication_sample(res, out / "er_adjudication.csv", threshold=a.er_threshold)
     print(f"[{time.time() - t0:6.1f}s] entity resolution: {len(ments)} mentions -> {len(res.members)} entities "
           f"({len(res.multi_mention_entities())} merged); alias-benchmark F1 "
           f"{ {k: v['f1'] for k, v in er['systems'].items()} }; {n_adj} pairs exported for adjudication")

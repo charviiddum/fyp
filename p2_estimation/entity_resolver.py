@@ -207,6 +207,7 @@ class EntityResolution:
     members: Dict[str, List[str]]                # entity id -> mention texts
     scores: Dict[Tuple[str, str], float] = field(default_factory=dict)   # accepted pairs
     blocking: BlockingStats = field(default_factory=BlockingStats)
+    candidates: Dict[Tuple[str, str], float] = field(default_factory=dict)  # every scored pair >= record_floor
 
     def resolve(self, subject: str) -> str:
         return self.entity_of.get(subject, subject)
@@ -231,8 +232,10 @@ class _UF:
 
 class EntityResolver:
     def __init__(self, threshold: float = 0.5, *, weights: Optional[np.ndarray] = None, bias: float = DEFAULT_BIAS,
-                 embed: Optional[Callable[[str], np.ndarray]] = None, max_block: int = 200):
+                 embed: Optional[Callable[[str], np.ndarray]] = None, max_block: int = 200,
+                 record_floor: float = 0.2):
         self.threshold = threshold
+        self.record_floor = record_floor      # scored pairs at or above this are kept for adjudication sampling
         self.w = np.array(DEFAULT_WEIGHTS if weights is None else weights, dtype=np.float64)
         self.b = bias
         self.embed = embed
@@ -270,10 +273,13 @@ class EntityResolver:
         idf = token_idf(mentions)
         kind = [mention_kind(m.text) for m in mentions]
         scored = []
+        candidates: Dict[Tuple[str, str], float] = {}
         for i, j in pairs:
             if kind[i] != kind[j] and mentions[i].norm != mentions[j].norm:
                 continue                                 # a term and a document title are never one entity
             s = self.score(mentions[i], mentions[j], idf)
+            if s >= self.record_floor:
+                candidates[(mentions[i].text, mentions[j].text)] = round(s, 4)
             if s >= self.threshold:
                 scored.append((s, i, j))
         uf = _UF(len(mentions))
@@ -306,7 +312,7 @@ class EntityResolver:
             canonical[eid], members[eid] = mentions[best].text, texts
             for t in texts:
                 entity_of[t] = eid
-        return EntityResolution(entity_of, canonical, members, accepted, bs)
+        return EntityResolution(entity_of, canonical, members, accepted, bs, candidates)
 
 
 def resolve_facts(facts: Sequence[Fact], resolver: Optional[EntityResolver] = None) -> EntityResolution:

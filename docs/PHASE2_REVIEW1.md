@@ -399,3 +399,36 @@ re-calibrated threshold, then label the new `er_adjudication.csv`, to get the re
 **Status (21 Dec 2026):** the fix is merged (PR 11). The reportable precision is pending: re-calibrate, re-run
 `run_link_eval`, and label the new `er_adjudication.csv` the same way (LLM-annotated, disclosed). Until then, report
 SAME_ENTITY edges and entity-resolution-based conflict gains as unvalidated.
+
+## Entity resolution: re-calibration merged nothing (21 Dec 2026)
+
+Stored run: [`08_link_eval_after_er_fix.log`](../results/2026-12-21/08_link_eval_after_er_fix.log). After the fix,
+calibration chose threshold **0.8**, and the resolver then merged **none** of the 1,020 real mentions, so the sheet was empty.
+
+**Cause.** Every positive in the synthetic alias benchmark was an easy surface variant (case, separators,
+'Project X', a typo), and those score above 0.8. The fix added hard *negatives* but no hard *positives*, so the
+benchmark's F1 curve was flat from 0.5 to 0.8 and peaked at 0.8. Real aliases look different: the 7 true pairs in
+the labelled sheet (abbreviations such as small-seq / small-sequence, truncated titles, a document's working-notes
+version) score **0.38 to 0.60** with the deployed weights. A threshold of 0.8 removes all of them. This is the same
+failure as the earlier 0.9 bug: the threshold was learned on data unlike the corpus.
+
+**Fix (no tuning on the 80 labels):**
+1. **Hard positives in the benchmark** (`hard_aliases`): an abbreviated long token, a title truncated to about 70% of
+   its tokens, and a title's draft / working-notes / edit-request version. These are generic shapes, taken from the
+   positive pairs of the adjudication in the same way the hard negatives were taken from its errors. On a neutral
+   synthetic base set (no ERB mentions), the F1 curve now peaks at **0.5** for both seeds tried (11, 41): F1 0.83 / 0.82,
+   against 0.76 / 0.71 at 0.8. Without hard positives it peaked at 0.6 to 0.7.
+2. **The adjudication sheet samples scored candidates, not only merges.** `run_link_eval` now exports about 100 pairs,
+   stratified across score bands from 0.2 upward. Each pair has a `weight` (band size ÷ rows sampled) and a `merged`
+   flag. The sheet is never empty, and `score_er_adjudication.py` estimates, **for every threshold**, the number of
+   merges, their precision (stratified bootstrap CI), and the share of true pairs kept. The reportable number is
+   then "precision X at the calibrated threshold", with the whole precision–threshold curve as context, all measured
+   on real mentions.
+
+Re-run:
+```bash
+python -m scripts.calibrate_thresholds --cache-from data/erb --skip-trust
+python -m scripts.run_link_eval --cache-from data/erb --thresholds data/calibrated_thresholds.yaml --seed 41
+python -m scripts.score_er_adjudication data/erb_links/er_adjudication_labelled.csv --out data/erb_links/er_precision.json
+```
+
