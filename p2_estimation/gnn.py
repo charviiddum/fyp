@@ -32,6 +32,7 @@ from typing import Dict, List, Mapping, Sequence, Tuple
 
 import numpy as np
 from scipy.sparse import csr_matrix, diags
+from scipy.special import expit
 
 from p2_estimation.graph_dataset import RELATIONS, GraphData, ImpactExample, case_view, normalized
 
@@ -45,24 +46,25 @@ class Reducer:
     emb_cols: np.ndarray
     other_cols: np.ndarray
     proj: np.ndarray
+    mask: np.ndarray = None          # 0 for structural columns switched off (kept, so shapes and inits are paired)
 
     @classmethod
     def fit(cls, data: GraphData, dim: int = 64, drop: Sequence[str] = ()) -> "Reducer":
         names = list(data.feature_names)
         emb = np.array([i for i, n in enumerate(names) if n.startswith("emb_")], dtype=np.int64)
-        other = np.array([i for i, n in enumerate(names) if not n.startswith("emb_") and n not in set(drop)],
-                         dtype=np.int64)
+        other = np.array([i for i, n in enumerate(names) if not n.startswith("emb_")], dtype=np.int64)
+        mask = np.array([0.0 if names[i] in set(drop) else 1.0 for i in other], dtype=np.float32)
         X = data.X.astype(np.float64)
         mean, std = X.mean(axis=0), X.std(axis=0)
         std[std < 1e-8] = 1.0
         Z = (X[:, emb] - mean[emb]) / std[emb]
         k = int(min(dim, max(1, min(Z.shape) - 1)))
         _, _, vt = np.linalg.svd(Z[:: max(1, len(Z) // 20000)], full_matrices=False)  # <= 20k rows for the fit
-        return cls(mean, std, emb, other, vt[:k].T.astype(np.float32))
+        return cls(mean, std, emb, other, vt[:k].T.astype(np.float32), mask)
 
     def __call__(self, X: np.ndarray) -> np.ndarray:
         Z = (X - self.mean) / self.std
-        return np.hstack([Z[:, self.emb_cols] @ self.proj, Z[:, self.other_cols]]).astype(np.float32)
+        return np.hstack([Z[:, self.emb_cols] @ self.proj, Z[:, self.other_cols] * self.mask]).astype(np.float32)
 
     @property
     def dim(self) -> int:
@@ -226,7 +228,7 @@ class RelSAGE:
         s, (Z1, H1, G, H2, a, B, pf, diff) = self._forward(c)
         y = c.y
         w = np.where(y > 0, pos_weight, 1.0)
-        prob = 1.0 / (1.0 + np.exp(-s))
+        prob = expit(s)                                              # overflow-safe sigmoid
         loss = float(np.mean(w * (np.logaddexp(0, s) - y * s)))
         gs = w * (prob - y) / len(y)                                 # dL/ds
         gr: Dict[str, np.ndarray] = {}

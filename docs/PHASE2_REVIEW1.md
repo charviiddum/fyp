@@ -219,7 +219,9 @@ How to read it:
 - **Shortcut check**: `planted-probe` ranks by "is a planted benchmark node". In UPDATE and CONTRADICT every planted
   node is a positive, so this probe is strong there. Read **AP_natural** too: AP with planted candidates removed,
   which no such shortcut can inflate. Use `--drop-degree` to also remove degree features.
-- **Relation ablation** (`--ablate`): retrain without each relation, and without its degree feature.
+- **Relation ablation** (`--ablate`): retrain without each relation, with its degree feature zeroed. The ablation
+  uses the same seeds as the main model, and adds a no-edges condition (`-ALL`: node and pair features only). It
+  reports deltas for both AP and AP_natural. Compare each delta with `rsage_seed_AP.sd`, the spread across seeds.
 
 ```bash
 python -m scripts.run_gnn_eval --data data/erb_xs                 # ~5-15 min on a laptop

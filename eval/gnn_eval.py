@@ -173,20 +173,30 @@ def run_gnn_eval(folder: Path, *, hidden: int = 64, epochs: int = 40, seeds: Seq
                      "pair_features": list(names),
                      "embedder": type(emb).__name__}}
     res["heldout"] = evaluate(rankers, test)
+    seed_ap = [float(np.nanmean([average_precision(m.score(c), c.y) for c in test])) for m in rankers["_sage_models"]]
+    res["rsage_seed_AP"] = {"per_seed": [round(x, 4) for x in seed_ap], "sd": round(float(np.std(seed_ap)), 4)}
+    log(f"[{time.time() - t0:6.1f}s] R-SAGE AP per seed {res['rsage_seed_AP']['per_seed']} "
+        f"(sd {res['rsage_seed_AP']['sd']}); the reported R-SAGE averages the seeds' scores")
     if ablate:
-        full = res["heldout"]["table"]
-        abl = {}
-        for r in RELATIONS:
-            if edges.get(r, 0) == 0:
-                continue
-            d2, t2 = prep([x for x in RELATIONS if x != r])
-            rk = train_rankers(d2, names=names, hidden=hidden, epochs=epochs, seeds=seeds[:1], val_frac=val_frac,
-                                lr=lr, weight_decay=weight_decay)
+        # every condition is retrained with the same seeds as the main model (a single seed is too noisy:
+        # compare each delta with the per-seed spread reported under "rsage_seed_AP")
+        def cond(relations):
+            d2, t2 = prep(relations)
+            rk = train_rankers(d2, names=names, hidden=hidden, epochs=epochs, seeds=seeds, val_frac=val_frac,
+                               lr=lr, weight_decay=weight_decay)
             ev = evaluate({k: rk[k] for k in ("SGC", "R-SAGE")}, t2)["table"]
-            abl[f"-{r}"] = {m: {"AP": ev[m]["all"]["AP"], "delta_AP": round(ev[m]["all"]["AP"] -
-                                                                              full[m]["all"]["AP"], 4)}
-                            for m in ("SGC", "R-SAGE")}
-            log(f"[{time.time() - t0:6.1f}s] ablation -{r}: {abl[f'-{r}']}")
+            return {m: {k: ev[m]["all"][k] for k in ("AP", "AP_natural")} for m in ("SGC", "R-SAGE")}
+
+        ref = {m: {k: res["heldout"]["table"][m]["all"][k] for k in ("AP", "AP_natural")} for m in ("SGC", "R-SAGE")}
+        abl = {}
+        conditions = [(f"-{r}", [x for x in RELATIONS if x != r]) for r in RELATIONS if edges.get(r, 0) > 0]
+        conditions.append(("-ALL (no edges: node + pair features only)", []))
+        for name, rels in conditions:
+            ev = cond(rels)
+            abl[name] = {m: {**ev[m], **{f"delta_{k}": round(ev[m][k] - ref[m][k], 4) for k in ("AP", "AP_natural")
+                                         if ev[m][k] is not None and ref[m][k] is not None}}
+                         for m in ("SGC", "R-SAGE")}
+            log(f"[{time.time() - t0:6.1f}s] ablation {name}: {abl[name]}")
         res["relation_ablation"] = abl
     res["seconds"] = round(time.time() - t0, 1)
     return res
