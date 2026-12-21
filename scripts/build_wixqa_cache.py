@@ -49,7 +49,7 @@ def main() -> None:
     out = Path(a.out)
     save_jsonl(out / "subset_docs.jsonl", docs)
     save_jsonl(out / "questions.jsonl", questions)
-    info = {**summary(docs, questions), "seed": a.seed, "by_reason": reasons,
+    info = {**summary(docs, questions), "profile": "wixqa", "seed": a.seed, "by_reason": reasons,
             "questions_with_all_gold_kept": sum(1 for q in questions if q.expected_doc_ids
                                                 and all(g in kept for g in q.expected_doc_ids))}
     (out / "subset_plan.json").write_text(json.dumps(info, indent=2))

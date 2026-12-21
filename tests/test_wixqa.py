@@ -116,3 +116,26 @@ class TestCorpusProfiles(unittest.TestCase):
             merged = merge_lexicon(ERB_LEXICON, p)
             for k, v in ERB_LEXICON.attributes.items():
                 self.assertEqual(merged.attributes[k], v)
+
+
+class TestCacheProfile(unittest.TestCase):
+    def test_cache_switches_profile_on_and_rejects_a_clash(self):
+        import json, os, tempfile
+        from pathlib import Path
+        from p1_data.loaders.enterprise_rag_bench import load_documents_jsonl, save_jsonl
+        old = os.environ.pop("KGEVO_CORPUS", None)
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                save_jsonl(Path(d) / "subset_docs.jsonl", parse_kb(KB))
+                load_documents_jsonl(Path(d) / "subset_docs.jsonl")              # no plan: ERB, unchanged
+                self.assertNotIn("KGEVO_CORPUS", os.environ)
+                (Path(d) / "subset_plan.json").write_text(json.dumps({"hf_repo": "Wix/WixQA"}))  # older cache
+                load_documents_jsonl(Path(d) / "subset_docs.jsonl")
+                self.assertEqual(os.environ["KGEVO_CORPUS"], "wixqa")
+                os.environ["KGEVO_CORPUS"] = "handbook"
+                with self.assertRaises(SystemExit):
+                    load_documents_jsonl(Path(d) / "subset_docs.jsonl")
+        finally:
+            os.environ.pop("KGEVO_CORPUS", None)
+            if old is not None:
+                os.environ["KGEVO_CORPUS"] = old
