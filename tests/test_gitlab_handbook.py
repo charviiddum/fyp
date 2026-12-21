@@ -143,6 +143,7 @@ class TestHandbookHistory(unittest.TestCase):
         recs = run(s, BM25(chunks), n_cases=len(cases), mode=MODE, at=at, strategies=("M0", "M6"), cases=cases,
                    include_v1=False, ablation=False)
         self.assertEqual(len(recs), 2 * len(cases))
+        self.assertEqual({r.case_id for r in recs}, {c.case_id for c in cases})     # records keep the case id
         with self.assertRaises(ValueError):
             run(s, BM25(chunks), n_cases=1, mode="ADVERSARIAL", at=at, cases=cases)
 
