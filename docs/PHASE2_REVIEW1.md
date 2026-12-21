@@ -173,6 +173,17 @@ python -m scripts.run_link_eval --set edit_focus_k=5                     # one-o
 Report both rows in the thesis: "hand-set prior" and "learned on DEV". The calibrated values will change the held-out
 tables, so re-run them.
 
+## Results with the learned thresholds (held-out seeds 21–25)
+
+- **Trust gate:** calibration on DEV seeds 11–12 chose θ = **0.345**, the value Phase 1 had fixed in advance. The gate
+  is genuinely learned, not inherited.
+- **Entity resolution:** learned threshold 0.3 (31 merges on ERB). Its precision on real mentions turned out low; see
+  the entity-resolution sections below.
+- **Final system M6-TR-ID, FACT_LEVEL:** CRAG **+0.79** (95% CI 0.61 to 0.93), **+0.63** over M6. This replicates
+  Phase 1's +0.86 (seeds 41–45) on new seeds with learned thresholds.
+- **INJECTED:** M6-TR-ID CRAG −0.28. Store repair cannot link chat/email copies that name no entity; this is the
+  case query-time filtering (M8) exists for.
+
 # Cross-source benchmark on EnterpriseRAG-Bench (5,003 docs, 100 cases per attack per split, seed 11)
 
 | Split | Attack | Pool recall before → after | Gain CI95 | Naive majority wrong | Lineage majority wrong |
@@ -306,6 +317,34 @@ What counts as evidence: R-SAGE − pair-GBM and R-SAGE − edit_focus with CIs 
 then the reviewer, and therefore the ranker, has no headroom in the combined mode. Report that as it stands: the
 GNN's value is then where fact extraction fails, or where no automatic maintainer is deployed.
 
+## End-to-end results (held-out seeds 41–43, 72 exposed cases)
+
+| Finding | Number |
+|---|---|
+| Share of stale copies M6-TR-ID acts on by itself | **19.8%** (CRAG −0.17) |
+| M6-TR-ID + 3 reviews per change (learned ranker) | CRAG **+0.36**; paired gain over M6-TR-ID alone **+0.53** (0.33, 0.72) |
+| Oracle (every stale copy fixed) | +0.375 |
+| Learned rankers vs TRACE, combined mode | +0.35 better |
+| R-SAGE vs pair-GBM, combined mode | −0.11 at B = 2; tied at B ≥ 3 |
+
+Reviews needed to repair every stale copy (lower is better):
+
+| Ranker | Reviews to full repair |
+|---|---|
+| **R-SAGE** | **4.32** (SGC about the same) |
+| pair-GBM | 6.31 |
+| edit-focus BM25 | 8.31 |
+| TRACE (Phase 1) | 15.69 |
+
+R-SAGE − pair-GBM = **−2.0 reviews** (95% CI −3.3 to −0.8).
+
+How to read it:
+- On cross-source copies, automatic maintenance alone is not enough: fact extraction reaches only about a fifth of
+  the stale copies. A small reviewer budget guided by a learned ranker closes almost all of the gap to the oracle.
+- **Claim for the report:** graph ranking cuts the review effort needed to fully repair a change by about **31%**
+  against the best non-graph model, and matches it on answer quality at small budgets. It does not give better
+  answers than pair-GBM at B ≤ 2, because the top one or two candidates are usually the same for both.
+
 # Entity resolution precision on real mentions (model-annotated)
 
 The resolver (threshold 0.3) was scored on 80 accepted ERB merges, using `docs/annotations/er_adjudication_labelled.csv`
@@ -342,3 +381,7 @@ computed over the sheet's own mentions, which is an approximation:
 
 The fixed resolver also produces NEW pairs on ERB that this sheet never labelled. Re-run `run_link_eval` with a
 re-calibrated threshold, then label the new `er_adjudication.csv`, to get the reportable precision.
+
+**Status (21 Dec 2026):** the fix is merged (PR 11). The reportable precision is pending: re-calibrate, re-run
+`run_link_eval`, and label the new `er_adjudication.csv` the same way (LLM-annotated, disclosed). Until then, report
+SAME_ENTITY edges and entity-resolution-based conflict gains as unvalidated.
