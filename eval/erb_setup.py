@@ -58,15 +58,20 @@ class ErbSetup:
     marked: Set[str] = field(default_factory=set)
     dense: Optional[object] = None            # serving.dense.DenseIndex when an embedder was given
     questions: List[ErbQuestion] = field(default_factory=list)
+    thresholds: Optional[object] = None       # p1_data.thresholds.Thresholds, None = Phase 1 literals
 
 
 def build(docs: Sequence[ErbDocument], questions: Sequence[ErbQuestion], *, ingest_time: datetime,
           embed=None, dup_threshold: float = 0.5, k: int = 5, backend: Optional[str] = None,
           precision_mode: bool = True, whitelist: Optional[Set[str]] = None,
           embedder=None, semantic_links: bool = False, semantic_threshold: float = 0.90,
-          cache_dir: Optional[Path] = None) -> ErbSetup:
-    """embedder: serving.dense embedder. Builds one DenseIndex over all chunks (cached), reused for
+          cache_dir: Optional[Path] = None, thresholds=None) -> ErbSetup:
+    """thresholds: p1_data.thresholds.Thresholds — when given, overrides dup_threshold, semantic_threshold, the
+    detector's numeric tolerance and the audit's context-blocking threshold (None = Phase 1 behaviour).
+    embedder: serving.dense embedder. Builds one DenseIndex over all chunks (cached), reused for
     dense retrieval, the semantic estimator, M4 bucketing and (semantic_links=True) DUPLICATES."""
+    if thresholds is not None:
+        dup_threshold, semantic_threshold = thresholds.minhash_duplicate, thresholds.semantic_duplicate
     reg = Registry.load(CONFIG)
     g = BiTemporalGraph()
     clf = DomainClassifier.load(CONFIG / "domain_keywords.yaml")
@@ -90,24 +95,31 @@ def build(docs: Sequence[ErbDocument], questions: Sequence[ErbQuestion], *, inge
             continue                       # a Slack channel / email thread title is not an entity
         doc = n.artifact_id.split("#c")[0]
         hints[n.artifact_id] = normalise_title(titles.get(doc, ""))
+    detector = None
+    if thresholds is not None:
+        from p2_estimation.conflict_detector import ConflictDetector
+        detector = ConflictDetector(num_tol=thresholds.num_tol)
     pipe = MaintenancePipeline(g, reg, extractor=erb_extractor(wl, precision_mode), log=EpisodicLog(),
-                               backend=backend)
+                               backend=backend, detector=detector)
     n_facts = pipe.extract_all(t_valid, subject_hints=hints, default_t_valid_to_created=False)
     chunks = {n.artifact_id: n.content for n in g.nodes("CHUNK", retrievable_only=True)}
     bm25 = BM25(chunks)
     exp_ids, eval_ids = split_queries([q.question_id for q in questions])
     log = retrieval_log(bm25, [(q.question_id, q.question) for q in questions if q.question_id in exp_ids], k=k)
     return ErbSetup(g, reg, pipe, stats, es, titles, n_facts, typed_coverage(g.all_facts()), log, eval_ids, bm25,
-                    set(wl), precision_mode, set(marked), dense, list(questions))
+                    set(wl), precision_mode, set(marked), dense, list(questions), thresholds)
 
 
 def typed_only_audit(s: ErbSetup, now: datetime, use_context_blocking: bool = True,
-                     include_intra_document: bool = False, context_threshold: float = 0.4) -> AuditReport:
+                     include_intra_document: bool = False, context_threshold: Optional[float] = None) -> AuditReport:
     """Typed path only: TEXT/NLI stays off until a real MNLI model replaces the lexical stand-in.
     Same-document pairs are excluded by default (rollout ladders, thread timelines, tier tables);
     their count is kept in `s.intra_document_conflicts` for reporting."""
     from p2_estimation.conflict_detector import block, context_blocking
     from p3_optimization.conflict_graph import debt_backlog, exposure, kii
+    if context_threshold is None:
+        th = getattr(s, "thresholds", None)
+        context_threshold = th.context_blocking if th is not None else 0.4
     facts = [f for f in s.graph.all_facts() if f.value_type != "TEXT"]
     pairs = block(facts)
     ctx = (context_blocking(facts, lambda f: s.graph.get_node(f.artifact_id).content, threshold=context_threshold)

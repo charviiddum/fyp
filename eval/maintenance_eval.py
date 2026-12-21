@@ -249,10 +249,13 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
         decision_log: Optional[list] = None, procedural=None,
         trust_resolution_sweep: Sequence[float] = (),
         progress: Optional[Callable[[int, int], None]] = None,
-        trace: Optional[list] = None) -> List[CaseRecord]:
+        trace: Optional[list] = None, thresholds=None) -> List[CaseRecord]:
+    """thresholds: p1_data.thresholds.Thresholds; None -> setup.thresholds -> the Phase 1 literal (θ = 0.345)."""
     from p3_optimization.priority_resolver import PolicyConfig
     from p3_optimization.optimizer import optimize
     from p3_optimization.conflict_graph import EfficacyObservation
+    th = thresholds if thresholds is not None else getattr(setup, "thresholds", None)
+    theta_tr = th.trust_gate_resolution if th is not None else 0.345
     base = setup.graph
     reader = reader or ExtractiveReader(lambda: erb_extractor(setup.whitelist))
     tier = lambda src: setup.registry.source(src).authority_tier if setup.registry.source(src) else 9  # noqa: E731
@@ -431,7 +434,7 @@ def run(setup, index, *, n_cases: int, mode: str, at: datetime, seed: int = 11, 
             elif a == "intra_doc":
                 cfg = PolicyConfig(intra_document_propagation=True)
             elif a == "intra_doc_tr":
-                cfg = PolicyConfig(intra_document_propagation=True, trust_gate_resolution=0.345)
+                cfg = PolicyConfig(intra_document_propagation=True, trust_gate_resolution=theta_tr)
             elif a == "uniform_rel":
                 kw["reliability_mode"] = "uniform"
             elif a == "plain_crh":

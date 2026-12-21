@@ -94,7 +94,13 @@ def main() -> None:
     ap.add_argument("--efficacy-in", default=None, help="efficacy.json from a previous run (calibration split!)")
     ap.add_argument("--procedural", default=None,
                     help="procedural store from scripts.run_calibration (fitted weights, trust beta, efficacy)")
+    ap.add_argument("--thresholds", default=None,
+                    help="threshold file (default config/thresholds.yaml = Phase 1 values; held-out runs: "
+                         "data/calibrated_thresholds.yaml from scripts.calibrate_thresholds)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override one threshold")
     a = ap.parse_args()
+    from p1_data.thresholds import from_args
+    th = from_args(a.thresholds, a.set)
 
     src, out = Path(a.cache_from), Path(a.out)
     if not (src / "subset_docs.jsonl").exists():
@@ -115,7 +121,8 @@ def main() -> None:
         embedder = HashEmbedder()
     print(f"loaded {len(docs)} docs; building graph + facts (embed={a.embed}, semantic_links={a.semantic_links}) …")
     s = build(docs, questions, ingest_time=INGEST_TIME, embedder=embedder, semantic_links=a.semantic_links,
-              semantic_threshold=a.semantic_threshold, cache_dir=out)
+              semantic_threshold=a.semantic_threshold, cache_dir=out,
+              thresholds=th if (a.thresholds or a.set) else None)
     print(f"[{time.time() - t0:5.1f}s] links: MinHash {s.edge_stats.duplicates}, semantic {s.edge_stats.semantic_duplicates}, "
           f"cites {s.edge_stats.cites}")
     chunks = {n.artifact_id: n.content for n in s.graph.nodes("CHUNK", retrievable_only=True)}

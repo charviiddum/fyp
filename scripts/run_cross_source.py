@@ -38,7 +38,11 @@ def main() -> None:
     ap.add_argument("--embed", choices=["hash", "bge"], default="hash",
                     help="node-feature embedder for the GNN dataset (bge needs sentence-transformers)")
     ap.add_argument("--no-graph", action="store_true", help="skip the GNN dataset export")
+    ap.add_argument("--thresholds", default=None, help="threshold file (default config/thresholds.yaml)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override one threshold")
     a = ap.parse_args()
+    from p1_data.thresholds import from_args
+    th = from_args(a.thresholds, a.set)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -51,11 +55,13 @@ def main() -> None:
         synthetic, cache_from = a.synthetic, a.cache_from
     docs, questions = _load(_A)
     print(f"[{time.time() - t0:6.1f}s] {len(docs)} docs; building graph (Phase 1 pipeline) …")
-    s = build(docs, questions, ingest_time=INGEST_TIME)
+    s = build(docs, questions, ingest_time=INGEST_TIME, thresholds=th if (a.thresholds or a.set) else None)
 
     examples = [] if not a.no_graph else None
     print(f"[{time.time() - t0:6.1f}s] cross-source benchmark: {a.cases} cases × 3 attacks × 2 splits …")
-    res = run_cross_source_eval(s, a.cases, at=INGEST_TIME, seed=a.seed, out=out, collect=examples)
+    res = run_cross_source_eval(s, a.cases, at=INGEST_TIME, seed=a.seed, out=out, collect=examples,
+                                containment_threshold=th.containment_estimator, anchor_threshold=th.anchor,
+                                focus_k=th.edit_focus_k, containment_edge=th.containment_edge)
     (out / "cross_source_summary.json").write_text(json.dumps(res, indent=2))
     for split, r in res.items():
         print(f"  {split}: {r['cases']} cases")
@@ -72,8 +78,9 @@ def main() -> None:
         from serving.dense import HashEmbedder, STEmbedder
         print(f"[{time.time() - t0:6.1f}s] linking the base graph and exporting the GNN dataset …")
         facts = [f for f in s.graph.all_facts() if f.value_type != "TEXT"]
-        res_er = EntityResolver().resolve(mentions_from_facts(facts))
-        build_link_edges(s.graph, s.registry, containment=True, resolution=res_er, at=INGEST_TIME)
+        res_er = EntityResolver(th.entity_resolution).resolve(mentions_from_facts(facts))
+        build_link_edges(s.graph, s.registry, containment=True, containment_threshold=th.containment_edge,
+                         resolution=res_er, at=INGEST_TIME)
         emb = HashEmbedder() if a.embed == "hash" else STEmbedder()
         data = build_graph_data(s.graph, embedder=emb, registry=s.registry)
         data.save(out / "graph")
