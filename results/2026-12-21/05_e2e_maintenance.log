@@ -1,0 +1,107 @@
+# Run: end-to-end maintenance under a reviewer budget (held-out UPDATE cases, seeds 41-43)
+# Command: python -m scripts.run_e2e_maintenance --cache-from data/erb --data data/erb_xs --seeds 41,42,43 --cases 100
+# Machine: charvi's laptop. Rankers trained on the 300 DEV cases of the export from 02_cross_source.log.
+# Pasted: 2026-12-21 11:49 UTC. Code: main at or before bd0de4d (end-to-end eval is from PR 7); exact local commit not recorded.
+# Outputs on the machine: data/erb_e2e/
+
+python -m scripts.run_e2e_maintenance --cache-from data/erb --data data/erb_xs --seeds 41,42,43 --cases 100
+[   0.6s] 5003 docs; building graph (Phase 1 pipeline) …
+[ 210.8s] rankers trained on 300 DEV cases: ['trace', 'edit_focus', 'pair-GBM', 'SGC', 'R-SAGE']
+[ 493.9s] seed 41: 100 held-out UPDATE cases
+[ 732.7s] seed 42: 100 held-out UPDATE cases
+[ 985.3s] seed 43: 100 held-out UPDATE cases
+
+  EXPOSED cases: 72
+  strategy                              n correct  stale            CRAG (95% CI)  reviews  M6 cost
+  M0                                   72       8     48     -0.681 (-0.82,-0.51)     0.00     0.00
+  M6-TR-ID                             72      26     30     -0.167 (-0.39,+0.06)     0.00     2.92
+  M6-TR-ID+review@1:R-SAGE             72      31     23     -0.014 (-0.24,+0.21)     1.00     2.92
+  M6-TR-ID+review@1:SGC                72      30     24     -0.028 (-0.25,+0.19)     1.00     2.92
+  M6-TR-ID+review@1:edit_focus         72      32     21     +0.028 (-0.19,+0.25)     1.00     2.92
+  M6-TR-ID+review@1:pair-GBM           72      33     19     +0.069 (-0.15,+0.28)     1.00     2.92
+  M6-TR-ID+review@1:trace              72      29     26     -0.069 (-0.29,+0.15)     1.00     2.92
+  M6-TR-ID+review@2:R-SAGE             72      36     12     +0.194 (-0.01,+0.39)     2.00     2.92
+  M6-TR-ID+review@2:SGC                72      32     15     +0.097 (-0.12,+0.31)     2.00     2.92
+  M6-TR-ID+review@2:edit_focus         72      40      8     +0.278 (+0.07,+0.47)     2.00     2.92
+  M6-TR-ID+review@2:pair-GBM           72      40      6     +0.306 (+0.10,+0.50)     2.00     2.92
+  M6-TR-ID+review@2:trace              72      30     22     -0.014 (-0.22,+0.21)     2.00     2.92
+  M6-TR-ID+review@3:R-SAGE             72      41      3     +0.361 (+0.17,+0.54)     3.00     2.92
+  M6-TR-ID+review@3:SGC                72      40      5     +0.333 (+0.14,+0.53)     3.00     2.92
+  M6-TR-ID+review@3:edit_focus         72      41      3     +0.361 (+0.17,+0.54)     3.00     2.92
+  M6-TR-ID+review@3:pair-GBM           72      41      3     +0.361 (+0.17,+0.54)     3.00     2.92
+  M6-TR-ID+review@3:trace              72      31     21     +0.014 (-0.19,+0.24)     3.00     2.92
+  M6-TR-ID+review@5:R-SAGE             72      41      3     +0.361 (+0.17,+0.54)     5.00     2.92
+  M6-TR-ID+review@5:SGC                72      41      4     +0.347 (+0.15,+0.53)     5.00     2.92
+  M6-TR-ID+review@5:edit_focus         72      41      3     +0.361 (+0.17,+0.54)     5.00     2.92
+  M6-TR-ID+review@5:pair-GBM           72      41      3     +0.361 (+0.17,+0.54)     5.00     2.92
+  M6-TR-ID+review@5:trace              72      33     19     +0.056 (-0.17,+0.28)     5.00     2.92
+  oracle                               72      42      2     +0.375 (+0.18,+0.56)     3.58     0.00
+  review@1:R-SAGE                      72      14     40     -0.500 (-0.68,-0.31)     1.00     0.00
+  review@1:SGC                         72      13     42     -0.528 (-0.69,-0.35)     1.00     0.00
+  review@1:edit_focus                  72      14     39     -0.486 (-0.67,-0.29)     1.00     0.00
+  review@1:pair-GBM                    72      14     38     -0.472 (-0.64,-0.28)     1.00     0.00
+  review@1:trace                       72      11     44     -0.583 (-0.75,-0.40)     1.00     0.00
+  review@2:R-SAGE                      72      20     28     -0.264 (-0.46,-0.07)     2.00     0.00
+  review@2:SGC                         72      18     29     -0.306 (-0.50,-0.11)     2.00     0.00
+  review@2:edit_focus                  72      20     28     -0.292 (-0.49,-0.08)     2.00     0.00
+  review@2:pair-GBM                    72      22     24     -0.194 (-0.39,+0.01)     2.00     0.00
+  review@2:trace                       72      18     34     -0.361 (-0.56,-0.15)     2.00     0.00
+  review@3:R-SAGE                      72      29     15     +0.028 (-0.17,+0.22)     3.00     0.00
+  review@3:SGC                         72      26     19     -0.069 (-0.26,+0.14)     3.00     0.00
+  review@3:edit_focus                  72      20     24     -0.236 (-0.43,-0.03)     3.00     0.00
+  review@3:pair-GBM                    72      30     14     +0.042 (-0.17,+0.24)     3.00     0.00
+  review@3:trace                       72      26     26     -0.139 (-0.35,+0.07)     3.00     0.00
+  review@5:R-SAGE                      72      35      9     +0.181 (-0.03,+0.38)     5.00     0.00
+  review@5:SGC                         72      35     10     +0.167 (-0.03,+0.38)     5.00     0.00
+  review@5:edit_focus                  72      20     24     -0.236 (-0.43,-0.03)     5.00     0.00
+  review@5:pair-GBM                    72      35      9     +0.181 (-0.01,+0.38)     5.00     0.00
+  review@5:trace                       72      31     21     +0.000 (-0.21,+0.22)     5.00     0.00
+  M6-TR-ID acts on 19.8% of stale copies by itself
+  reviews needed to repair every stale copy (mean / median):
+    reviews_to_full_repair:R-SAGE              4.32 / 3
+    reviews_to_full_repair:SGC                 4.58 / 4
+    reviews_to_full_repair:edit_focus          8.31 / 4
+    reviews_to_full_repair:pair-GBM            6.31 / 4
+    reviews_to_full_repair:trace              15.69 / 16
+  paired differences (mean, 95% CI, n):
+    M6-TR-ID+review@1: R-SAGE - pair-GBM                 -0.083  (-0.181, +0.000)  n=72
+    M6-TR-ID+review@1: R-SAGE - edit_focus               -0.042  (-0.153, +0.069)  n=72
+    M6-TR-ID+review@1: R-SAGE - trace                    +0.056  (-0.014, +0.153)  n=72
+    M6-TR-ID+review@1: R-SAGE - SGC                      +0.014  (-0.056, +0.097)  n=72
+    M6-TR-ID+review@1:R-SAGE - M6-TR-ID alone            +0.153  (+0.056, +0.278)  n=72
+    M6-TR-ID+review@2: R-SAGE - pair-GBM                 -0.111  (-0.236, -0.014)  n=72
+    M6-TR-ID+review@2: R-SAGE - edit_focus               -0.083  (-0.208, +0.014)  n=72
+    M6-TR-ID+review@2: R-SAGE - trace                    +0.208  (+0.069, +0.361)  n=72
+    M6-TR-ID+review@2: R-SAGE - SGC                      +0.097  (+0.000, +0.222)  n=72
+    M6-TR-ID+review@2:R-SAGE - M6-TR-ID alone            +0.361  (+0.194, +0.542)  n=72
+    M6-TR-ID+review@3: R-SAGE - pair-GBM                 +0.000  (+0.000, +0.000)  n=72
+    M6-TR-ID+review@3: R-SAGE - edit_focus               +0.000  (+0.000, +0.000)  n=72
+    M6-TR-ID+review@3: R-SAGE - trace                    +0.347  (+0.181, +0.528)  n=72
+    M6-TR-ID+review@3: R-SAGE - SGC                      +0.028  (-0.028, +0.097)  n=72
+    M6-TR-ID+review@3:R-SAGE - M6-TR-ID alone            +0.528  (+0.333, +0.722)  n=72
+    M6-TR-ID+review@5: R-SAGE - pair-GBM                 +0.000  (+0.000, +0.000)  n=72
+    M6-TR-ID+review@5: R-SAGE - edit_focus               +0.000  (+0.000, +0.000)  n=72
+    M6-TR-ID+review@5: R-SAGE - trace                    +0.306  (+0.153, +0.472)  n=72
+    M6-TR-ID+review@5: R-SAGE - SGC                      +0.014  (+0.000, +0.042)  n=72
+    M6-TR-ID+review@5:R-SAGE - M6-TR-ID alone            +0.528  (+0.333, +0.722)  n=72
+    review@1: R-SAGE - pair-GBM                          -0.028  (-0.125, +0.069)  n=72
+    review@1: R-SAGE - edit_focus                        -0.014  (-0.111, +0.083)  n=72
+    review@1: R-SAGE - trace                             +0.083  (+0.000, +0.181)  n=72
+    review@1: R-SAGE - SGC                               +0.028  (-0.028, +0.097)  n=72
+    review@2: R-SAGE - pair-GBM                          -0.069  (-0.208, +0.056)  n=72
+    review@2: R-SAGE - edit_focus                        +0.028  (-0.111, +0.167)  n=72
+    review@2: R-SAGE - trace                             +0.097  (-0.042, +0.250)  n=72
+    review@2: R-SAGE - SGC                               +0.042  (-0.028, +0.139)  n=72
+    review@3: R-SAGE - pair-GBM                          -0.014  (-0.111, +0.083)  n=72
+    review@3: R-SAGE - edit_focus                        +0.264  (+0.125, +0.417)  n=72
+    review@3: R-SAGE - trace                             +0.167  (-0.042, +0.375)  n=72
+    review@3: R-SAGE - SGC                               +0.097  (+0.014, +0.208)  n=72
+    review@5: R-SAGE - pair-GBM                          +0.000  (-0.083, +0.083)  n=72
+    review@5: R-SAGE - edit_focus                        +0.417  (+0.222, +0.611)  n=72
+    review@5: R-SAGE - trace                             +0.181  (-0.028, +0.389)  n=72
+    review@5: R-SAGE - SGC                               +0.014  (-0.069, +0.097)  n=72
+    reviews saved to full repair: pair-GBM - R-SAGE      +1.986  (+0.805, +3.292)  n=72
+    reviews saved to full repair: edit_focus - R-SAGE    +3.986  (+2.722, +5.403)  n=72
+    reviews saved to full repair: trace - R-SAGE         +11.375  (+9.972, +12.750)  n=72
+    reviews saved to full repair: SGC - R-SAGE           +0.264  (-0.069, +0.653)  n=72
+done in 1059.4s -> data/erb_e2e/

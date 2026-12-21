@@ -1,0 +1,38 @@
+{
+  "sheet": "/mnt/project-files/phase2_review1/er_adjudication_labelled.csv",
+  "rows": 80,
+  "labelled": 80,
+  "unsure_or_blank": 0,
+  "precision": 0.0875,
+  "wilson95": [
+    0.043,
+    0.1698
+  ],
+  "by_score_band": {
+    "[0.7, 0.9)": {
+      "n": 9,
+      "precision": 0.2222,
+      "wilson95": [
+        0.0632,
+        0.5474
+      ]
+    },
+    "[0.5, 0.7)": {
+      "n": 53,
+      "precision": 0.0755,
+      "wilson95": [
+        0.0297,
+        0.1786
+      ]
+    },
+    "[0.3, 0.5)": {
+      "n": 18,
+      "precision": 0.0556,
+      "wilson95": [
+        0.0099,
+        0.2576
+      ]
+    }
+  },
+  "labels_changed_from_suggestions": null
+}

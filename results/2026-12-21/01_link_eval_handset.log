@@ -1,0 +1,43 @@
+# Run: cross-source linking + entity resolution, HAND-SET thresholds (before calibration)
+# Command: python -m scripts.run_link_eval --cache-from data/erb --cases 150
+# Machine: charvi's laptop (MacBook Air, .venv), ERB 5,003-doc cached subset
+# Pasted: 2026-12-21 10:02 UTC. Code: main at or before 2ddde26 (PR 1); exact local commit not recorded.
+# Outputs on the machine: data/erb_links/
+# Superseded for reporting by 05_calibrate_link_maintenance.log (learned thresholds).
+
+python -m scripts.run_link_eval --cache-from data/erb --cases 150
+[   0.3s] 5003 docs; building graph (Phase 1 pipeline) …
+[  72.5s] link eval (verbatim, 150 cases) …
+    recall 0.3317 -> 0.9161  (gain CI95 [0.5144, 0.655]), planted 0.2533 -> 0.9, pool 18.16 -> 20.2933
+[ 216.8s] link eval (paraphrased, 150 cases) …
+    recall 0.3089 -> 0.9111  (gain CI95 [0.5311, 0.6722]), planted 0.2267 -> 0.9, pool 18.1333 -> 20.32
+[ 539.4s] entity resolution: 1020 mentions -> 958 entities (16 merged); alias-benchmark F1 {'exact': 0.0, 'normalised': 0.7452, 'prior': 0.8743, 'fitted': 0.9081}; 62 pairs exported for adjudication
+[ 557.5s] edges: {'CITES': 0, 'CONTAINS': 24, 'DUPLICATES': 2, 'SAME_ENTITY': 300, 'SIMILAR_TO': 0}  per chunk: {'DUPLICATES': 0.0002, 'CITES': 0.0, 'CONTAINS': 0.0021, 'SIMILAR_TO': 0.0, 'SAME_ENTITY': 0.0267}
+[ 557.9s] audit conflicts 11 -> 16 (linked pairs 15, resolved pairs 373)
+done in 557.9s -> data/erb_links/
+
+# Excerpt of data/erb_links/ summary JSON, as pasted (10:05 UTC; partial):
+    "recall_containment_only": 0.7628,
+    "recall_anchor_only": 0.5044,
+    "anchor_links": 1.9933,
+    "recall_bm25_focus_only": 0.965,
+
+{
+  "baseline_conflicts": 11,
+  "with_links_conflicts": 16,
+  "linked_pairs": 15,
+  "resolved_pairs": 373,
+  "conflict_question_recall_baseline": {
+    "n_conflicting_questions": 20,
+    "hit": 5,
+    "recall": 0.25,
+    "hit_ids": ["qst_0419", "qst_0420", "qst_0421", "qst_0426", "qst_0428"]
+  },
+  "conflict_question_recall_with_links": {
+    "n_conflicting_questions": 20,
+    "hit": 5,
+    "recall": 0.25,
+    "hit_ids": ["qst_0419", "qst_0420", "qst_0421", "qst_0426", "qst_0428"]
+  },
+  "note": "new conflicts are candidates for adjudication, not confirmed errors"
+}
