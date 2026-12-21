@@ -70,15 +70,20 @@ def history_copies(g, by_doc: Dict[str, List[str]], own: RealChange, changes: Se
                 or not _same(c.old_value, own.old_value) or not _same(c.new_value, own.new_value)):
             continue
         ctx = normalise(edit_context(c.old_line, c.new_line)[0])
-        out.update(cid for cid in by_doc.get(c.doc_id, []) if ctx in g.get_node(cid).content)
+        hit = {cid for cid in by_doc.get(c.doc_id, []) if ctx in g.get_node(cid).content}
+        if not hit:      # line reworded since T0: the chunk that states this attribute with the old value
+            hit = {cid for cid in by_doc.get(c.doc_id, []) if any(
+                f.attribute == c.attribute and _same(f.value, c.old_value) for f in g.facts_for(cid))}
+        out.update(hit)
     return frozenset(out)
 
 
 def cases_from_changes(setup, changes: Sequence[RealChange], *, at: datetime, require_copies: bool = True
                        ) -> Tuple[List[MutationCase], Counter, Dict[str, RealChange]]:
-    """Real replacements -> cases. Skips (counted): the page is not in the snapshot, the edited text is not
-    found in one chunk at T0 (the line changed earlier in the window), the old value is not extracted there as
-    the same fact, or (require_copies) there is no copy for maintenance to repair."""
+    """Real replacements -> cases. When the edited line is not in the T0 text (reworded earlier in the window)
+    but T0 states the same old value as the same fact, the commit's value edit is applied at that fact's span
+    (op REAL_EDIT_REBASED). Skips (counted): page not in the snapshot, old fact not extracted at T0, old value
+    not at T0 at all, duplicates, or (require_copies) no copy for maintenance to repair."""
     g = setup.graph
     by_doc = _chunks_by_doc(g)
     eng = MutationEngine(g)
@@ -89,16 +94,34 @@ def cases_from_changes(setup, changes: Sequence[RealChange], *, at: datetime, re
             skipped["page_not_in_snapshot"] += 1
             continue
         ctx_old, ctx_new = (normalise(x) for x in edit_context(c.old_line, c.new_line))
-        hit = [cid for cid in chunks if g.get_node(cid).content.count(ctx_old) == 1]
-        if not hit:
-            skipped["edit_not_in_t0_chunk"] += 1
-            continue
-        cid = hit[0]
-        fact = next((f for f in g.facts_for(cid) if f.subject == c.subject and f.attribute == c.attribute
-                     and _same(f.value, c.old_value)), None)
-        if fact is None:
-            skipped["old_fact_not_extracted_at_t0"] += 1
-            continue
+        op, cid, fact, new_content = "REAL_EDIT", None, None, None
+        hit = [x for x in chunks if g.get_node(x).content.count(ctx_old) == 1]
+        if hit:
+            cid = hit[0]
+            fact = next((f for f in g.facts_for(cid) if f.subject == c.subject and f.attribute == c.attribute
+                         and _same(f.value, c.old_value)), None)
+            if fact is None:
+                skipped["old_fact_not_extracted_at_t0"] += 1
+                continue
+            new_content = g.get_node(cid).content.replace(ctx_old, ctx_new, 1)
+        else:
+            # The line was reworded between T0 and this commit, but T0 may still state the same old value:
+            # apply the commit's value edit (its smallest differing span) at that fact's span ("rebased").
+            mid_old, mid_new = edit_context(c.old_line, c.new_line, pad=0)
+            for x in chunks:
+                f = next((f for f in g.facts_for(x) if f.subject == c.subject and f.attribute == c.attribute
+                          and _same(f.value, c.old_value)), None)
+                if f is None:
+                    continue
+                text = g.get_node(x).content
+                lo, hi = f.span
+                if mid_old and mid_old in text[lo:hi]:
+                    cid, fact, op = x, f, "REAL_EDIT_REBASED"
+                    new_content = text[:lo] + text[lo:hi].replace(mid_old, mid_new, 1) + text[hi:]
+                    break
+            if cid is None:
+                skipped["old_value_not_at_t0"] += 1
+                continue
         if (cid, fact.key, c.new_value) in seen:
             skipped["duplicate"] += 1
             continue
@@ -108,9 +131,8 @@ def cases_from_changes(setup, changes: Sequence[RealChange], *, at: datetime, re
             skipped["no_copy"] += 1
             continue
         seen.add((cid, fact.key, c.new_value))
-        new_content = g.get_node(cid).content.replace(ctx_old, ctx_new, 1)
         ev = ChangeEvent(f"real_{c.sha[:8]}_{n:04d}", cid, "UPDATE", content_hash(new_content), at)
-        cases.append(MutationCase(ev.event_id, MODE, "REAL_EDIT", ev, cid, fact.fact_id, fact.key, fact.value,
+        cases.append(MutationCase(ev.event_id, MODE, op, ev, cid, fact.fact_id, fact.key, fact.value,
                                   c.new_value, new_content, datetime.fromisoformat(c.date), gold, ()))
         origin[ev.event_id] = c
     return cases, skipped, origin
