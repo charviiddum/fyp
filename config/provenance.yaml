@@ -1,0 +1,26 @@
+# Provenance simulation for the cross-source benchmark (P2-1). EnterpriseRAG-Bench has no edit logs, so
+# authors, roles and edit histories are SIMULATED from this declared configuration ([DESIGN — no citation]).
+# These parameters generate the benchmark; estimators and the claim-trust model must never read them
+# (they are the hidden "world"), only the provenance records the generator writes.
+
+roles:
+  owner:     {error_rate: 0.02, copies_paste: 0.10}   # system-of-record maintainer
+  engineer:  {error_rate: 0.05, copies_paste: 0.30}
+  support:   {error_rate: 0.10, copies_paste: 0.60}
+  sales:     {error_rate: 0.15, copies_paste: 0.70}
+  bot:       {error_rate: 0.01, copies_paste: 1.00}   # syncs / digests: always copies verbatim
+  external:  {error_rate: 0.30, copies_paste: 0.50}   # guest / contractor account
+
+# who writes in which source, with sampling weights
+source_roles:
+  confluence:   {owner: 0.6, engineer: 0.4}
+  google_drive: {owner: 0.3, engineer: 0.4, sales: 0.3}
+  hubspot:      {sales: 0.8, support: 0.2}
+  jira:         {engineer: 0.5, support: 0.5}
+  linear:       {engineer: 0.8, owner: 0.2}
+  github:       {engineer: 0.9, bot: 0.1}
+  gmail:        {sales: 0.4, support: 0.4, external: 0.2}
+  fireflies:    {bot: 1.0}
+  slack:        {engineer: 0.3, support: 0.3, sales: 0.2, bot: 0.1, external: 0.1}
+
+authors_per_role: 6          # distinct simulated accounts per (source, role)

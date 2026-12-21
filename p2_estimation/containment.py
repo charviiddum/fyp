@@ -314,3 +314,34 @@ def changed_sentence(old: str, new: str) -> str:
     ends = [i for i in (old.find(". ", hi), old.find("\n", hi)) if i != -1]
     end = (min(ends) + 1) if ends else len(old)
     return old[start:end].strip()
+
+
+class EditFocusEstimator:
+    """Edit-focused retrieval: BM25 queried with the EDITED SENTENCE, not the whole changed chunk.
+
+    The ERB Review 1 run (150 Phase 1 E1 INJECTED test cases) is why this is the main generator: whole-chunk queries
+    capped candidate-pool recall at 0.33, because a one-sentence copy is buried under the other ~250 tokens of the
+    query. BM25 on the edited sentence alone recovered 0.965 of gold chunks on reworded copies — more than 3-shingle
+    containment (0.76) or SentenceAnchorEstimator (0.50), which is kept only as an ablation.
+
+    focus = changed_sentence(old, new) for an UPDATE (from the edit itself, never from gold); for a newly created
+    chunk, its own text. Scores are max-normalised; top-k only."""
+    name = "EDIT_FOCUS"
+
+    def __init__(self, bm25, graph, *, k: int = 10, confidence: float = 0.8, cross_document_only: bool = True):
+        self.bm25, self.g, self.k, self.confidence, self.cross = bm25, graph, k, confidence, cross_document_only
+
+    def estimate(self, event_id: str, changed: str, as_of=None, *, focus: Optional[str] = None) -> List[ImpactEstimate]:
+        text = focus or self.g.get_node(changed).content
+        own = _doc_of(self.g, changed)
+        hits = []
+        for d, sc in self.bm25.search(text, self.k + 1):
+            if d == changed or not self.g.has_node(d) or sc <= 0:
+                continue
+            n = self.g.get_node(d)
+            if n.artifact_type != "CHUNK" or not n.retrievable or (self.cross and _doc_of(self.g, d) == own):
+                continue
+            hits.append((d, sc))
+        top = max((sc for _, sc in hits), default=0.0) or 1.0
+        return [ImpactEstimate(event_id, d, "CHUNK", round(sc / top, 6), self.confidence, self.name,
+                               {"bm25_focus": round(sc, 4)}) for d, sc in hits[: self.k]]

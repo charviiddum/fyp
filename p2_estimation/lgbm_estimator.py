@@ -40,7 +40,7 @@ FACT_FEATURES = ("same_attr", "same_key")
 def _doc(cid: str) -> str:
     """SPLIT key only. A planted copy 'inj:<chunk>:n:i' is assigned to the document it was copied from, so the
     document-level split keeps it on the same side as its source. NEVER use this for features (see _real_doc)."""
-    if cid.startswith("inj:"):
+    if cid.startswith(("inj:", "xs:")):            # planted copies (Phase 1 INJECTED, Phase 2 cross-source)
         cid = cid.split(":")[1]
     return cid.split("#c")[0]
 
@@ -81,7 +81,9 @@ class FeatureBuilder:
         return float(np.dot(a_vec, v))
 
     def build(self, graph, case, *, bm25, retrieval_log, gold: Optional[set] = None, keep_docs: Optional[set] = None,
-              semantic=None) -> CaseFeatures:
+              semantic=None, extra_candidates=None) -> CaseFeatures:
+        """extra_candidates: chunk ids proposed by other generators (Phase 2 linkers) to score as well; they get
+        the same features as every other candidate. Default None = Phase 1 pool, unchanged."""
         from p3_optimization.impact import CoRetrievalEstimator, PPREstimator, TraceEstimator
         aid = case.artifact_id
         changed = graph.get_node(aid)
@@ -92,7 +94,7 @@ class FeatureBuilder:
         bm = {d: sc / top for d, sc in hits}
         co = {e.artifact_id: e.impact_score for e in CoRetrievalEstimator(retrieval_log, graph).estimate(case.case_id, aid)}
         sem = ({e.artifact_id: e.impact_score for e in semantic.estimate(case.case_id, aid)} if semantic else {})
-        cands = set(trace) | set(ppr) | set(bm) | set(co) | set(sem)
+        cands = set(trace) | set(ppr) | set(bm) | set(co) | set(sem) | set(extra_candidates or ())
         cands = sorted(c for c in cands if c != aid and graph.has_node(c) and graph.get_node(c).artifact_type == "CHUNK"
                        and (keep_docs is None or _doc(c) in keep_docs))
         self.last_candidate_count = len(cands)
