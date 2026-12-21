@@ -76,10 +76,13 @@ def _majority_wrong(case, g, *, lineage_aware: bool, log: ProvenanceLog) -> Opti
 
 def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11, containment_threshold: float = 0.5,
                           anchor_threshold: float = 0.6, anchor_max_df: int = 500, focus_k: int = 10,
+                          containment_edge: float = 0.6, scores: Optional[list] = None,
+                          attacks: Sequence[str] = MODES,
                           out: Optional[Path] = None,
                           splits: Sequence[str] = ("dev", "heldout"),
                           collect: Optional[List[ImpactExample]] = None) -> Dict[str, object]:
-    """collect: if a list is given, one ImpactExample per case is appended (GNN / LightGBM training data, with
+    """scores: if a list is given, raw generator scores of UPDATE cases are appended (scripts.calibrate_thresholds).
+    collect: if a list is given, one ImpactExample per case is appended (GNN / LightGBM training data, with
     candidates = the linked pool and labels = construction gold)."""
     fb = FeatureBuilder(s.registry, s.titles)
     cidx = ContainmentIndex.from_graph(s.graph)
@@ -94,7 +97,8 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
             style_hits: Dict[str, List[float]] = defaultdict(list)
             style_hits_before: Dict[str, List[float]] = defaultdict(list)
             gen_hits: Dict[tuple, List[float]] = defaultdict(list)
-            for g, cs, log, keep in generate_cases(s, n_per_attack, split=split, at=at, seed=seed):
+            for g, cs, log, keep in generate_cases(s, n_per_attack, split=split, at=at, seed=seed,
+                                                    attacks=attacks):
                 case = cs.case
                 for r in log.records():
                     prov_all.append(r)
@@ -114,7 +118,7 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
                     cf = fb.build(g, case, bm25=s.bm25, retrieval_log=s.exposure_log, gold=gold, keep_docs=keep)
                     before = set(cf.candidates)
                     for c in planted:
-                        link_new_chunk(g, cidx, c, threshold=0.6, at=at)     # online CONTAINS edges + indexing
+                        link_new_chunk(g, cidx, c, threshold=containment_edge, at=at)   # online CONTAINS + index
                     cont_s = {e.artifact_id: e.impact_score for e in
                               ContainmentEstimator(cidx, g, threshold=containment_threshold)
                               .estimate(case.case_id, case.artifact_id) if _doc(e.artifact_id) in keep}
@@ -131,6 +135,10 @@ def run_cross_source_eval(s, n_per_attack: int, *, at: datetime, seed: int = 11,
                              .estimate(case.case_id, case.artifact_id, focus=focus) if _doc(e.artifact_id) in keep}
                     foc = set(foc_s)
                     after = before | cont | foc                  # recommended pool (anchor = ablation only)
+                    if scores is not None and cs.attack == "UPDATE":   # raw scores for threshold calibration
+                        scores.append({"gold": set(gold), "before": set(before), "containment": dict(cont_s),
+                                       "anchor": dict(anc_s),
+                                       "focus": [c for c, _ in sorted(foc_s.items(), key=lambda t: (-t[1], t[0]))]})
                     for name, pool in (("containment", cont), ("anchor", anc), ("edit_focus", foc)):
                         for c, st in cs.styles.items():
                             if c in gold and cs.attack == "UPDATE":   # copies of the CHANGED fact only

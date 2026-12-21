@@ -1,0 +1,38 @@
+note: 'Hand-set defaults: the values every Phase 1 / Review 1 number was produced
+  with. Learn the tunable ones on DEV data with `python -m scripts.calibrate_thresholds`,
+  then pass --thresholds data/calibrated_thresholds.yaml to held-out runs.'
+values:
+  trust_gate_resolution: 0.345
+  num_tol: 0.01
+  context_blocking: 0.4
+  minhash_duplicate: 0.5
+  semantic_duplicate: 0.9
+  containment_edge: 0.6
+  containment_estimator: 0.5
+  anchor: 0.6
+  edit_focus_k: 10
+  similarity_link: 0.8
+  entity_resolution: 0.5
+provenance:
+  trust_gate_resolution:
+    how: prior
+  num_tol:
+    how: prior
+  context_blocking:
+    how: prior
+  minhash_duplicate:
+    how: prior
+  semantic_duplicate:
+    how: prior
+  containment_edge:
+    how: prior
+  containment_estimator:
+    how: prior
+  anchor:
+    how: prior
+  edit_focus_k:
+    how: prior
+  similarity_link:
+    how: prior
+  entity_resolution:
+    how: prior

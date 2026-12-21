@@ -141,3 +141,34 @@ python -m scripts.run_cross_source --cache-from data/erb --cases 100 --seed 41  
 Synthetic smoke (NOT reportable): UPDATE pool recall dev 0.23 → 1.00, held-out 0.31 → 1.00; containment alone
 finds 0–13% of reworded copies and 44–50% of embedded/reformatted ones, edit focus finds all of them on this corpus.
 Full suite: 252 tests, 1 skipped. CI: `.github/workflows/tests.yml` runs the suite on every push.
+
+# Learned thresholds (no more hand-set cut-offs in the evaluation path)
+
+Every decision threshold now lives in `config/thresholds.yaml` (`p1_data/thresholds.py`). That file holds the
+hand-set values every Phase 1 / Review 1 number used, so running without flags reproduces the past results.
+`scripts/calibrate_thresholds.py` **learns** the tunable ones on **DEV data only** and writes
+`data/calibrated_thresholds.yaml`, with a provenance entry for each value (data, objective, grid, scores, chosen value).
+Held-out runs load that file frozen; nothing is re-tuned on held-out seeds.
+
+| Threshold | Learned from (DEV only) | Objective |
+|---|---|---|
+| `containment_estimator` (+ `containment_edge`, tied) | cross-source DEV split (train docs), UPDATE cases | knee: fewest added candidates with recall ≥ (1 − tol) × best |
+| `anchor` | same | same knee rule |
+| `edit_focus_k` | same | same knee rule over k ∈ {1,2,3,5,10,20,50} |
+| `entity_resolution` | DEV alias benchmark | max pairwise F1 |
+| `trust_gate_resolution` | maintenance eval, DEV seeds (11,12), FACT_LEVEL + ADVERSARIAL | max over θ of the worst mode's mean CRAG (ties → 0.345) |
+
+Kept as priors, with the reason written into the file: `num_tol`, `context_blocking`, `minhash_duplicate`,
+`semantic_duplicate`, `similarity_link`. None has labelled data to learn from yet. Each can be learned as soon as
+a labelled link or pair sample exists.
+
+```bash
+python -m scripts.calibrate_thresholds --cache-from data/erb            # learn on DEV, writes data/calibrated_thresholds.yaml
+python -m scripts.run_link_eval        --cache-from data/erb --thresholds data/calibrated_thresholds.yaml
+python -m scripts.run_cross_source     --cache-from data/erb --thresholds data/calibrated_thresholds.yaml --seed 41
+python -m scripts.run_maintenance_eval --thresholds data/calibrated_thresholds.yaml --seed-start 21   # held-out seeds, never 11-12
+python -m scripts.run_link_eval --set edit_focus_k=5                     # one-off override for an ablation
+```
+
+Report both rows in the thesis: "hand-set prior" and "learned on DEV". The calibrated values will change the held-out
+tables, so re-run them.

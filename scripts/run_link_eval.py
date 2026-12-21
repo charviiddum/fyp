@@ -41,13 +41,13 @@ def _load(a):
     return load_documents_jsonl(src / "subset_docs.jsonl"), load_questions_jsonl(src / "questions.jsonl")
 
 
-def linked_audit(s, now, extra_pairs, link_ok):
+def linked_audit(s, now, extra_pairs, link_ok, context_threshold: float = 0.4):
     """typed_only_audit with extra context pairs; the precision filter also accepts link evidence."""
     from eval.erb_setup import doc_of, same_object
     from p2_estimation.conflict_detector import block, context_blocking
     facts = [f for f in s.graph.all_facts() if f.value_type != "TEXT"]
     pairs = block(facts)
-    ctx = context_blocking(facts, lambda f: s.graph.get_node(f.artifact_id).content, threshold=0.4) | set(extra_pairs)
+    ctx = context_blocking(facts, lambda f: s.graph.get_node(f.artifact_id).content, threshold=context_threshold) | set(extra_pairs)
     conflicts, _ = s.pipeline.detector.detect(facts, now, pairs=pairs, context_pairs=ctx)
     kept = []
     for c in conflicts:
@@ -66,12 +66,20 @@ def main() -> None:
     ap.add_argument("--out", default="data/erb_links")
     ap.add_argument("--cases", type=int, default=150)
     ap.add_argument("--seed", type=int, default=7, help="7 = the Phase 1 E1 seed (same test cases)")
-    ap.add_argument("--containment-threshold", type=float, default=0.5)
-    ap.add_argument("--anchor-threshold", type=float, default=0.6)
+    ap.add_argument("--thresholds", default=None, help="threshold file (default config/thresholds.yaml)")
+    ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override one threshold")
+    ap.add_argument("--containment-threshold", type=float, default=None, help="default: thresholds file")
+    ap.add_argument("--anchor-threshold", type=float, default=None, help="default: thresholds file")
     ap.add_argument("--embed", choices=["none", "hash", "bge"], default="none")
-    ap.add_argument("--sim-threshold", type=float, default=0.80)
-    ap.add_argument("--er-threshold", type=float, default=0.5)
+    ap.add_argument("--sim-threshold", type=float, default=None, help="default: thresholds file")
+    ap.add_argument("--er-threshold", type=float, default=None, help="default: thresholds file")
     a = ap.parse_args()
+    from p1_data.thresholds import from_args
+    th = from_args(a.thresholds, a.set)
+    a.containment_threshold = th.containment_estimator if a.containment_threshold is None else a.containment_threshold
+    a.anchor_threshold = th.anchor if a.anchor_threshold is None else a.anchor_threshold
+    a.sim_threshold = th.similarity_link if a.sim_threshold is None else a.sim_threshold
+    a.er_threshold = th.entity_resolution if a.er_threshold is None else a.er_threshold
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -85,7 +93,7 @@ def main() -> None:
 
     docs, questions = _load(a)
     print(f"[{time.time() - t0:6.1f}s] {len(docs)} docs; building graph (Phase 1 pipeline) …")
-    s = build(docs, questions, ingest_time=INGEST_TIME)
+    s = build(docs, questions, ingest_time=INGEST_TIME, thresholds=th if (a.thresholds or a.set) else None)
     dense = None
     if a.embed != "none":
         from serving.dense import DenseIndex, HashEmbedder, STEmbedder
@@ -126,7 +134,7 @@ def main() -> None:
           f"{ {k: v['f1'] for k, v in er['systems'].items()} }; {n_adj} pairs exported for adjudication")
 
     # 4. link edges on the corpus + report
-    rep = build_link_edges(s.graph, s.registry, containment=True, containment_threshold=a.containment_threshold,
+    rep = build_link_edges(s.graph, s.registry, containment=True, containment_threshold=th.containment_edge,
                            dense_index=dense, similarity_threshold=a.sim_threshold, resolution=res, at=INGEST_TIME)
     (out / "link_report.json").write_text(json.dumps(asdict(rep), indent=2))
     print(f"[{time.time() - t0:6.1f}s] edges: {rep.cross_document}  per chunk: {rep.edges_per_chunk}")
@@ -138,7 +146,7 @@ def main() -> None:
 
     def link_ok(fa, fb):
         return tuple(sorted((fa.artifact_id, fb.artifact_id))) in contained
-    ext = linked_audit(s, AUDIT_TIME, lp | rp, link_ok)
+    ext = linked_audit(s, AUDIT_TIME, lp | rp, link_ok, th.context_blocking)
     audit = {"baseline_conflicts": len(base.conflicts), "with_links_conflicts": len(ext),
              "linked_pairs": len(lp), "resolved_pairs": len(rp),
              "conflict_question_recall_baseline": base_cqr,
