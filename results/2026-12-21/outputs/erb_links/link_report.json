@@ -4,13 +4,14 @@
     "CONTAINS": 62,
     "DUPLICATES": 2,
     "EMBEDS": 22507,
-    "PARENT_OF": 22507
+    "PARENT_OF": 22507,
+    "SAME_ENTITY": 11
   },
   "cross_document": {
     "CITES": 0,
     "CONTAINS": 62,
     "DUPLICATES": 2,
-    "SAME_ENTITY": 0,
+    "SAME_ENTITY": 11,
     "SIMILAR_TO": 0
   },
   "chunks": 22507,
@@ -19,10 +20,10 @@
     "CITES": 0.0,
     "CONTAINS": 0.0055,
     "SIMILAR_TO": 0.0,
-    "SAME_ENTITY": 0.0
+    "SAME_ENTITY": 0.001
   },
   "seconds": {
-    "CONTAINS": 17.91,
+    "CONTAINS": 18.078,
     "SAME_ENTITY": 0.002
   }
 }

@@ -29,11 +29,11 @@
   "anchor_threshold": 0.8,
   "similarity": null,
   "runtime": {
-    "containment_index_build_s": 26.162,
+    "containment_index_build_s": 26.359,
     "containment_index_peak_mb": 1944.0,
-    "containment_query_ms_per_case": 44.32,
-    "anchor_query_ms_per_case": 40.48,
-    "phase1_pool_ms_per_case": 361.57
+    "containment_query_ms_per_case": 47.7,
+    "anchor_query_ms_per_case": 41.11,
+    "phase1_pool_ms_per_case": 362.68
   },
   "indexed_chunks": 22507
 }

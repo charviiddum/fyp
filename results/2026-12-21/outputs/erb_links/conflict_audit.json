@@ -1,8 +1,8 @@
 {
   "baseline_conflicts": 11,
-  "with_links_conflicts": 11,
+  "with_links_conflicts": 16,
   "linked_pairs": 31,
-  "resolved_pairs": 0,
+  "resolved_pairs": 33,
   "conflict_question_recall_baseline": {
     "n_conflicting_questions": 20,
     "hit": 5,

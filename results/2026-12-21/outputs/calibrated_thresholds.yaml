@@ -1,4 +1,4 @@
-note: Calibrated 2026-12-21T18:25:56 on DEV data only (data/erb). Freeze for held-out
+note: Calibrated 2026-12-21T19:13:03 on DEV data only (data/erb). Freeze for held-out
   runs.
 values:
   trust_gate_resolution: 0.345
@@ -11,7 +11,7 @@ values:
   anchor: 0.8
   edit_focus_k: 3
   similarity_link: 0.8
-  entity_resolution: 0.8
+  entity_resolution: 0.4
 provenance:
   trust_gate_resolution:
     how: prior
@@ -135,29 +135,29 @@ provenance:
     - 0.8
     - 0.9
     f1:
-    - 0.7328
-    - 0.8157
-    - 0.8187
-    - 0.8321
-    - 0.838
-    - 0.8391
-    - 0.7979
-    chosen: 0.8
+    - 0.7425
+    - 0.7989
+    - 0.7913
+    - 0.7463
+    - 0.7149
+    - 0.6873
+    - 0.6406
+    chosen: 0.4
     reference_f1_if_weights_refit:
-    - 0.8106
-    - 0.8212
-    - 0.8289
-    - 0.8336
-    - 0.8462
-    - 0.8528
-    - 0.8719
+    - 0.2765
+    - 0.4395
+    - 0.5082
+    - 0.5412
+    - 0.6129
+    - 0.6745
+    - 0.6838
     fitted_weights:
-    - -0.1953
-    - 21.0255
-    - 0.4492
-    - 8.303
+    - 0.0947
+    - 24.0442
+    - 8.8672
+    - -4.157
     - 0.0
-    - -9.112
+    - -3.1365
     - 0.0
     - 0.0
-    fitted_bias: -9.1084
+    fitted_bias: -5.7021

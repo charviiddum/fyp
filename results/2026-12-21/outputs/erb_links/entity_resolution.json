@@ -6,67 +6,104 @@
       "f1": 0.0,
       "tp": 0,
       "fp": 0,
-      "fn": 3190,
-      "mentions": 1696
+      "fn": 4450,
+      "mentions": 1929
     },
     "normalised": {
       "precision": 1.0,
-      "recall": 0.6,
-      "f1": 0.75,
-      "tp": 1914,
+      "recall": 0.4189,
+      "f1": 0.5904,
+      "tp": 1864,
       "fp": 0,
-      "fn": 1276,
-      "mentions": 1696
+      "fn": 2586,
+      "mentions": 1929
     },
     "prior": {
-      "precision": 0.9962,
-      "recall": 0.7451,
-      "f1": 0.8526,
-      "tp": 2377,
-      "fp": 9,
-      "fn": 813,
-      "mentions": 1696
+      "precision": 0.8267,
+      "recall": 0.7836,
+      "f1": 0.8046,
+      "tp": 3487,
+      "fp": 731,
+      "fn": 963,
+      "mentions": 1929
     },
     "fitted": {
-      "precision": 0.9152,
-      "recall": 0.8157,
-      "f1": 0.8626,
-      "tp": 2602,
-      "fp": 241,
-      "fn": 588,
-      "mentions": 1696
+      "precision": 0.2952,
+      "recall": 0.8416,
+      "f1": 0.4371,
+      "tp": 3745,
+      "fp": 8941,
+      "fn": 705,
+      "mentions": 1929
     }
   },
   "dev": {
     "bases": 207,
-    "mentions": 1769,
-    "train_pairs": 102402,
-    "positives": 3310
+    "mentions": 2132,
+    "train_pairs": 129864,
+    "positives": 4980
   },
   "test": {
     "bases": 193,
-    "mentions": 1696,
-    "gold_pairs": 3190,
-    "blocking_recall": 0.9881,
-    "candidate_pairs": 91812,
+    "mentions": 1929,
+    "gold_pairs": 4450,
+    "blocking_recall": 0.9863,
+    "candidate_pairs": 107923,
     "skipped_blocks": 2
   },
-  "threshold": 0.8,
+  "threshold": 0.4,
   "fitted_weights": [
-    -0.132,
-    22.016,
-    0.948,
-    5.829,
+    0.484,
+    24.812,
+    8.538,
+    -4.434,
     0.0,
-    -9.346,
+    -3.264,
     0.0,
     0.0
   ],
   "corpus": {
     "mentions": 1020,
-    "entities": 1020,
-    "multi_mention_entities": 0,
-    "examples": {},
+    "entities": 1011,
+    "multi_mention_entities": 9,
+    "examples": {
+      "ent:slo_to_customer_impact_classifier_and_remediation_workflow": [
+        "add_slo_customer_impact_classifier_remediation_workflow_doc_scoring_comms",
+        "slo_to_customer_impact_classifier_and_remediation_workflow"
+      ],
+      "ent:gateway": [
+        "api-gateway",
+        "inference-gateway"
+      ],
+      "ent:as_you_go": [
+        "as-you-go",
+        "pay-as-you-go"
+      ],
+      "ent:enterprise_deal_acceleration_playbook_security_faq_working": [
+        "deal_acceleration_playbook_and_enterprise_messaging_security_faq",
+        "enterprise_deal_acceleration_playbook_security_faq_working"
+      ],
+      "ent:edge_telemetry_validation_and_onboarding_playbook_for_enterprise_tenants": [
+        "edge_telemetry_validation_and_onboarding_playbook_for_enterprise_tenants",
+        "telemetry_normalization_and_fidelity_acceptance_playbook_for_enterprise_tenants"
+      ],
+      "ent:operator_fallback_experiment_matrix_and_cost_penalty_catalog": [
+        "fallback_experiment_matrix_cost_penalty_catalog_working_notes",
+        "operator_fallback_experiment_matrix_and_cost_penalty_catalog"
+      ],
+      "ent:tenant_configurable": [
+        "operator-configurable",
+        "tenant-configurable"
+      ],
+      "ent:small_seq": [
+        "small-seq",
+        "small-sequence"
+      ],
+      "ent:unified_capacity_transition_prd_slo_aligned_consumption_and_dedicated_migration": [
+        "unified_capacity_transition_migration_prd_slo_aligned_consumption_dedicated_migr",
+        "unified_capacity_transition_prd_slo_aligned_consumption_and_dedicated_migration"
+      ]
+    },
     "blocking": {
       "mentions": 1020,
       "candidate_pairs": 37741,

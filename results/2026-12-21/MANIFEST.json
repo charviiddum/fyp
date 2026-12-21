@@ -1,17 +1,17 @@
 {
-  "collected_at": "2026-12-21T18:43:27",
+  "collected_at": "2026-12-21T19:29:11",
   "source": "data",
   "code": {
-    "commit": "aaf17206708057000a0dba1f0a6be47fea61a665",
+    "commit": "a8696e941691766111115576ac7f3771abd1325a",
     "branch": "main",
-    "dirty": false
+    "dirty": true
   },
   "copied": [
     {
       "file": "calibrated_thresholds.yaml",
-      "bytes": 3205,
-      "sha256": "a6afd329887deb0720e6211f859b0477dc800e5164ec794a2a3fb6ad7b3c7fc5",
-      "modified": "2026-12-21T18:25:56"
+      "bytes": 3207,
+      "sha256": "418f48a64c34f47a9d8fa7a8134bd30a1f28e02aa97336ec74c7ca8ea1516a92",
+      "modified": "2026-12-21T19:13:03"
     },
     {
       "file": "contradoc/ContraDoc.json",
@@ -501,39 +501,39 @@
     },
     {
       "file": "erb_links/conflict_audit.json",
-      "bytes": 642,
-      "sha256": "508efca23fd6634713cc245eec612917545b07d02105c0eef00ae2a23dab5716",
-      "modified": "2026-12-21T18:36:08"
+      "bytes": 643,
+      "sha256": "ba5e288955859f4a9544ac01c7da4881f3114bdf70d7d44810b299ebba0587eb",
+      "modified": "2026-12-21T19:24:06"
     },
     {
       "file": "erb_links/entity_resolution.json",
-      "bytes": 1299,
-      "sha256": "ed31cc34e411a6430e28934352109f7968dffd1882c94943defc196cafbfaa8c",
-      "modified": "2026-12-21T18:35:50"
+      "bytes": 2912,
+      "sha256": "be47dcc90357515ea452c928cca6a9cea8b2297f13848faf3d5a2255d683fdbf",
+      "modified": "2026-12-21T19:23:47"
     },
     {
       "file": "erb_links/er_adjudication.csv",
-      "bytes": 45,
-      "sha256": "178a7c38c8028831ec53a8ebbe6c5c40b356eb7f27f9a4bdf671ff52256c52c1",
-      "modified": "2026-12-21T18:35:50"
+      "bytes": 3891,
+      "sha256": "72a5d8ece2b26a4daf8a38be6311d603be7ca8a97431294bc6453934ba5d4416",
+      "modified": "2026-12-21T19:23:47"
     },
     {
       "file": "erb_links/link_eval_paraphrased.json",
       "bytes": 1038,
-      "sha256": "747aab6e4d7bd3cb7ebb706f410c66754d4ab4c29c60f99bdeee6c0cb08e23ba",
-      "modified": "2026-12-21T18:31:52"
+      "sha256": "987c27876f9ffe8f5f1fc85abe83eb77d1997d2982a057c99354252e0c2bad50",
+      "modified": "2026-12-21T19:19:04"
     },
     {
       "file": "erb_links/link_eval_verbatim.json",
-      "bytes": 1037,
-      "sha256": "48752a0ba693c86e56ee9d997d2b63fac7cb53b9bba13c372fe75bed5120613b",
-      "modified": "2026-12-21T18:29:29"
+      "bytes": 1036,
+      "sha256": "2634aa24c23922f2ff06480e1820ef46cafab79a43879646e9ecbbefdea93615",
+      "modified": "2026-12-21T19:16:40"
     },
     {
       "file": "erb_links/link_report.json",
-      "bytes": 486,
-      "sha256": "2dff34ded12c54792c2215560442309359a747239a1ab65fb723ee4492c5ddb4",
-      "modified": "2026-12-21T18:36:08"
+      "bytes": 513,
+      "sha256": "8a2c57408ba90a6b1fb6570d2935556c0f0451abd0bb93c9c7c002c2a4f7ad4b",
+      "modified": "2026-12-21T19:24:05"
     },
     {
       "file": "erb_nli/nli_adjudication.csv",
@@ -712,6 +712,725 @@
     {
       "file": "wixqa/subset_plan.json",
       "reason": "input or bulky format"
+    }
+  ],
+  "earlier": [
+    {
+      "collected_at": "2026-12-21T18:43:27",
+      "source": "data",
+      "code": {
+        "commit": "aaf17206708057000a0dba1f0a6be47fea61a665",
+        "branch": "main",
+        "dirty": false
+      },
+      "copied": [
+        {
+          "file": "calibrated_thresholds.yaml",
+          "bytes": 3205,
+          "sha256": "a6afd329887deb0720e6211f859b0477dc800e5164ec794a2a3fb6ad7b3c7fc5",
+          "modified": "2026-12-21T18:25:56"
+        },
+        {
+          "file": "contradoc/ContraDoc.json",
+          "bytes": 4420050,
+          "sha256": "def2213b8c6314353614ddadd0c8bbefeb883a2ccd4ebfcacacf10e8754e158c",
+          "modified": "2026-10-02T23:11:26"
+        },
+        {
+          "file": "contradoc/nli_calibration.json",
+          "bytes": 12543,
+          "sha256": "5d91d98ba07c3b0484b4ad3ce8c25f18a96007b0a4014097667ab01412e9a79c",
+          "modified": "2026-10-02T23:36:25"
+        },
+        {
+          "file": "erb/adjudication_top100.csv",
+          "bytes": 3448,
+          "sha256": "9054360eee94c5307bf644b0c63eeb2572b079e83cf7e0e469e1830cf02444ef",
+          "modified": "2026-09-25T15:41:28"
+        },
+        {
+          "file": "erb/audit_summary.json",
+          "bytes": 1790,
+          "sha256": "9efcf2bd56d779264ef2090052d7034d48cd264234b86dc81ac6f2e65b663a29",
+          "modified": "2026-09-25T15:41:28"
+        },
+        {
+          "file": "erb/stale_copies.csv",
+          "bytes": 477,
+          "sha256": "f22b59c51d426a674490c63e841995458d7106af81e8447c4917964ed92eb69b",
+          "modified": "2026-09-25T15:41:28"
+        },
+        {
+          "file": "erb20k/adjudication_top100.csv",
+          "bytes": 5365,
+          "sha256": "3779343251f2258e3f63ff029a31a1af5a20b8af8d60bc94992bc447d9f5129e",
+          "modified": "2026-10-02T17:46:15"
+        },
+        {
+          "file": "erb20k/audit_summary.json",
+          "bytes": 2084,
+          "sha256": "49e2a30a0c63ee70288f14dcc75bf8fb33b2eb1f9175725f7cbb7d4ca11f0658",
+          "modified": "2026-10-02T17:46:15"
+        },
+        {
+          "file": "erb20k/stale_copies.csv",
+          "bytes": 477,
+          "sha256": "f22b59c51d426a674490c63e841995458d7106af81e8447c4917964ed92eb69b",
+          "modified": "2026-10-02T17:46:15"
+        },
+        {
+          "file": "erb_e1/adjudication_top100.csv",
+          "bytes": 3448,
+          "sha256": "9054360eee94c5307bf644b0c63eeb2572b079e83cf7e0e469e1830cf02444ef",
+          "modified": "2026-10-02T18:42:27"
+        },
+        {
+          "file": "erb_e1/audit_summary.json",
+          "bytes": 1818,
+          "sha256": "632c157b6287b7a8238adf9490f12931422adde0111ca1b8f85e518b66b8a283",
+          "modified": "2026-10-02T18:42:27"
+        },
+        {
+          "file": "erb_e1/e1_fact_level.json",
+          "bytes": 1205,
+          "sha256": "414c5e5ed1b6f6cc4d6aa198110640201a12dd88744bdacf14eeefb202115c99",
+          "modified": "2026-10-02T18:42:49"
+        },
+        {
+          "file": "erb_e1/e1_injected.json",
+          "bytes": 1233,
+          "sha256": "2387d9af0d42244f075c546ad05c18a1b7e0a87e77ab9c657e236811eb798589",
+          "modified": "2026-10-02T18:43:16"
+        },
+        {
+          "file": "erb_e1/stale_copies.csv",
+          "bytes": 477,
+          "sha256": "f22b59c51d426a674490c63e841995458d7106af81e8447c4917964ed92eb69b",
+          "modified": "2026-10-02T18:42:27"
+        },
+        {
+          "file": "erb_e1s/adjudication_top100.csv",
+          "bytes": 3448,
+          "sha256": "9054360eee94c5307bf644b0c63eeb2572b079e83cf7e0e469e1830cf02444ef",
+          "modified": "2026-10-03T00:38:51"
+        },
+        {
+          "file": "erb_e1s/audit_summary.json",
+          "bytes": 1818,
+          "sha256": "a21475c5ac7622a6d7868e713005f2d5a7dc6b1e562d1eaac47480f8b9f536b8",
+          "modified": "2026-10-03T00:38:51"
+        },
+        {
+          "file": "erb_e1s/e1_supervised_fact_level.json",
+          "bytes": 3017,
+          "sha256": "74d31027070f315ac770fae27c793674ba2302566f67a5a7aabe561ce8a6e47d",
+          "modified": "2026-10-03T00:41:09"
+        },
+        {
+          "file": "erb_e1s/e1_supervised_injected.json",
+          "bytes": 3064,
+          "sha256": "eeebf6ed0b2bd2d36e5758214500129036ef58d800b4e60735646af48ea0b2d2",
+          "modified": "2026-10-03T00:43:51"
+        },
+        {
+          "file": "erb_e1s/stale_copies.csv",
+          "bytes": 477,
+          "sha256": "f22b59c51d426a674490c63e841995458d7106af81e8447c4917964ed92eb69b",
+          "modified": "2026-10-03T00:38:51"
+        },
+        {
+          "file": "erb_e2e/e2e_records.csv",
+          "bytes": 1109737,
+          "sha256": "0404203ab8a18e9d817a110215d471a1e2b670326ad752f8697160d424f92953",
+          "modified": "2026-12-21T17:13:15"
+        },
+        {
+          "file": "erb_e2e/e2e_summary.json",
+          "bytes": 41234,
+          "sha256": "a3e72bf4bf75d95b52fa1c75ad1fd1bd3a1964f52088ce7a296f9609fda50245",
+          "modified": "2026-12-21T17:13:16"
+        },
+        {
+          "file": "erb_eval/efficacy.json",
+          "bytes": 253,
+          "sha256": "6bfd902e572c3ad418d6a3aa5eccd0cd43cd2e40eb23271ae539adc2408eabc2",
+          "modified": "2026-12-21T17:05:16"
+        },
+        {
+          "file": "erb_eval/pareto.csv",
+          "bytes": 1453,
+          "sha256": "11f62b43a9c8c0f282c6016671a63abd843948667171a4dff3ccd5a6dc6a86a6",
+          "modified": "2026-12-21T17:05:16"
+        },
+        {
+          "file": "erb_eval/records.csv",
+          "bytes": 507789,
+          "sha256": "42dd99fbd5805a163f8af9444a996e72dc719691c7c0e82e791dda41db6d7dba",
+          "modified": "2026-12-21T17:05:10"
+        },
+        {
+          "file": "erb_eval/summary.json",
+          "bytes": 39261,
+          "sha256": "953e93ffd631ea4855b814a72b994c27ea41cc87e199444491ed5f83dc2aaefb",
+          "modified": "2026-12-21T17:05:16"
+        },
+        {
+          "file": "erb_eval_20k/efficacy.json",
+          "bytes": 223,
+          "sha256": "d46ea9778a42226be59e6ae5897ba2efddf8e85b84e846f239bce09c08b27c9c",
+          "modified": "2026-10-02T17:55:16"
+        },
+        {
+          "file": "erb_eval_20k/pareto.csv",
+          "bytes": 955,
+          "sha256": "82e2ea16c79fbafb24cf6a4e7baf389646d6881661eb9540fb80e1ed8ae225db",
+          "modified": "2026-10-02T17:55:16"
+        },
+        {
+          "file": "erb_eval_20k/records.csv",
+          "bytes": 127979,
+          "sha256": "d2d6f5813c4bdae8325dd4dc967c42779a78063ec29072079e241cff719563af",
+          "modified": "2026-10-02T17:55:16"
+        },
+        {
+          "file": "erb_eval_20k/summary.json",
+          "bytes": 23455,
+          "sha256": "6be5f2e379358ae6f44d5b4ca742b26d6029300dce778d6589f44c0c1794a015",
+          "modified": "2026-10-02T17:55:16"
+        },
+        {
+          "file": "erb_eval_20k_v9b/efficacy.json",
+          "bytes": 223,
+          "sha256": "d46ea9778a42226be59e6ae5897ba2efddf8e85b84e846f239bce09c08b27c9c",
+          "modified": "2026-10-02T18:11:07"
+        },
+        {
+          "file": "erb_eval_20k_v9b/pareto.csv",
+          "bytes": 955,
+          "sha256": "82e2ea16c79fbafb24cf6a4e7baf389646d6881661eb9540fb80e1ed8ae225db",
+          "modified": "2026-10-02T18:11:07"
+        },
+        {
+          "file": "erb_eval_20k_v9b/records.csv",
+          "bytes": 128548,
+          "sha256": "253cc43e62eb2f755863570b04e8bd29ea8a963732f9ff2e88a156304062cdb4",
+          "modified": "2026-10-02T18:11:06"
+        },
+        {
+          "file": "erb_eval_20k_v9b/summary.json",
+          "bytes": 23438,
+          "sha256": "0d64b2e0fc78853d5a429d3ee191cdb9c945a9b55fe5f3416b0af7b555ac035b",
+          "modified": "2026-10-02T18:11:07"
+        },
+        {
+          "file": "erb_eval_adv5/pareto.csv",
+          "bytes": 1050,
+          "sha256": "59d86298e0f5109eb25330843750e406772dfd81cec7b816b639f83f2e20e86e",
+          "modified": "2026-10-02T18:01:46"
+        },
+        {
+          "file": "erb_eval_adv5/records.csv",
+          "bytes": 374163,
+          "sha256": "82c786c5237db58ba5604a432b6fa602eb65fd9ed4b50dec1bb5fb7f367ca394",
+          "modified": "2026-10-02T18:01:44"
+        },
+        {
+          "file": "erb_eval_adv5/summary.json",
+          "bytes": 23250,
+          "sha256": "2f84cd596d90dfcc7438bf2a8b9741eafda4963b5137110f126dfd8f39b821b6",
+          "modified": "2026-10-02T18:01:46"
+        },
+        {
+          "file": "erb_eval_confirm/efficacy.json",
+          "bytes": 269,
+          "sha256": "2dd019e682b98f8f743cbb18867376aa1356364cfcd30bed9b5ff3c51e932bbf",
+          "modified": "2026-10-02T21:54:30"
+        },
+        {
+          "file": "erb_eval_confirm/pareto.csv",
+          "bytes": 2420,
+          "sha256": "0dfef8b2420a1ebcfcc443ad038ee687ca24b07bc9c14eae2aff8d0fe722dc2d",
+          "modified": "2026-10-02T21:54:30"
+        },
+        {
+          "file": "erb_eval_confirm/records.csv",
+          "bytes": 917069,
+          "sha256": "a848d1de5e740791e17f64e3673c89c38b982b133a5043b6110f79520f056056",
+          "modified": "2026-10-02T21:54:26"
+        },
+        {
+          "file": "erb_eval_confirm/summary.json",
+          "bytes": 65788,
+          "sha256": "0725e560e33fba90150bee4c47d177669331fad55b00b290d2530b87a174a31d",
+          "modified": "2026-10-02T21:54:30"
+        },
+        {
+          "file": "erb_eval_intradoc/efficacy.json",
+          "bytes": 268,
+          "sha256": "0a2757d9156e2071effe286aec04c30ff61a13f790d5114a7cc193f09e39e6e6",
+          "modified": "2026-10-05T12:39:15"
+        },
+        {
+          "file": "erb_eval_intradoc/pareto.csv",
+          "bytes": 2538,
+          "sha256": "7c6fde292088f096e28e90b8c01c6d9255ffcb144d76431af065d98aa09bd20d",
+          "modified": "2026-10-05T12:39:15"
+        },
+        {
+          "file": "erb_eval_intradoc/records.csv",
+          "bytes": 1088656,
+          "sha256": "5ab8d49fd75d8cd4a25b84486e392b0285080c6a3b670406bdd5a4f1930a22cd",
+          "modified": "2026-10-05T12:39:10"
+        },
+        {
+          "file": "erb_eval_intradoc/summary.json",
+          "bytes": 70836,
+          "sha256": "7ab64ed6fef49a6dd86b076fd3a5800288df6581146ef95099b830491afec7e2",
+          "modified": "2026-10-05T12:39:15"
+        },
+        {
+          "file": "erb_eval_step1/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T18:28:45"
+        },
+        {
+          "file": "erb_eval_step1/pareto.csv",
+          "bytes": 3795,
+          "sha256": "348c65820e0014f045b43ea3718ae5f7ab342aa600c49bdc703912175b0f3c6b",
+          "modified": "2026-10-02T18:28:45"
+        },
+        {
+          "file": "erb_eval_step1/records.csv",
+          "bytes": 515249,
+          "sha256": "63aa4cd793f45690a0648a51ee98864d4deded6e912a0747019fc7ce18e6bde7",
+          "modified": "2026-10-02T18:28:43"
+        },
+        {
+          "file": "erb_eval_step1/summary.json",
+          "bytes": 90211,
+          "sha256": "d4bfbe9de75ae7ccb21f1a5821436391a24eff69069bd9b951885e0c8a26a0ea",
+          "modified": "2026-10-02T18:28:45"
+        },
+        {
+          "file": "erb_eval_step2/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T18:36:50"
+        },
+        {
+          "file": "erb_eval_step2/pareto.csv",
+          "bytes": 1222,
+          "sha256": "0a30a186fd12464912b24e40697f9e2f44bb30a4276ee056b7379263c8176496",
+          "modified": "2026-10-02T18:36:50"
+        },
+        {
+          "file": "erb_eval_step2/records.csv",
+          "bytes": 151665,
+          "sha256": "c396b2172c29e773ee01c6846983b613e197f87c6f786d72fe201b3f6c6684e2",
+          "modified": "2026-10-02T18:36:49"
+        },
+        {
+          "file": "erb_eval_step2/summary.json",
+          "bytes": 29101,
+          "sha256": "630aac1f729bde23e56b36914890a96be953215899d1121442a03d4fd6c1efa8",
+          "modified": "2026-10-02T18:36:50"
+        },
+        {
+          "file": "erb_eval_step4/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T19:17:44"
+        },
+        {
+          "file": "erb_eval_step4/pareto.csv",
+          "bytes": 1222,
+          "sha256": "0a30a186fd12464912b24e40697f9e2f44bb30a4276ee056b7379263c8176496",
+          "modified": "2026-10-02T19:17:44"
+        },
+        {
+          "file": "erb_eval_step4/records.csv",
+          "bytes": 170874,
+          "sha256": "33621235a6e49c565dd7ca8d9e5dfa53f71eee05640352d92effdb531a1ace99",
+          "modified": "2026-10-02T19:17:43"
+        },
+        {
+          "file": "erb_eval_step4/summary.json",
+          "bytes": 32489,
+          "sha256": "3c98b26d4acb649f16019f041a7d51cf3c36579a45cd069287a24c245998e594",
+          "modified": "2026-10-02T19:17:44"
+        },
+        {
+          "file": "erb_eval_step5/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T19:42:55"
+        },
+        {
+          "file": "erb_eval_step5/pareto.csv",
+          "bytes": 2289,
+          "sha256": "4b909559f91e5400774863fcc4e408d33f44cd3ad9e1090f3b7116af77ed6af8",
+          "modified": "2026-10-02T19:42:55"
+        },
+        {
+          "file": "erb_eval_step5/records.csv",
+          "bytes": 343546,
+          "sha256": "884f04faf5ab26a9645d6c4a473115648e2f5f0beb37ab11b89ffc65a9afdd7f",
+          "modified": "2026-10-02T19:42:54"
+        },
+        {
+          "file": "erb_eval_step5/summary.json",
+          "bytes": 62989,
+          "sha256": "a8b27ada57fd739f64357f868855d7e027e007f63f47dc546d25a4b8684fb9b8",
+          "modified": "2026-10-02T19:42:55"
+        },
+        {
+          "file": "erb_eval_step5d/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T20:45:45"
+        },
+        {
+          "file": "erb_eval_step5d/pareto.csv",
+          "bytes": 3562,
+          "sha256": "7d436c6f0f3b4e1d414ab93957b202df71c5f844483e453a74b44f3c6a52b846",
+          "modified": "2026-10-02T20:45:45"
+        },
+        {
+          "file": "erb_eval_step5d/records.csv",
+          "bytes": 533207,
+          "sha256": "8b9c9048d3a9719caf353d70a79e73b35aab069e81d17ec70d8889ea625f94ac",
+          "modified": "2026-10-02T20:45:42"
+        },
+        {
+          "file": "erb_eval_step5d/summary.json",
+          "bytes": 95035,
+          "sha256": "50dd740e75eca66f33d50469cc66fa8963523f4a40940d72e85a7b73190c1cfe",
+          "modified": "2026-10-02T20:45:45"
+        },
+        {
+          "file": "erb_eval_v7/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T17:02:13"
+        },
+        {
+          "file": "erb_eval_v7/pareto.csv",
+          "bytes": 933,
+          "sha256": "74c63dd1941141aabe9669e683537880d33051c85f125effdf557dc4021c0b93",
+          "modified": "2026-10-02T17:02:13"
+        },
+        {
+          "file": "erb_eval_v7/records.csv",
+          "bytes": 114161,
+          "sha256": "f19d6766ac4a3fc74b0e664793907656d6a481872d6cf5f0d83ca4138af4c830",
+          "modified": "2026-10-02T17:02:12"
+        },
+        {
+          "file": "erb_eval_v7/summary.json",
+          "bytes": 21600,
+          "sha256": "045783dfcf1b11daf78002504ec02bf7508d6cc9ff16a28365039ef45555b565",
+          "modified": "2026-10-02T17:02:13"
+        },
+        {
+          "file": "erb_eval_v8/efficacy.json",
+          "bytes": 180,
+          "sha256": "53a6d28c78dda4da23791c934deadcf4db7ed6caf26ac536b483489fa016bd33",
+          "modified": "2026-10-02T17:12:16"
+        },
+        {
+          "file": "erb_eval_v8/pareto.csv",
+          "bytes": 813,
+          "sha256": "42eedb2d867a903453e69f3cb32fec0dc6a67667f52255dcb8df1d8394284c4a",
+          "modified": "2026-10-02T17:12:16"
+        },
+        {
+          "file": "erb_eval_v8/records.csv",
+          "bytes": 110735,
+          "sha256": "e5d18cda86e13ee18e1b89c535dc6fbdf340a6a7657dddb6849b0647931c4fbe",
+          "modified": "2026-10-02T17:12:15"
+        },
+        {
+          "file": "erb_eval_v8/summary.json",
+          "bytes": 18480,
+          "sha256": "d126923a075f773161dd6c2b7976502362ff9a2969ff0eebd99a60bc9b681242",
+          "modified": "2026-10-02T17:12:16"
+        },
+        {
+          "file": "erb_eval_v8b/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T17:26:58"
+        },
+        {
+          "file": "erb_eval_v8b/pareto.csv",
+          "bytes": 3124,
+          "sha256": "852719695a317d3139d811cc6e5844b1259bde10e6ad0d3f806eeceb763f1c04",
+          "modified": "2026-10-02T17:26:58"
+        },
+        {
+          "file": "erb_eval_v8b/records.csv",
+          "bytes": 399646,
+          "sha256": "7c82922b908e062e84dd99378b4643edf17c4d6583384ce5497cf29c9412b5f9",
+          "modified": "2026-10-02T17:26:56"
+        },
+        {
+          "file": "erb_eval_v8b/summary.json",
+          "bytes": 70649,
+          "sha256": "fb376467f283fab7e78912d8d286a80a9e6e077b4495109ebe4d1017ba49ebf8",
+          "modified": "2026-10-02T17:26:58"
+        },
+        {
+          "file": "erb_eval_v9/efficacy.json",
+          "bytes": 267,
+          "sha256": "8201b6dc4f4794d2932e879db9e6b0161f404dfb92e18d74edb5bae6ae4258da",
+          "modified": "2026-10-02T17:42:32"
+        },
+        {
+          "file": "erb_eval_v9/pareto.csv",
+          "bytes": 1913,
+          "sha256": "4c87946e96d14b8c829a2475e5145697afad8c12af507bb41bff5bb5bd7ac53f",
+          "modified": "2026-10-02T17:42:32"
+        },
+        {
+          "file": "erb_eval_v9/records.csv",
+          "bytes": 255746,
+          "sha256": "555668657cd4af777c5bae3d99920482efc0e56bad5115fff8a280b9b74a13b1",
+          "modified": "2026-10-02T17:42:30"
+        },
+        {
+          "file": "erb_eval_v9/summary.json",
+          "bytes": 46251,
+          "sha256": "2ac821b4cf76bc8a2074e8e56d074a967608274233ad86157bfbaf44beab8a56",
+          "modified": "2026-10-02T17:42:32"
+        },
+        {
+          "file": "erb_legacy/adjudication_top100.csv",
+          "bytes": 107397,
+          "sha256": "be98b58abd3686c4148c7874d61eb8344e531219567f42bc12702f05386622b5",
+          "modified": "2026-09-25T15:18:18"
+        },
+        {
+          "file": "erb_legacy/audit_summary.json",
+          "bytes": 2172,
+          "sha256": "142f08c456a0417297ce1f26ac7fc5352fc06a7b436748b70b5e8bcdeb79ea31",
+          "modified": "2026-09-25T15:18:18"
+        },
+        {
+          "file": "erb_links/conflict_audit.json",
+          "bytes": 642,
+          "sha256": "508efca23fd6634713cc245eec612917545b07d02105c0eef00ae2a23dab5716",
+          "modified": "2026-12-21T18:36:08"
+        },
+        {
+          "file": "erb_links/entity_resolution.json",
+          "bytes": 1299,
+          "sha256": "ed31cc34e411a6430e28934352109f7968dffd1882c94943defc196cafbfaa8c",
+          "modified": "2026-12-21T18:35:50"
+        },
+        {
+          "file": "erb_links/er_adjudication.csv",
+          "bytes": 45,
+          "sha256": "178a7c38c8028831ec53a8ebbe6c5c40b356eb7f27f9a4bdf671ff52256c52c1",
+          "modified": "2026-12-21T18:35:50"
+        },
+        {
+          "file": "erb_links/link_eval_paraphrased.json",
+          "bytes": 1038,
+          "sha256": "747aab6e4d7bd3cb7ebb706f410c66754d4ab4c29c60f99bdeee6c0cb08e23ba",
+          "modified": "2026-12-21T18:31:52"
+        },
+        {
+          "file": "erb_links/link_eval_verbatim.json",
+          "bytes": 1037,
+          "sha256": "48752a0ba693c86e56ee9d997d2b63fac7cb53b9bba13c372fe75bed5120613b",
+          "modified": "2026-12-21T18:29:29"
+        },
+        {
+          "file": "erb_links/link_report.json",
+          "bytes": 486,
+          "sha256": "2dff34ded12c54792c2215560442309359a747239a1ab65fb723ee4492c5ddb4",
+          "modified": "2026-12-21T18:36:08"
+        },
+        {
+          "file": "erb_nli/nli_adjudication.csv",
+          "bytes": 12805,
+          "sha256": "092ccb6ce2df634c65fc69170199c70c12a6f79898567f435660484f6aeba598",
+          "modified": "2026-10-02T23:37:26"
+        },
+        {
+          "file": "erb_nli/nli_audit.json",
+          "bytes": 1314,
+          "sha256": "b35fffbf7b147cafc4619a41d12a78888efe1696b8cee8d68aa670387929607c",
+          "modified": "2026-10-02T23:37:26"
+        },
+        {
+          "file": "erb_qa/native_qa.json",
+          "bytes": 12449,
+          "sha256": "a789c7ae04406a8303e6192e8b5ed386d96d00fd51b3b5ba57a587146880d694",
+          "modified": "2026-10-02T19:15:16"
+        },
+        {
+          "file": "erb_qa_step6/native_qa.json",
+          "bytes": 6127,
+          "sha256": "a97b228789d8afccb4de8451f80f958522a7b68793a640accec7356bd12dcae2",
+          "modified": "2026-10-02T22:57:08"
+        },
+        {
+          "file": "erb_stream/stream.json",
+          "bytes": 1420,
+          "sha256": "20c3e08e38e24dc665714d5d1da41f3afc54b667840d7f5cb38ccced951e975d",
+          "modified": "2026-10-02T22:51:25"
+        },
+        {
+          "file": "erb_xs/cross_source_summary.json",
+          "bytes": 3459,
+          "sha256": "e4d800eb38c3ef7a9d90b1ff71a0e33586fca35bf1df41c7ef10365b0bb63ec2",
+          "modified": "2026-12-21T15:52:37"
+        },
+        {
+          "file": "erb_xs/gnn_results.json",
+          "bytes": 11548,
+          "sha256": "c9ee940447a5a65f8a33b1612b67b5c094985974fdc7ec4cc810fb0e51a2bb49",
+          "modified": "2026-12-21T16:40:33"
+        },
+        {
+          "file": "erb_xs/graph/meta.json",
+          "bytes": 993469,
+          "sha256": "147b389d321ff0a39e0ca61d5f1d6bfd94aaf959afe9e9d913e1743d6dc02b21",
+          "modified": "2026-12-21T15:53:37"
+        },
+        {
+          "file": "procedural.json",
+          "bytes": 16903,
+          "sha256": "17be7f03a4a1fbd97ba49b038885ad19847407e201a94fc208d8d8a31b54e0ae",
+          "modified": "2026-10-02T20:01:16"
+        },
+        {
+          "file": "ragbench_audit/nli_adjudication.csv",
+          "bytes": 9327,
+          "sha256": "23f74fbffd12dc3d489ad6f3ed420fb941effbd69c0753c4a01afb74be130072",
+          "modified": "2026-10-03T00:06:18"
+        },
+        {
+          "file": "ragbench_audit/ragbench_audit.json",
+          "bytes": 342,
+          "sha256": "3602bff7af4174e10af741129c2b417e291fc05fef1a10ff111671c374eec891",
+          "modified": "2026-10-03T00:06:18"
+        },
+        {
+          "file": "ragbench_audit/typed_adjudication.csv",
+          "bytes": 93,
+          "sha256": "92c07cd874927cb001c48b9c8a0f1c01acc00427b55ac600e100683930658607",
+          "modified": "2026-10-03T00:05:54"
+        },
+        {
+          "file": "real_demo/real_demo.json",
+          "bytes": 12411,
+          "sha256": "fc93266cd325628f2a4afcbf6915807fc7b0c8a92aecd0a015d7335ceec71077",
+          "modified": "2026-10-05T12:12:50"
+        },
+        {
+          "file": "real_demo/real_demo.md",
+          "bytes": 6621,
+          "sha256": "fad917f75681646f349f0fc77a947225a354ba37c753083fdac00b328132629b",
+          "modified": "2026-10-05T12:12:50"
+        },
+        {
+          "file": "real_demo_id/real_demo.json",
+          "bytes": 12845,
+          "sha256": "6ebe89b291380a5df6bf144957205f2a375e31ec7a3fb69b07371f5d278ab050",
+          "modified": "2026-10-20T12:30:42"
+        },
+        {
+          "file": "real_demo_id/real_demo.md",
+          "bytes": 6834,
+          "sha256": "259fd98cc020367193ca7db57a6e77b0f705b7691db8c324076473557243bdc4",
+          "modified": "2026-10-20T12:30:42"
+        },
+        {
+          "file": "temporalwiki_eval/temporal_eval.json",
+          "bytes": 7560,
+          "sha256": "6a55f3628c1731083b2bc71b90a65d8c5d80682e3a3e76a0a23aa872063feda5",
+          "modified": "2026-10-03T00:05:29"
+        },
+        {
+          "file": "wixqa/adjudication_top100.csv",
+          "bytes": 1969,
+          "sha256": "2dbf3a238457782853182028cc053fe7262c7d5317bff65cdd7b31331c3f005f",
+          "modified": "2026-12-21T17:55:09"
+        },
+        {
+          "file": "wixqa/audit_summary.json",
+          "bytes": 1397,
+          "sha256": "b361e1cbb2e393101c2e5e46a0821d3f85776e818a52e45c67d98f8509c0c37e",
+          "modified": "2026-12-21T17:55:09"
+        },
+        {
+          "file": "wixqa/e1_fact_level.json",
+          "bytes": 1212,
+          "sha256": "8c7a7cec833adf0e58ee9f22b7ba6edd4002ff661815d5c84df02e086aea26ac",
+          "modified": "2026-12-21T17:55:19"
+        },
+        {
+          "file": "wixqa/e1_injected.json",
+          "bytes": 1217,
+          "sha256": "d602a1d26c976ac42bf14001b6f046d3c870c7638786fb4e2b738e39fefe1f60",
+          "modified": "2026-12-21T17:55:39"
+        },
+        {
+          "file": "wixqa_eval/efficacy.json",
+          "bytes": 269,
+          "sha256": "090b705add36b085028607fc57bbb899f35146f5304cbf6f90468dadcba7f177",
+          "modified": "2026-12-21T18:02:10"
+        },
+        {
+          "file": "wixqa_eval/pareto.csv",
+          "bytes": 1211,
+          "sha256": "61b529c85c40cf82af5aa8e5e4152342b4b07b154d9af959e8edb0e2228b89be",
+          "modified": "2026-12-21T18:02:10"
+        },
+        {
+          "file": "wixqa_eval/records.csv",
+          "bytes": 418694,
+          "sha256": "2c9faf5a403ac9b7374cdaedf26badbd3c738fc42c3c30202cd586bdd38efa17",
+          "modified": "2026-12-21T18:02:05"
+        },
+        {
+          "file": "wixqa_eval/summary.json",
+          "bytes": 33842,
+          "sha256": "ff8ed488fe696f8236aaa6e1240c750c12dfda801f124c264d09cd09aa38d726",
+          "modified": "2026-12-21T18:02:10"
+        },
+        {
+          "file": "wixqa_qa/native_qa.json",
+          "bytes": 300,
+          "sha256": "cd97c0705fd5f7a608317ab6f74e757a86ee2ae64e65da6b7e5c6b16a0fd15dd",
+          "modified": "2026-12-21T18:02:52"
+        }
+      ],
+      "skipped": [
+        {
+          "file": "erb/subset_plan.json",
+          "reason": "input or bulky format"
+        },
+        {
+          "file": "erb20k/subset_plan.json",
+          "reason": "input or bulky format"
+        },
+        {
+          "file": "erb_legacy/subset_plan.json",
+          "reason": "input or bulky format"
+        },
+        {
+          "file": "ghb/subset_plan.json",
+          "reason": "input or bulky format"
+        },
+        {
+          "file": "wixqa/subset_plan.json",
+          "reason": "input or bulky format"
+        }
+      ]
     }
   ]
 }
