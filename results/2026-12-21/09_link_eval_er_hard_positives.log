@@ -1,0 +1,33 @@
+# Run: re-calibrate (skip trust) and re-run linking after PR 16 (hard-positive aliases; stratified adjudication export)
+# Commands:
+#   python -m scripts.calibrate_thresholds --cache-from data/erb --skip-trust
+#   python -m scripts.run_link_eval --cache-from data/erb --thresholds data/calibrated_thresholds.yaml --seed 41
+# Machine: charvi's laptop. Pasted: 2026-12-21 13:54 UTC. Code: main 56d4cb0 (git pull in the same paste).
+# The exported sheet, with labels, is docs/annotations/er_adjudication_v2_labelled.csv; scores: 10_er_precision_v2.json
+
+[  72.4s] 5003 docs loaded; calibrating on DEV data only
+[ 158.6s] generators: {'containment_estimator': 0.3, 'anchor': 0.8, 'edit_focus_k': 3, 'containment_edge': 0.3}
+[1197.2s] entity resolution: {'entity_resolution': 0.4}
+done in 1197.2s -> data/calibrated_thresholds.yaml
+{
+ "trust_gate_resolution": 0.345,
+ "num_tol": 0.01,
+ "context_blocking": 0.4,
+ "minhash_duplicate": 0.5,
+ "semantic_duplicate": 0.9,
+ "containment_edge": 0.3,
+ "containment_estimator": 0.3,
+ "anchor": 0.8,
+ "edit_focus_k": 3,
+ "similarity_link": 0.8,
+ "entity_resolution": 0.4
+}
+[   0.4s] 5003 docs; building graph (Phase 1 pipeline) …
+[  72.5s] link eval (verbatim, 150 cases) …
+    recall 0.3489 -> 0.9511  (gain CI95 [0.5322, 0.6711]), planted 0.2867 -> 0.9467, pool 18.1733 -> 19.5267
+[ 216.6s] link eval (paraphrased, 150 cases) …
+    recall 0.3278 -> 0.9622  (gain CI95 [0.5633, 0.7022]), planted 0.2633 -> 0.9533, pool 18.1467 -> 19.56
+[ 643.3s] entity resolution: 1020 mentions -> 1011 entities (9 merged); alias-benchmark F1 {'exact': 0.0, 'normalised': 0.5904, 'prior': 0.8046, 'fitted': 0.4371}; 37 pairs exported for adjudication
+[ 661.9s] edges: {'CITES': 0, 'CONTAINS': 62, 'DUPLICATES': 2, 'SAME_ENTITY': 11, 'SIMILAR_TO': 0}  per chunk: {'DUPLICATES': 0.0002, 'CITES': 0.0, 'CONTAINS': 0.0055, 'SIMILAR_TO': 0.0, 'SAME_ENTITY': 0.001}
+[ 662.2s] audit conflicts 11 -> 16 (linked pairs 31, resolved pairs 33)
+done in 662.2s -> data/erb_links/

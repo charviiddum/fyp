@@ -1,0 +1,118 @@
+{
+  "sheet": "docs/annotations/er_adjudication_v2_labelled.csv",
+  "rows": 37,
+  "labelled": 37,
+  "merged_labelled": 9,
+  "unsure_or_blank": 0,
+  "precision": 0.6667,
+  "wilson95": [
+    0.3542,
+    0.8794
+  ],
+  "by_score_band": {
+    "[0.5, 0.7)": {
+      "n": 5,
+      "precision": 1.0,
+      "wilson95": [
+        0.5655,
+        1.0
+      ]
+    },
+    "[0.3, 0.5)": {
+      "n": 18,
+      "precision": 0.1111,
+      "wilson95": [
+        0.031,
+        0.328
+      ]
+    },
+    "[0.0, 0.3)": {
+      "n": 14,
+      "precision": 0.0,
+      "wilson95": [
+        0.0,
+        0.2153
+      ]
+    }
+  },
+  "by_threshold": {
+    "0.3": {
+      "labelled": 23,
+      "est_merges": 27.0,
+      "precision": 0.2698,
+      "ci95": [
+        0.1481,
+        0.4021
+      ],
+      "ci_kind": "stratified bootstrap",
+      "share_of_true_pairs_kept": 1.0
+    },
+    "0.4": {
+      "labelled": 9,
+      "est_merges": 9.0,
+      "precision": 0.6667,
+      "ci95": [
+        0.3542,
+        0.8794
+      ],
+      "ci_kind": "wilson (all pairs labelled)",
+      "share_of_true_pairs_kept": 0.8235
+    },
+    "0.5": {
+      "labelled": 5,
+      "est_merges": 5.0,
+      "precision": 1.0,
+      "ci95": [
+        0.5655,
+        1.0
+      ],
+      "ci_kind": "wilson (all pairs labelled)",
+      "share_of_true_pairs_kept": 0.6863
+    },
+    "0.6": {
+      "labelled": 3,
+      "est_merges": 3.0,
+      "precision": 1.0,
+      "ci95": [
+        0.4385,
+        1.0
+      ],
+      "ci_kind": "wilson (all pairs labelled)",
+      "share_of_true_pairs_kept": 0.4118
+    },
+    "0.7": {
+      "labelled": 0,
+      "est_merges": 0,
+      "precision": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "ci_kind": "stratified bootstrap",
+      "share_of_true_pairs_kept": 0.0
+    },
+    "0.8": {
+      "labelled": 0,
+      "est_merges": 0,
+      "precision": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "ci_kind": "stratified bootstrap",
+      "share_of_true_pairs_kept": 0.0
+    },
+    "0.9": {
+      "labelled": 0,
+      "est_merges": 0,
+      "precision": null,
+      "ci95": [
+        null,
+        null
+      ],
+      "ci_kind": "stratified bootstrap",
+      "share_of_true_pairs_kept": 0.0
+    }
+  },
+  "labels_changed_from_suggestions": null
+}
