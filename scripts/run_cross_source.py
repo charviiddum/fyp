@@ -63,6 +63,8 @@ def main() -> None:
                                 containment_threshold=th.containment_estimator, anchor_threshold=th.anchor,
                                 focus_k=th.edit_focus_k, containment_edge=th.containment_edge)
     (out / "cross_source_summary.json").write_text(json.dumps(res, indent=2))
+    (out / "export_meta.json").write_text(json.dumps({"seed": a.seed, "cases": a.cases, "embed": a.embed,
+                                                      "synthetic": a.synthetic, "thresholds": th.to_dict()}, indent=2))
     for split, r in res.items():
         print(f"  {split}: {r['cases']} cases")
         for attack, m in r["by_attack"].items():
