@@ -18,15 +18,16 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from contracts.models import (ChangeEvent, Conflict, Fact, MaintenancePlan, Resolution,
+from contracts.models import (LINK_EDGES, ChangeEvent, Conflict, Fact, MaintenancePlan, Resolution,
                               ResolutionDirective, SolveReport, Supersession)
 from p1_data.graph_store import BiTemporalGraph, content_hash
 from p1_data.memory import EpisodicLog, OscillationGuard, PrecedentStore
 from p1_data.source_registry import Registry
 from p2_estimation.conflict_detector import ConflictDetector
 from p2_estimation.fact_extractor import FactExtractor
+from p2_estimation.link_impact import CrossSourceLinker, LinkCandidate, same_value
 from p3_optimization.conflict_graph import RetrievalRecord, debt_backlog, exposure, kii
-from p3_optimization.impact import PPREstimator, TraceEstimator, aggregate
+from p3_optimization.impact import DEFAULT_TYPE_WEIGHTS, PPREstimator, TraceEstimator, aggregate
 from p3_optimization.optimizer import (ArtifactInput, ConflictInput, OptimizerInput, QUALITY_TYPES,
                                        optimize)
 from p3_optimization.priority_resolver import PolicyConfig, PriorityResolver, PriorityWeights, ResolutionPolicy
@@ -63,6 +64,10 @@ class ChangeOutcome:
     new_values: Dict[str, Tuple[str, str]]
     optimizer_input: OptimizerInput
     decisions: List[Dict[str, object]] = field(default_factory=list)   # step 5: resolution records
+    # Phase 2 linker (empty without one): facts read through a link, and what is left for a human, best first
+    linked_facts: List[Fact] = field(default_factory=list)
+    review_queue: List[LinkCandidate] = field(default_factory=list)
+    contested_by: List[str] = field(default_factory=list)     # see MaintenancePipeline._contesting
 
 
 class MaintenancePipeline:
@@ -71,7 +76,8 @@ class MaintenancePipeline:
                  log: Optional[EpisodicLog] = None, precedents: Optional[PrecedentStore] = None,
                  oscillation: Optional[OscillationGuard] = None, trust_model: Optional[TrustModel] = None,
                  weights: Optional[PriorityWeights] = None, policy_cfg: Optional[PolicyConfig] = None,
-                 copy_aware: bool = True, backend: Optional[str] = None):
+                 copy_aware: bool = True, backend: Optional[str] = None,
+                 linker: Optional[CrossSourceLinker] = None):
         self.g, self.reg = graph, registry
         self.extractor = extractor or FactExtractor()
         self.detector = detector or ConflictDetector()
@@ -83,6 +89,7 @@ class MaintenancePipeline:
         self.policy_cfg = policy_cfg or PolicyConfig()
         self.copy_aware = copy_aware
         self.backend = backend
+        self.linker = linker          # Phase 2 cross-source linking / learned ranking; None = Phase 1 behaviour
         self.efficacy = None          # calibrated efficacy table (eval/efficacy.json); None = priors
         self.regenerator = None       # step 9: FactGuidedRegenerator -> REBUILD offered for GENERATED artifacts
 
@@ -134,6 +141,8 @@ class MaintenancePipeline:
         aid = event.source_artifact_id
         node = self.g.get_node(aid)
         self.log.append("CHANGE", now, event)
+        if self.linker is not None:
+            self.linker.observe(event, node.content, new_content)       # reads the pre-change text
         for f in self.g.facts_for(aid):
             self.g.invalidate_fact(f.fact_id, effective)
         self.g.update_node_content(aid, new_content, now)
@@ -142,6 +151,8 @@ class MaintenancePipeline:
             fid = f"{f.fact_id}@{event.event_id}"
             if not self.g.has_fact(fid):
                 self.g.add_fact(Fact(**{**f.__dict__, "fact_id": fid}))
+        if self.linker is not None:
+            self.linker.refresh([aid])
 
     def apply_detected(self, change, effective: datetime, now: datetime) -> None:
         """Apply a DetectedChange (p1_data.change_detector) of any type.
@@ -163,6 +174,8 @@ class MaintenancePipeline:
                 self.g.set_retrievable(aid, False)
             if self.g.has_node(f"emb:{aid}"):
                 self.g.set_retrievable(f"emb:{aid}", False)
+            if self.linker is not None:
+                self.linker.remove_chunk(aid)
             return
         if not self.g.has_node(aid):                                   # CREATE
             self.g.add_node(Node(aid, "CHUNK", rec.source_id, rec.domain, rec.content, ev.new_content_hash,
@@ -174,6 +187,9 @@ class MaintenancePipeline:
         else:                                                          # re-created after a delete
             self.g.set_retrievable(aid, True)
             self.g.update_node_content(aid, rec.content, now)
+        if self.linker is not None:
+            self.linker.add_chunk(aid, now)
+            self.linker.observe(ev, None, rec.content)
         for f in self.extractor.extract(rec.content, artifact_id=aid, source_id=rec.source_id, domain=rec.domain,
                                         t_created=now, t_valid=effective, subject_hint=rec.subject_hint):
             fid = f"{f.fact_id}@{ev.event_id}"
@@ -197,14 +213,20 @@ class MaintenancePipeline:
           base_estimators  which of TRACE / PPR to run (estimator-swap ablation)
           reliability_mode 'learned' (copy/time-aware CRH) | 'plain' (CRH without copy/supersession awareness,
                            flaw B1) | 'uniform' (no truth discovery: every source 0.5 — the handoff's original
-                           equal-weights design; handoff §10.3 calls this the most important ablation)"""
+                           equal-weights design; handoff §10.3 calls this the most important ablation)
+        With a linker, chunks linked to the change that still state a replaced value join the conflict set, and a
+        ranker's calibrated probabilities replace the aggregated impact of the chunks it scored. TRACE and PPR ignore
+        link edges here, and estimator AGREEMENT stays theirs: it feeds trust, whose gate was calibrated on them.
+        If an equally authoritative document still states the replaced value, the change is CONTESTED: links are not
+        acted on, only queued for review, and the plan is the one made without a linker."""
         aid = event.source_artifact_id
         ests, names = [], []
+        tw = {**DEFAULT_TYPE_WEIGHTS, **{t: 0.0 for t in LINK_EDGES}} if self.linker is not None else None
         if "TRACE" in base_estimators:
-            ests += TraceEstimator(self.g).estimate(event.event_id, aid)
+            ests += TraceEstimator(self.g, type_weights=tw).estimate(event.event_id, aid)
             names.append("TRACE")
         if "PPR" in base_estimators:
-            ests += PPREstimator(self.g).estimate(event.event_id, aid)
+            ests += PPREstimator(self.g, type_weights=tw).estimate(event.event_id, aid)
             names.append("PPR")
         for est in extra_estimators:
             ests += est.estimate(event.event_id, aid)
@@ -219,7 +241,21 @@ class MaintenancePipeline:
         for e in ests:
             related[e.artifact_id] = max(related.get(e.artifact_id, 0.0), e.impact_score)
         agreement = {a: v.agreement for a, v in agg.items()}
-        facts = self.g.all_facts(as_of=None)
+        evidence = self.linker.evidence(event.event_id) if self.linker is not None else None
+        linked: List[Fact] = []
+        contested: List[str] = []
+        if evidence is not None:
+            replaced = self._replaced_facts(aid)
+            linked = self.linker.stale_facts(event.event_id, replaced, self.extractor)
+            if self.linker.defer_contested:
+                contested = self._contesting(aid, replaced, linked)
+            if contested:
+                linked = []
+            else:
+                for a, p in evidence.probabilities().items():
+                    impacts[a] = p
+                    related[a] = max(related.get(a, 0.0), p)
+        facts = self.g.all_facts(as_of=None) + linked
         if typed_only:
             facts = [f for f in facts if f.value_type != "TEXT"]
         if conflict_scope == "change":
@@ -231,8 +267,9 @@ class MaintenancePipeline:
             conflicts, sups = self.detector.detect(facts, now)
         if invalidate_superseded:
             for sp in sups:
-                self.g.invalidate_fact(sp.older_fact, sp.t_boundary)
-            facts = [f for f in self.g.all_facts(as_of=None) if not typed_only or f.value_type != "TEXT"]
+                if self.g.has_fact(sp.older_fact):          # a linked fact is not in the graph
+                    self.g.invalidate_fact(sp.older_fact, sp.t_boundary)
+            facts = [f for f in self.g.all_facts(as_of=None) if not typed_only or f.value_type != "TEXT"] + linked
         fmap = {f.fact_id: f for f in facts}
         conflicts = [c for c in conflicts if c.fact_a in fmap and c.fact_b in fmap]
         if conflict_scope == "change":
@@ -304,8 +341,19 @@ class MaintenancePipeline:
         plans, report = optimize(inp, backend=self.backend)
         self.log.append("PLAN", now, {"event": event.event_id, "report": report,
                                       "plans": [p.__dict__ for p in plans if p.action != "RETAIN"]})
+        acted = {p.artifact_id for p in plans if p.action != "RETAIN"}
+        queue = [c for c in evidence.candidates if c.artifact_id not in acted] if evidence is not None else []
         return ChangeOutcome(event, impacts, crh, conflicts, resolutions, directives, plans, report,
-                             new_values, inp, list(policy.decisions))
+                             new_values, inp, list(policy.decisions), linked, queue, contested)
+
+    def commit_linked_facts(self, out: ChangeOutcome) -> int:
+        """Store the linked facts of the chunks a plan acts on, so the executor can locate, invalidate and roll back
+        the value. plan_change itself never writes them."""
+        acted = {p.artifact_id for p in out.plans if p.action != "RETAIN"}
+        new = [f for f in out.linked_facts if f.artifact_id in acted and not self.g.has_fact(f.fact_id)]
+        for f in new:
+            self.g.add_fact(f)
+        return len(new)
 
     # ─────────────────────────────── helpers ───────────────────────────────
     def _change_is_authoritative(self, aid: str, conflicts, fmap, strict: bool = False) -> bool:
@@ -315,6 +363,30 @@ class MaintenancePipeline:
         others = {c.artifact_b if c.artifact_a == aid else c.artifact_a for c in conflicts
                   if aid in (c.artifact_a, c.artifact_b)}
         return all((t < tier(o)) if strict else (t <= tier(o)) for o in others)
+
+    def _contesting(self, aid: str, replaced: Sequence[Fact], linked: Sequence[Fact]) -> List[str]:
+        """Chunks of OTHER documents, at least as authoritative as `aid`, that still state a value the change replaced.
+        Each lower-tier copy loses to the change on its own, so without this check one wrong edit that a peer
+        contradicts would still overwrite every correct copy the links reach."""
+        def tier(f: Fact) -> int:
+            src = self.reg.source(f.source_id)
+            return src.authority_tier if src else 9
+        doc = lambda a: a.split("#c")[0]  # noqa: E731
+        t = min((tier(f) for f in replaced), default=9)
+        old = {f.key: f for f in replaced if f.value_type != "TEXT"}
+        return sorted({f.artifact_id for f in self.g.all_facts() + list(linked)
+                       if f.key in old and same_value(f, old[f.key]) and doc(f.artifact_id) != doc(aid)
+                       and tier(f) <= t and self.g.get_node(f.artifact_id).retrievable})
+
+    def _replaced_facts(self, aid: str) -> List[Fact]:
+        """The newest invalidated fact per key that `aid` has since restated with a different value."""
+        old = {k: set(v) for k, v in self._superseded_values(aid).items()}
+        out: Dict[Tuple[str, str], Fact] = {}
+        for f in self.g.all_facts(include_invalid=True):
+            if f.artifact_id == aid and f.t_invalid is not None and f.value.strip().lower() in old.get(f.key, ()):
+                if f.key not in out or f.t_invalid >= out[f.key].t_invalid:
+                    out[f.key] = f
+        return [out[k] for k in sorted(out)]
 
     def _superseded_values(self, aid: str) -> Dict[Tuple[str, str], Dict[str, str]]:
         """{key: {old value: aid}} for facts of `aid` that were invalidated and replaced by a

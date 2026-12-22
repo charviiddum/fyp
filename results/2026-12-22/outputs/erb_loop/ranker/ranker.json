@@ -1,0 +1,31 @@
+{
+  "kind": "R-SAGE",
+  "models": 3,
+  "calibration": [
+    [
+      1.100863795468475,
+      -1.8054138440884335
+    ],
+    [
+      0.8421432953570468,
+      -1.2237668124307444
+    ],
+    [
+      0.8149699270763636,
+      -1.7751928760249158
+    ]
+  ],
+  "nodes": 22507,
+  "act_threshold": 0.35,
+  "pair_feature_names": [
+    "trace",
+    "trace_hops",
+    "ppr",
+    "bm25",
+    "coret",
+    "cosine",
+    "containment",
+    "anchor",
+    "edit_focus"
+  ]
+}

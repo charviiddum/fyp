@@ -46,6 +46,7 @@ class MaintenanceWorker:
                 touched = {change.event.source_artifact_id}
                 if self.maintain:
                     out = self.pipe.plan_change(change.event, now, self.log_rec, **self.plan_kw)
+                    self.pipe.commit_linked_facts(out)
                     self.executor.apply(change.event.event_id, out.plans, now, out.new_values)
                     for p in out.plans:
                         if p.action != "RETAIN":
@@ -65,6 +66,8 @@ class MaintenanceWorker:
         return self.stats
 
     def _sync(self, ids) -> None:
+        if getattr(self.pipe, "linker", None) is not None:
+            self.pipe.linker.refresh(ids)
         if self.index is None:
             return
         g = self.pipe.g

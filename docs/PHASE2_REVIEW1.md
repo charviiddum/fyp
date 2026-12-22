@@ -464,3 +464,86 @@ above is in the sheet, so precision at 0.4 and above is a census, not a sample.
 reason per pair. They follow the same conventions as the first sheet. 23 of the 37 pairs also appear in that sheet,
 and every one of the 23 got the same label.
 
+# Linking and learned ranking inside the maintenance loop (`scripts/run_linked_loop.py`)
+
+Until now the linker and the rankers were measured next to the loop: they only ordered a reviewer's queue. This step
+connects them to `MaintenancePipeline`, so the automatic loop repairs the copies they find. It is **off by default**.
+Without a `linker` argument the loop is the Phase 1 system: 180 maintenance-eval records (FACT_LEVEL, INJECTED,
+ADVERSARIAL) are byte-identical before and after the change.
+
+## How it works
+
+1. **Observe.** Before the store takes an edit, `CrossSourceLinker` (`p2_estimation/link_impact.py`) scores the chunks
+   linked to it, by containment, anchors and BM25 on the edited sentence.
+2. **Read the linked chunks for the changed fact.** A copy often does not name its subject ("the target is 270 ms"), so
+   the ordinary extractor finds no comparable fact. A linked chunk is re-read with the changed page's subject as a hint.
+   The reading counts only if it gives the same attribute **and the same value the edit replaced**.
+3. **Gate by the ranker.** With a ranker, only chunks above an action threshold are read, and its calibrated
+   probability becomes the chunk's impact. The threshold is learned on DEV pages the ranker did not train on.
+4. **The ordinary loop decides.** The new facts go through the same conflict resolution, trust gate and optimiser as any
+   other. Repairs are journaled and can be rolled back. Linked chunks that are not acted on form a ranked review queue.
+5. **Contested changes are not spread.** If a chunk of another document, at least as authoritative as the changed one,
+   still states the replaced value, the links are not acted on and go to review. The plan is then exactly the one made
+   without a linker.
+
+**Why rule 5 exists.** The first version had no such rule. On DEV attack cases (a wrong edit to a page whose correct
+twin has the same authority tier) it acted on 88% of the *correct* copies, against 30% without links. The tie with the
+twin was escalated as before, but each lower-tier copy lost to the wrong edit on its own. The rule was designed and
+checked on DEV only, before any held-out case was run.
+
+## Results (held-out seeds 41–43, 300 cases per mode; run once)
+
+Stored run: [`01_linked_loop.log`](../results/2026-12-22/01_linked_loop.log). CIs resample pages, since one page can be
+changed in several cases. M0, M6-TR-ID and the oracle give the same answer counts as the stored run of 21 Dec.
+
+**UPDATE** (a page changes and its copies are stale; answers on the 72 exposed cases, no reviewer):
+
+| Loop | Correct | Stale | CRAG (95% CI) | Stale copies acted on: exposed / all cases | False actions per 100 changes, all cases |
+|---|---|---|---|---|---|
+| No maintenance | 8 | 48 | −0.68 (−0.82, −0.52) | 0 / 0 | 0 |
+| M6-TR-ID (Phase 1) | 26 | 30 | −0.17 (−0.38, 0.05) | 19.8% / 10.7% | 13.3 |
+| + links, no ranker | 37 | 14 | +0.18 (−0.05, 0.40) | 57.0% / 57.9% | 23.0 |
+| + links, edit-focus BM25 score | 39 | 8 | +0.29 (0.07, 0.49) | 69.0% / 69.3% | 13.3 |
+| + links, pair-GBM | 39 | 9 | +0.28 (0.06, 0.49) | 65.9% / 63.5% | 13.3 |
+| + links, SGC | 39 | 8 | +0.29 (0.07, 0.49) | 71.3% / 72.5% | 15.0 |
+| **+ links, R-SAGE** | **40** | **7** | **+0.32 (0.10, 0.52)** | **74.8% / 75.2%** | **13.3** |
+| Oracle (every stale copy fixed) | 42 | 2 | +0.38 (0.17, 0.58) | | |
+
+- **Linking is what improves the answers.** Links + R-SAGE − M6-TR-ID = **+0.49** (0.30, 0.67), with no added false
+  actions. The loop without a reviewer comes close to M6-TR-ID plus 3 reviews per change (+0.36).
+- **The ranker makes linking safe.** Without one, links add 9.7 false actions per 100 changes (5.3 to 14.8).
+- **R-SAGE does not give better answers than the simpler gates.** Against the edit-focus score: +0.03 (0.00, 0.09), one
+  question out of 72. It does repair slightly more copies: +0.20 per change (0.12, 0.28) over edit-focus and +0.39
+  (0.29, 0.49) over pair-GBM.
+
+**POISON** (a copy in a source of the same authority tier is edited to a wrong value; every other copy is right):
+
+| Loop | Correct copies acted on (300 cases) |
+|---|---|
+| M6-TR-ID (Phase 1) | 30.1% |
+| + links, R-SAGE | 30.1% (same outcome as M6-TR-ID in all 300 cases) |
+| + links, R-SAGE, without rule 5 | 92.6% |
+
+Only 9 of these cases are exposed, too few to compare answers: 5 correct and 4 stale with the rule, against 3 correct
+and 6 refused without it, so CRAG is +0.11 and +0.33 (difference CI −0.56 to 1.00). The copies damaged are the evidence for the
+rule, not the answers.
+
+**What the rule costs.** It also fires on 42 of the 300 legitimate updates, where a peer page is itself out of date. There
+the loop stays at 14.5% of stale copies instead of 97.1%, and those copies wait in the review queue. Over all updates
+that is 75.2% instead of 86.8% (CRAG −0.03, CI −0.07 to 0.00).
+
+## Known limits
+
+- **A wrong edit to the single most authoritative page is still spread**, now to linked copies as well. No peer contradicts
+  it, so the loop cannot tell it from a real update. This is the case for the claim ledger and human review.
+- Most linked repairs **hide** the stale copy instead of rewriting it: 9.2% of stale copies are rewritten, the rest of the 75.2%
+  are suppressed. Chat, mail and ticket text cannot be edited, so those copies can only be hidden.
+- The remaining copies are phrased in ways the extractor rejects (conditional sentences, quoted titles) or fall under rule 5.
+- The planted copies are templates. Links with no ranker can mistake a coincidence (another service with the same
+  value) for a copy; `tests/test_linked_loop.py` records this.
+- POISON assumes the peer page is found. In 299 of 300 cases it was.
+
+```bash
+python -m scripts.run_cross_source --cache-from data/erb --cases 100                  # exports data/erb_xs
+python -m scripts.run_linked_loop --cache-from data/erb --data data/erb_xs --jobs 4   # about 18 min on 4 cores
+```
