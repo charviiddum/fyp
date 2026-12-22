@@ -214,7 +214,7 @@ How to read it:
   (CI [0, 0]). That is a no-effect result, not a failure.
 - **Majority voting**: under repost flooding, counting artifacts picks the poisoned value in every case; counting
   independent lineage groups never does. Caveat for the report: lineage here is the benchmark's recorded provenance.
-  A deployment would have to infer it from the copy links. Use that as the next experiment, not this claim.
+  A deployment would have to infer it: see the claim ledger section, where wording works and the copy links do not.
 - **Recall ≈ 1 means the candidate-generation problem is solved on this benchmark**, so the remaining question is
   ranking (precision): which candidates must a maintainer actually touch. That is the GNN's job (below).
 - Template paraphrases are lexically close to the source, which is why BM25 on the edited sentence finds them all.
@@ -535,7 +535,8 @@ that is 75.2% instead of 86.8% (CRAG −0.03, CI −0.07 to 0.00).
 ## Known limits
 
 - **A wrong edit to the single most authoritative page is still spread**, now to linked copies as well. No peer contradicts
-  it, so the loop cannot tell it from a real update. This is the case for the claim ledger and human review.
+  it, so the loop cannot tell it from a real update. The claim ledger (next section) helps only if an independent source
+  states the old value; otherwise this needs human review.
 - Most linked repairs **hide** the stale copy instead of rewriting it: 9.2% of stale copies are rewritten, the rest of the 75.2%
   are suppressed. Chat, mail and ticket text cannot be edited, so those copies can only be hidden.
 - The remaining copies are phrased in ways the extractor rejects (conditional sentences, quoted titles) or fall under rule 5.
@@ -546,4 +547,88 @@ that is 75.2% instead of 86.8% (CRAG −0.03, CI −0.07 to 0.00).
 ```bash
 python -m scripts.run_cross_source --cache-from data/erb --cases 100                  # exports data/erb_xs
 python -m scripts.run_linked_loop --cache-from data/erb --data data/erb_xs --jobs 4   # about 18 min on 4 cores
+```
+
+# The claim ledger (`scripts/run_claim_ledger.py`)
+
+A page pasted into five chats is one source, not six. `p3_optimization/claim_ledger.py` keeps one row per claimed value
+in the bi-temporal store (table `claim`), with its **independent origins** and the **copies** that descend from each.
+Rows are versioned like facts: a changed row expires, it is never deleted. The ledger is **off by default**. Without it,
+the loop gives the same answers and actions as the stored run of the previous section in all 300 held-out updates.
+
+## How it works
+
+1. **Lineage.** Most tools do not record who copied whom, so it is inferred. Two statements of one value share an origin
+   if their sentences are worded alike (at least half of the shorter one's words, in the same order). The value and the
+   subject's own words are left out, since anyone who states the fact has to use them. The threshold (0.5) was learned on
+   DEV. `RecordedLineage` reads edit records instead, where they exist.
+2. **Searching for independent sources.** The links find copies and miss a source that is worded differently, so the
+   ledger searches for those itself. A source counts only if it, or its document's title, **names the object**.
+3. **Holding an edit.** When a page changes, the ledger counts the independent sources that still state the old value,
+   leaving out the page and everything copied from it, minus those that state the new one. If at least one remains, the
+   edit is *disputed*: no other document is repaired for that value, the linked chunks go to the review queue, and both
+   rows stay in the table marked `disputed` until the page is edited again or a reviewer decides.
+
+DEV runs led to three changes before any held-out case was run: leaving out the subject's words, the separate search,
+and the rule that a source must name the object.
+
+## Results (held-out seeds 41–43; run once)
+
+Stored run: [`02_claim_ledger.log`](../results/2026-12-22/02_claim_ledger.log).
+
+**A. Counting.** A wrong value is posted once and re-posted until it outnumbers the true one. The true value has copies
+and 0, 1 or 2 independent statements (872 cases). Every statement is read with the page's subject, so finding the
+statements is assumed and only the counting is tested.
+
+| How sources are counted | Wrong value ahead (0 / 1 / 2 independent) | True value ahead | Number of sources exactly right |
+|---|---|---|---|
+| Every document (plain counting) | 88.0% / 85.7% / 83.2% | 4.0% / 2.4% / 3.6% | 0% / 0% / 0% |
+| Copies from the store's CONTAINS / DUPLICATES links | 96.0% / 95.2% / 94.6% | 1.7% / 1.4% / 2.5% | 0% / 0% / 0% |
+| **Copies inferred from wording (the ledger)** | **1.0% / 0.7% / 0.4%** | 1.0% / **91.5% / 93.2%** | 99.0% / 93.5% / 61.7% |
+| Recorded lineage (upper bound) | 0% / 0% / 0% | 1.0% / 98.0% / 100% | 100% / 100% / 100% |
+
+- This answers the open question of the cross-source section: lineage **can** be inferred well enough to stop re-posts
+  from winning, but not from the chunk-level links (they find 5% to 9% of the copy pairs).
+- With no independent statement the best possible outcome is a tie, one source against one.
+- With two independent statements the exact count drops from 92.4% on DEV to 61.7% on held-out templates: the two are
+  often merged with each other. The decision is still right in 93.2% of cases.
+
+**B. A wrong edit to the most trusted page.** The store looks the same whether such an edit is right or wrong, so every
+run is read both ways. "Copies acted on" is damage if the edit is a mistake and the job if it is a real update.
+
+| Loop | 0 independent (300 cases) | 1 independent (293) | 2 independent (279) |
+|---|---|---|---|
+| Links + R-SAGE, no ledger | 72.8% | 72.2% | 72.6% |
+| + plain counting | 0.0% | 0.0% | 0.0% |
+| **+ ledger (wording)** | **72.4%** | **10.7%** | **7.5%** |
+| + ledger (recorded lineage) | 71.6% | 5.9% | 2.4% |
+
+(Planted copies only. The previous section's 75.2% also counts natural copies.)
+
+- **If only copies state the old value, the ledger does not stop the mistake**, and no rule based on the store's content
+  can. The suggestion in the previous section, that the ledger would close this gap, is therefore only partly right.
+- **If one independent source states it, the spread falls from 72.2% to 10.7%** of the copies (mean change per case
+  −0.62, 95% CI −0.68 to −0.55).
+- **The price is the same number read the other way.** If the edit was a real update and the independent source is out of
+  date, those repairs wait for a person: CRAG −0.97 instead of −0.86 with one independent source.
+- **Without independent sources it costs almost nothing:** it holds 2 of 300 edits (0.7%), and CRAG is +0.29 against
+  +0.32. Plain counting holds 90.3% of them and gives up nearly all repairs, which is why copies must be told apart.
+- **Answers move less than copies.** For mistakes with one independent source, CRAG is +0.77 without the ledger and +0.93
+  with it (120 exposed cases), because the independent source often answers the question anyway.
+
+## Known limits
+
+- **This corpus has no natural case for the rule.** In the unchanged store, 203 of 1,616 values have several holders and
+  none has two independent sources under one subject. The independent statements are planted from six templates, which
+  name the object by construction. How often real sources confirm each other is not measured here.
+- Very short statements ("retention 30 days") cannot be told apart by wording and tend to be merged.
+- The ledger does not say who is right. It turns a silent spread into a question for a reviewer. Saving the answer and
+  feeding it into the trust score is the next step; the ledger does not change the trust score yet.
+- The rule needs the linker. `ClaimLedger.build` and the table work without it.
+- Independent statements of the old value are themselves rarely repaired after a real update (7.2% without the ledger),
+  because links are built to find copies.
+
+```bash
+python -m scripts.run_cross_source --cache-from data/erb --cases 100                     # exports data/erb_xs
+python -m scripts.run_claim_ledger --cache-from data/erb --data data/erb_xs --jobs 4     # about 32 min on 4 cores
 ```

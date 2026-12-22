@@ -51,6 +51,7 @@ Details, commands and caveats: [`docs/PHASE2_REVIEW1.md`](docs/PHASE2_REVIEW1.md
 | **A small review budget closes the gap to the oracle** | M6-TR-ID acts on only 19.8% of stale copies alone; with 3 ranked reviews per change CRAG **+0.36** vs oracle +0.375 (paired +0.53, CI 0.33 to 0.72) | Held-out seeds 41–43, 72 exposed cases. [run](results/2026-12-21/05_e2e_maintenance.log) |
 | **Graph ranking cuts review effort** | reviews to full repair **4.32** (R-SAGE) vs 6.31 (pair-GBM), 8.31 (edit-focus), 15.69 (TRACE); −2.0 reviews (CI −3.3 to −0.8) | Same run; no answer-quality gain over pair-GBM at B ≤ 2. [run](results/2026-12-21/05_e2e_maintenance.log) |
 | **Linking inside the automatic loop repairs most stale copies** | copies acted on **19.8% → 74.8%**, CRAG −0.17 → **+0.32** (paired +0.49, CI 0.30 to 0.67) with no reviewer, no added false actions; oracle +0.375 | Same 72 exposed cases. R-SAGE is not measurably better than a BM25 gate on answers; off by default. [run](results/2026-12-22/01_linked_loop.log) |
+| **Copies can be counted once without recorded lineage** | re-posted wrong value ahead in **83% to 88%** of attacks by plain counting, **0.4% to 1.0%** with the claim ledger. A wrong edit to the most trusted page reaches 72.2% → **10.7%** of the copies if one independent source contradicts it, but 72.8% → 72.4% if only copies do | Held-out seeds 41–43. Independent sources are planted; the corpus has none of its own. Real updates are held in the same way. Off by default. [run](results/2026-12-22/02_claim_ledger.log) |
 | **Final system replicates with learned thresholds** | trust gate learned at θ = 0.345; M6-TR-ID FACT_LEVEL **+0.79** (0.61, 0.93) | Held-out seeds 21–25. [run](results/2026-12-21/04_calibrate_link_maintenance.log) |
 | **Result replicates on real company text** | WixQA FACT_LEVEL M6 − M0 **+0.88** (0.71, 1.05), n = 84; INJECTED **+0.26** (0.13, 0.41), n = 69 | Wix Help Center articles, seeds 11–15. [run](results/2026-12-21/06_wixqa.log) |
 | **Entity resolution: validated on real mentions, small effect** | precision **0.67** (6/9 merges, Wilson 0.35 to 0.88) at the learned threshold 0.4, up from 0.088 before the fixes; 5/5 at 0.5; only 9 merges in 5,003 docs | Labels made by an LLM (Claude), disclosed. [run](results/2026-12-21/09_link_eval_er_hard_positives.log), [scores](results/2026-12-21/10_er_precision_v2.json) |
@@ -143,6 +144,7 @@ p3_optimization/               P3 — decision core
   impact.py                    TRACE, PPR (sparse), co-retrieval, aggregator, impact metrics
   truth_discovery.py           CRH: copy-aware, time-aware, superseded-value signal
   trust_scorer.py              centred logistic trust, calibration metrics
+  claim_ledger.py              one row per claimed value: independent origins + copies; holds disputed edits (Phase 2)
   priority_resolver.py         priority + RankNet fit + resolution policy (authority rules)
   optimizer.py                 MILP (HiGHS default; CP-SAT opt-in), relaxation ladder, greedy fallback, threshold baseline
   regenerator.py               fact-guided, deterministic regeneration of GENERATED artifacts (REBUILD)
@@ -478,7 +480,7 @@ REBUILD of a generated summary now regenerates it from its current sources, fact
 | Step | Item |
 |---|---|
 | runs | bge embeddings + semantic links; LLM reader; τ-sweep Pareto figure; human labels |
-| Phase 2 | claim ledger (P2-7), cost model (P2-8), span actions + verification (P2-9), active learning (P2-10) |
+| Phase 2 | reviewer decisions into the trust score, cost model (P2-8), span actions + verification (P2-9), active learning (P2-10) |
 
 ---
 
