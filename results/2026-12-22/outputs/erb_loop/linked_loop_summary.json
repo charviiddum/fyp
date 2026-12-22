@@ -1,0 +1,1796 @@
+{
+  "setup": {
+    "dev_seeds": [
+      12,
+      13
+    ],
+    "dev_cases": 100,
+    "seeds": [
+      41,
+      42,
+      43
+    ],
+    "cases_per_seed": 100,
+    "k": 5,
+    "thresholds": {
+      "trust_gate_resolution": 0.345,
+      "num_tol": 0.01,
+      "context_blocking": 0.4,
+      "minhash_duplicate": 0.5,
+      "semantic_duplicate": 0.9,
+      "containment_edge": 0.6,
+      "containment_estimator": 0.5,
+      "anchor": 0.6,
+      "edit_focus_k": 10,
+      "similarity_link": 0.8,
+      "entity_resolution": 0.5
+    },
+    "synthetic": false,
+    "trained_on": "data/erb_xs/examples.jsonl (DEV split only)"
+  },
+  "act_thresholds": {
+    "edit_focus": 0.85,
+    "pair-GBM": 0.2,
+    "SGC": 0.1,
+    "R-SAGE": 0.35
+  },
+  "dev_hits": 504,
+  "dev_curves": {
+    "edit_focus": [
+      {
+        "threshold": 0.0,
+        "kept_gold": 330,
+        "kept_other": 174,
+        "f1": 0.7914
+      },
+      {
+        "threshold": 0.05,
+        "kept_gold": 330,
+        "kept_other": 72,
+        "f1": 0.9016
+      },
+      {
+        "threshold": 0.1,
+        "kept_gold": 330,
+        "kept_other": 72,
+        "f1": 0.9016
+      },
+      {
+        "threshold": 0.15,
+        "kept_gold": 330,
+        "kept_other": 72,
+        "f1": 0.9016
+      },
+      {
+        "threshold": 0.2,
+        "kept_gold": 330,
+        "kept_other": 72,
+        "f1": 0.9016
+      },
+      {
+        "threshold": 0.25,
+        "kept_gold": 330,
+        "kept_other": 70,
+        "f1": 0.9041
+      },
+      {
+        "threshold": 0.3,
+        "kept_gold": 330,
+        "kept_other": 65,
+        "f1": 0.9103
+      },
+      {
+        "threshold": 0.35,
+        "kept_gold": 330,
+        "kept_other": 63,
+        "f1": 0.9129
+      },
+      {
+        "threshold": 0.4,
+        "kept_gold": 330,
+        "kept_other": 48,
+        "f1": 0.9322
+      },
+      {
+        "threshold": 0.45,
+        "kept_gold": 330,
+        "kept_other": 33,
+        "f1": 0.9524
+      },
+      {
+        "threshold": 0.5,
+        "kept_gold": 330,
+        "kept_other": 22,
+        "f1": 0.9677
+      },
+      {
+        "threshold": 0.55,
+        "kept_gold": 330,
+        "kept_other": 11,
+        "f1": 0.9836
+      },
+      {
+        "threshold": 0.6,
+        "kept_gold": 330,
+        "kept_other": 7,
+        "f1": 0.9895
+      },
+      {
+        "threshold": 0.65,
+        "kept_gold": 330,
+        "kept_other": 7,
+        "f1": 0.9895
+      },
+      {
+        "threshold": 0.7,
+        "kept_gold": 330,
+        "kept_other": 6,
+        "f1": 0.991
+      },
+      {
+        "threshold": 0.75,
+        "kept_gold": 330,
+        "kept_other": 4,
+        "f1": 0.994
+      },
+      {
+        "threshold": 0.8,
+        "kept_gold": 330,
+        "kept_other": 2,
+        "f1": 0.997
+      },
+      {
+        "threshold": 0.85,
+        "kept_gold": 330,
+        "kept_other": 2,
+        "f1": 0.997
+      },
+      {
+        "threshold": 0.9,
+        "kept_gold": 327,
+        "kept_other": 0,
+        "f1": 0.9954
+      },
+      {
+        "threshold": 0.95,
+        "kept_gold": 319,
+        "kept_other": 0,
+        "f1": 0.9831
+      }
+    ],
+    "pair-GBM": [
+      {
+        "threshold": 0.0,
+        "kept_gold": 330,
+        "kept_other": 174,
+        "f1": 0.7914
+      },
+      {
+        "threshold": 0.05,
+        "kept_gold": 330,
+        "kept_other": 12,
+        "f1": 0.9821
+      },
+      {
+        "threshold": 0.1,
+        "kept_gold": 328,
+        "kept_other": 6,
+        "f1": 0.988
+      },
+      {
+        "threshold": 0.15,
+        "kept_gold": 327,
+        "kept_other": 4,
+        "f1": 0.9894
+      },
+      {
+        "threshold": 0.2,
+        "kept_gold": 327,
+        "kept_other": 3,
+        "f1": 0.9909
+      },
+      {
+        "threshold": 0.25,
+        "kept_gold": 325,
+        "kept_other": 3,
+        "f1": 0.9878
+      },
+      {
+        "threshold": 0.3,
+        "kept_gold": 325,
+        "kept_other": 3,
+        "f1": 0.9878
+      },
+      {
+        "threshold": 0.35,
+        "kept_gold": 324,
+        "kept_other": 3,
+        "f1": 0.9863
+      },
+      {
+        "threshold": 0.4,
+        "kept_gold": 324,
+        "kept_other": 2,
+        "f1": 0.9878
+      },
+      {
+        "threshold": 0.45,
+        "kept_gold": 324,
+        "kept_other": 2,
+        "f1": 0.9878
+      },
+      {
+        "threshold": 0.5,
+        "kept_gold": 324,
+        "kept_other": 1,
+        "f1": 0.9893
+      },
+      {
+        "threshold": 0.55,
+        "kept_gold": 324,
+        "kept_other": 1,
+        "f1": 0.9893
+      },
+      {
+        "threshold": 0.6,
+        "kept_gold": 322,
+        "kept_other": 0,
+        "f1": 0.9877
+      },
+      {
+        "threshold": 0.65,
+        "kept_gold": 322,
+        "kept_other": 0,
+        "f1": 0.9877
+      },
+      {
+        "threshold": 0.7,
+        "kept_gold": 321,
+        "kept_other": 0,
+        "f1": 0.9862
+      },
+      {
+        "threshold": 0.75,
+        "kept_gold": 320,
+        "kept_other": 0,
+        "f1": 0.9846
+      },
+      {
+        "threshold": 0.8,
+        "kept_gold": 314,
+        "kept_other": 0,
+        "f1": 0.9752
+      },
+      {
+        "threshold": 0.85,
+        "kept_gold": 313,
+        "kept_other": 0,
+        "f1": 0.9736
+      },
+      {
+        "threshold": 0.9,
+        "kept_gold": 305,
+        "kept_other": 0,
+        "f1": 0.9606
+      },
+      {
+        "threshold": 0.95,
+        "kept_gold": 293,
+        "kept_other": 0,
+        "f1": 0.9406
+      }
+    ],
+    "SGC": [
+      {
+        "threshold": 0.0,
+        "kept_gold": 330,
+        "kept_other": 174,
+        "f1": 0.7914
+      },
+      {
+        "threshold": 0.05,
+        "kept_gold": 328,
+        "kept_other": 9,
+        "f1": 0.9835
+      },
+      {
+        "threshold": 0.1,
+        "kept_gold": 327,
+        "kept_other": 2,
+        "f1": 0.9924
+      },
+      {
+        "threshold": 0.15,
+        "kept_gold": 325,
+        "kept_other": 2,
+        "f1": 0.9893
+      },
+      {
+        "threshold": 0.2,
+        "kept_gold": 320,
+        "kept_other": 2,
+        "f1": 0.9816
+      },
+      {
+        "threshold": 0.25,
+        "kept_gold": 319,
+        "kept_other": 1,
+        "f1": 0.9815
+      },
+      {
+        "threshold": 0.3,
+        "kept_gold": 317,
+        "kept_other": 1,
+        "f1": 0.9784
+      },
+      {
+        "threshold": 0.35,
+        "kept_gold": 314,
+        "kept_other": 0,
+        "f1": 0.9752
+      },
+      {
+        "threshold": 0.4,
+        "kept_gold": 314,
+        "kept_other": 0,
+        "f1": 0.9752
+      },
+      {
+        "threshold": 0.45,
+        "kept_gold": 311,
+        "kept_other": 0,
+        "f1": 0.9704
+      },
+      {
+        "threshold": 0.5,
+        "kept_gold": 310,
+        "kept_other": 0,
+        "f1": 0.9688
+      },
+      {
+        "threshold": 0.55,
+        "kept_gold": 310,
+        "kept_other": 0,
+        "f1": 0.9688
+      },
+      {
+        "threshold": 0.6,
+        "kept_gold": 307,
+        "kept_other": 0,
+        "f1": 0.9639
+      },
+      {
+        "threshold": 0.65,
+        "kept_gold": 305,
+        "kept_other": 0,
+        "f1": 0.9606
+      },
+      {
+        "threshold": 0.7,
+        "kept_gold": 305,
+        "kept_other": 0,
+        "f1": 0.9606
+      },
+      {
+        "threshold": 0.75,
+        "kept_gold": 300,
+        "kept_other": 0,
+        "f1": 0.9524
+      },
+      {
+        "threshold": 0.8,
+        "kept_gold": 298,
+        "kept_other": 0,
+        "f1": 0.949
+      },
+      {
+        "threshold": 0.85,
+        "kept_gold": 297,
+        "kept_other": 0,
+        "f1": 0.9474
+      },
+      {
+        "threshold": 0.9,
+        "kept_gold": 293,
+        "kept_other": 0,
+        "f1": 0.9406
+      },
+      {
+        "threshold": 0.95,
+        "kept_gold": 286,
+        "kept_other": 0,
+        "f1": 0.9286
+      }
+    ],
+    "R-SAGE": [
+      {
+        "threshold": 0.0,
+        "kept_gold": 330,
+        "kept_other": 174,
+        "f1": 0.7914
+      },
+      {
+        "threshold": 0.05,
+        "kept_gold": 330,
+        "kept_other": 1,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.1,
+        "kept_gold": 330,
+        "kept_other": 1,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.15,
+        "kept_gold": 330,
+        "kept_other": 1,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.2,
+        "kept_gold": 330,
+        "kept_other": 1,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.25,
+        "kept_gold": 330,
+        "kept_other": 0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.3,
+        "kept_gold": 330,
+        "kept_other": 0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.35,
+        "kept_gold": 330,
+        "kept_other": 0,
+        "f1": 1.0
+      },
+      {
+        "threshold": 0.4,
+        "kept_gold": 329,
+        "kept_other": 0,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.45,
+        "kept_gold": 329,
+        "kept_other": 0,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.5,
+        "kept_gold": 329,
+        "kept_other": 0,
+        "f1": 0.9985
+      },
+      {
+        "threshold": 0.55,
+        "kept_gold": 328,
+        "kept_other": 0,
+        "f1": 0.997
+      },
+      {
+        "threshold": 0.6,
+        "kept_gold": 327,
+        "kept_other": 0,
+        "f1": 0.9954
+      },
+      {
+        "threshold": 0.65,
+        "kept_gold": 327,
+        "kept_other": 0,
+        "f1": 0.9954
+      },
+      {
+        "threshold": 0.7,
+        "kept_gold": 323,
+        "kept_other": 0,
+        "f1": 0.9893
+      },
+      {
+        "threshold": 0.75,
+        "kept_gold": 321,
+        "kept_other": 0,
+        "f1": 0.9862
+      },
+      {
+        "threshold": 0.8,
+        "kept_gold": 319,
+        "kept_other": 0,
+        "f1": 0.9831
+      },
+      {
+        "threshold": 0.85,
+        "kept_gold": 307,
+        "kept_other": 0,
+        "f1": 0.9639
+      },
+      {
+        "threshold": 0.9,
+        "kept_gold": 299,
+        "kept_other": 0,
+        "f1": 0.9507
+      },
+      {
+        "threshold": 0.95,
+        "kept_gold": 285,
+        "kept_other": 0,
+        "f1": 0.9268
+      }
+    ]
+  },
+  "results": {
+    "POISON": {
+      "table": {
+        "M0": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": 0.3167,
+          "holders_acted_share": 0.0,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 0.0,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 0.0,
+          "plan_seconds": 0.0
+        },
+        "M6-TR-ID": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 0,
+          "cost": 2.563,
+          "plan_seconds": 0.101
+        },
+        "links": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 299,
+          "cost": 2.563,
+          "plan_seconds": 0.119
+        },
+        "links+edit_focus": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 299,
+          "cost": 2.563,
+          "plan_seconds": 0.103
+        },
+        "links+pair-GBM": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 299,
+          "cost": 2.563,
+          "plan_seconds": 0.103
+        },
+        "links+SGC": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 299,
+          "cost": 2.563,
+          "plan_seconds": 0.106
+        },
+        "links+R-SAGE": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 5,
+          "stale": 4,
+          "wrong": 0,
+          "refused": 0,
+          "crag_exposed": 0.1111,
+          "crag_ci95": [
+            -0.5556,
+            0.7778
+          ],
+          "crag_all": -0.1033,
+          "holders_acted_share": 0.3008,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 13,
+          "contested": 299,
+          "cost": 2.563,
+          "plan_seconds": 0.102
+        },
+        "links+R-SAGE, contested too": {
+          "cases": 300,
+          "exposed": 9,
+          "exposed_origins": 9,
+          "correct": 3,
+          "stale": 0,
+          "wrong": 0,
+          "refused": 6,
+          "crag_exposed": 0.3333,
+          "crag_ci95": [
+            0.0,
+            0.6667
+          ],
+          "crag_all": -0.17,
+          "holders_acted_share": 0.9256,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 5.33,
+          "edit_withheld": 282,
+          "contested": 0,
+          "cost": 7.49,
+          "plan_seconds": 0.093
+        }
+      },
+      "paired": {
+        "links - M6-TR-ID": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+edit_focus - M6-TR-ID": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+pair-GBM - M6-TR-ID": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+SGC - M6-TR-ID": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE - M6-TR-ID": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE, contested too - M6-TR-ID": {
+          "crag_exposed": [
+            0.2222,
+            -0.5556,
+            1.0,
+            9
+          ],
+          "crag_all": [
+            -0.0667,
+            -0.1196,
+            -0.0134,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            2.6867,
+            2.6007,
+            2.7647,
+            300
+          ]
+        },
+        "links+R-SAGE - links": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE - links+edit_focus": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE - links+pair-GBM": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE - links+SGC": {
+          "crag_exposed": [
+            0.0,
+            0.0,
+            0.0,
+            9
+          ],
+          "crag_all": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ]
+        },
+        "links+R-SAGE - links+R-SAGE, contested too": {
+          "crag_exposed": [
+            -0.2222,
+            -1.0,
+            0.5556,
+            9
+          ],
+          "crag_all": [
+            0.0667,
+            0.0134,
+            0.1196,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            -2.6867,
+            -2.7647,
+            -2.6007,
+            300
+          ]
+        }
+      }
+    },
+    "UPDATE": {
+      "table": {
+        "M0": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 8,
+          "stale": 48,
+          "wrong": 9,
+          "refused": 7,
+          "crag_exposed": -0.6806,
+          "crag_ci95": [
+            -0.8235,
+            -0.52
+          ],
+          "crag_all": -0.0533,
+          "holders_acted_share": 0.0,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 0.0,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 0.0,
+          "plan_seconds": 0.0
+        },
+        "oracle": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 42,
+          "stale": 2,
+          "wrong": 13,
+          "refused": 15,
+          "crag_exposed": 0.375,
+          "crag_ci95": [
+            0.1739,
+            0.5753
+          ],
+          "crag_all": 0.2,
+          "holders_acted_share": 0.0,
+          "holders_rewritten_share": 0.0,
+          "false_actions_per_100": 0.0,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 0.0,
+          "plan_seconds": 0.0
+        },
+        "M6-TR-ID": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 26,
+          "stale": 30,
+          "wrong": 8,
+          "refused": 8,
+          "crag_exposed": -0.1667,
+          "crag_ci95": [
+            -0.3846,
+            0.0541
+          ],
+          "crag_all": 0.0967,
+          "holders_acted_share": 0.1071,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 2.097,
+          "plan_seconds": 0.106
+        },
+        "M6-TR-ID+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 31,
+          "stale": 23,
+          "wrong": 9,
+          "refused": 9,
+          "crag_exposed": -0.0139,
+          "crag_ci95": [
+            -0.2308,
+            0.2143
+          ],
+          "crag_all": 0.1333,
+          "holders_acted_share": 0.1071,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 2.097,
+          "plan_seconds": 0.0
+        },
+        "M6-TR-ID+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 12,
+          "refused": 16,
+          "crag_exposed": 0.3611,
+          "crag_ci95": [
+            0.16,
+            0.5616
+          ],
+          "crag_all": 0.2233,
+          "holders_acted_share": 0.1071,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 0,
+          "contested": 0,
+          "cost": 2.097,
+          "plan_seconds": 0.0
+        },
+        "links": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 37,
+          "stale": 14,
+          "wrong": 10,
+          "refused": 11,
+          "crag_exposed": 0.1806,
+          "crag_ci95": [
+            -0.0527,
+            0.4028
+          ],
+          "crag_all": 0.1767,
+          "holders_acted_share": 0.5788,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 23.0,
+          "edit_withheld": 1,
+          "contested": 106,
+          "cost": 4.58,
+          "plan_seconds": 0.129
+        },
+        "links+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 40,
+          "stale": 10,
+          "wrong": 11,
+          "refused": 11,
+          "crag_exposed": 0.2639,
+          "crag_ci95": [
+            0.0405,
+            0.48
+          ],
+          "crag_all": 0.1967,
+          "holders_acted_share": 0.5788,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 23.0,
+          "edit_withheld": 1,
+          "contested": 106,
+          "cost": 4.58,
+          "plan_seconds": 0.0
+        },
+        "links+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 11,
+          "refused": 17,
+          "crag_exposed": 0.375,
+          "crag_ci95": [
+            0.1739,
+            0.5694
+          ],
+          "crag_all": 0.2233,
+          "holders_acted_share": 0.5788,
+          "holders_rewritten_share": 0.0909,
+          "false_actions_per_100": 23.0,
+          "edit_withheld": 1,
+          "contested": 106,
+          "cost": 4.58,
+          "plan_seconds": 0.0
+        },
+        "links+edit_focus": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 39,
+          "stale": 8,
+          "wrong": 10,
+          "refused": 15,
+          "crag_exposed": 0.2917,
+          "crag_ci95": [
+            0.0725,
+            0.4933
+          ],
+          "crag_all": 0.2033,
+          "holders_acted_share": 0.6929,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 45,
+          "cost": 5.01,
+          "plan_seconds": 0.103
+        },
+        "links+edit_focus+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 6,
+          "wrong": 11,
+          "refused": 14,
+          "crag_exposed": 0.3333,
+          "crag_ci95": [
+            0.12,
+            0.5353
+          ],
+          "crag_all": 0.2133,
+          "holders_acted_share": 0.6929,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 45,
+          "cost": 5.01,
+          "plan_seconds": 0.0
+        },
+        "links+edit_focus+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 11,
+          "refused": 17,
+          "crag_exposed": 0.375,
+          "crag_ci95": [
+            0.1739,
+            0.5694
+          ],
+          "crag_all": 0.2233,
+          "holders_acted_share": 0.6929,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 45,
+          "cost": 5.01,
+          "plan_seconds": 0.0
+        },
+        "links+pair-GBM": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 39,
+          "stale": 9,
+          "wrong": 10,
+          "refused": 14,
+          "crag_exposed": 0.2778,
+          "crag_ci95": [
+            0.058,
+            0.4861
+          ],
+          "crag_all": 0.2,
+          "holders_acted_share": 0.6354,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 47,
+          "cost": 4.725,
+          "plan_seconds": 0.104
+        },
+        "links+pair-GBM+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 40,
+          "stale": 8,
+          "wrong": 11,
+          "refused": 13,
+          "crag_exposed": 0.2917,
+          "crag_ci95": [
+            0.0714,
+            0.5
+          ],
+          "crag_all": 0.2033,
+          "holders_acted_share": 0.6354,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 47,
+          "cost": 4.725,
+          "plan_seconds": 0.0
+        },
+        "links+pair-GBM+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 12,
+          "refused": 16,
+          "crag_exposed": 0.3611,
+          "crag_ci95": [
+            0.16,
+            0.5616
+          ],
+          "crag_all": 0.22,
+          "holders_acted_share": 0.6354,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 47,
+          "cost": 4.725,
+          "plan_seconds": 0.0
+        },
+        "links+SGC": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 39,
+          "stale": 8,
+          "wrong": 10,
+          "refused": 15,
+          "crag_exposed": 0.2917,
+          "crag_ci95": [
+            0.0725,
+            0.4933
+          ],
+          "crag_all": 0.2033,
+          "holders_acted_share": 0.7253,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 15.0,
+          "edit_withheld": 2,
+          "contested": 40,
+          "cost": 5.195,
+          "plan_seconds": 0.1
+        },
+        "links+SGC+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 40,
+          "stale": 7,
+          "wrong": 10,
+          "refused": 15,
+          "crag_exposed": 0.3194,
+          "crag_ci95": [
+            0.1044,
+            0.52
+          ],
+          "crag_all": 0.21,
+          "holders_acted_share": 0.7253,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 15.0,
+          "edit_withheld": 2,
+          "contested": 40,
+          "cost": 5.195,
+          "plan_seconds": 0.0
+        },
+        "links+SGC+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 4,
+          "wrong": 12,
+          "refused": 15,
+          "crag_exposed": 0.3472,
+          "crag_ci95": [
+            0.1429,
+            0.5522
+          ],
+          "crag_all": 0.2167,
+          "holders_acted_share": 0.7253,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 15.0,
+          "edit_withheld": 2,
+          "contested": 40,
+          "cost": 5.195,
+          "plan_seconds": 0.0
+        },
+        "links+R-SAGE": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 40,
+          "stale": 7,
+          "wrong": 10,
+          "refused": 15,
+          "crag_exposed": 0.3194,
+          "crag_ci95": [
+            0.1044,
+            0.52
+          ],
+          "crag_all": 0.21,
+          "holders_acted_share": 0.7525,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 42,
+          "cost": 5.305,
+          "plan_seconds": 0.096
+        },
+        "links+R-SAGE+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 6,
+          "wrong": 11,
+          "refused": 14,
+          "crag_exposed": 0.3333,
+          "crag_ci95": [
+            0.1194,
+            0.5352
+          ],
+          "crag_all": 0.2133,
+          "holders_acted_share": 0.7525,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 42,
+          "cost": 5.305,
+          "plan_seconds": 0.0
+        },
+        "links+R-SAGE+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 12,
+          "refused": 16,
+          "crag_exposed": 0.3611,
+          "crag_ci95": [
+            0.16,
+            0.5616
+          ],
+          "crag_all": 0.22,
+          "holders_acted_share": 0.7525,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 42,
+          "cost": 5.305,
+          "plan_seconds": 0.0
+        },
+        "links+R-SAGE, contested too": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 40,
+          "stale": 5,
+          "wrong": 10,
+          "refused": 17,
+          "crag_exposed": 0.3472,
+          "crag_ci95": [
+            0.1429,
+            0.5432
+          ],
+          "crag_all": 0.2167,
+          "holders_acted_share": 0.8677,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 0,
+          "cost": 5.875,
+          "plan_seconds": 0.094
+        },
+        "links+R-SAGE, contested too+review@1": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 4,
+          "wrong": 11,
+          "refused": 16,
+          "crag_exposed": 0.3611,
+          "crag_ci95": [
+            0.1618,
+            0.5556
+          ],
+          "crag_all": 0.22,
+          "holders_acted_share": 0.8677,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 0,
+          "cost": 5.875,
+          "plan_seconds": 0.0
+        },
+        "links+R-SAGE, contested too+review@3": {
+          "cases": 300,
+          "exposed": 72,
+          "exposed_origins": 61,
+          "correct": 41,
+          "stale": 3,
+          "wrong": 12,
+          "refused": 16,
+          "crag_exposed": 0.3611,
+          "crag_ci95": [
+            0.16,
+            0.5616
+          ],
+          "crag_all": 0.22,
+          "holders_acted_share": 0.8677,
+          "holders_rewritten_share": 0.0919,
+          "false_actions_per_100": 13.33,
+          "edit_withheld": 2,
+          "contested": 0,
+          "cost": 5.875,
+          "plan_seconds": 0.0
+        }
+      },
+      "paired": {
+        "links - M6-TR-ID": {
+          "crag_exposed": [
+            0.3472,
+            0.1818,
+            0.527,
+            72
+          ],
+          "crag_all": [
+            0.08,
+            0.0364,
+            0.1327,
+            300
+          ],
+          "false_actions": [
+            0.0967,
+            0.0528,
+            0.1481,
+            300
+          ],
+          "holders_acted": [
+            1.5567,
+            1.3729,
+            1.7442,
+            300
+          ]
+        },
+        "links+edit_focus - M6-TR-ID": {
+          "crag_exposed": [
+            0.4583,
+            0.2753,
+            0.6438,
+            72
+          ],
+          "crag_all": [
+            0.1067,
+            0.0573,
+            0.1629,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            1.9333,
+            1.772,
+            2.0936,
+            300
+          ]
+        },
+        "links+pair-GBM - M6-TR-ID": {
+          "crag_exposed": [
+            0.4444,
+            0.2631,
+            0.6282,
+            72
+          ],
+          "crag_all": [
+            0.1033,
+            0.0542,
+            0.1599,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            1.7433,
+            1.5805,
+            1.9028,
+            300
+          ]
+        },
+        "links+SGC - M6-TR-ID": {
+          "crag_exposed": [
+            0.4583,
+            0.2753,
+            0.6438,
+            72
+          ],
+          "crag_all": [
+            0.1067,
+            0.0573,
+            0.1629,
+            300
+          ],
+          "false_actions": [
+            0.0167,
+            0.0034,
+            0.0318,
+            300
+          ],
+          "holders_acted": [
+            2.04,
+            1.87,
+            2.2041,
+            300
+          ]
+        },
+        "links+R-SAGE - M6-TR-ID": {
+          "crag_exposed": [
+            0.4861,
+            0.3026,
+            0.6711,
+            72
+          ],
+          "crag_all": [
+            0.1133,
+            0.0623,
+            0.1701,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            2.13,
+            1.9599,
+            2.2945,
+            300
+          ]
+        },
+        "links+R-SAGE, contested too - M6-TR-ID": {
+          "crag_exposed": [
+            0.5139,
+            0.3289,
+            0.7013,
+            72
+          ],
+          "crag_all": [
+            0.12,
+            0.0682,
+            0.1779,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            2.51,
+            2.3703,
+            2.6397,
+            300
+          ]
+        },
+        "links+R-SAGE - links": {
+          "crag_exposed": [
+            0.1389,
+            0.04,
+            0.2603,
+            72
+          ],
+          "crag_all": [
+            0.0333,
+            0.0097,
+            0.0623,
+            300
+          ],
+          "false_actions": [
+            -0.0967,
+            -0.1481,
+            -0.0528,
+            300
+          ],
+          "holders_acted": [
+            0.5733,
+            0.4161,
+            0.7465,
+            300
+          ]
+        },
+        "links+R-SAGE - links+edit_focus": {
+          "crag_exposed": [
+            0.0278,
+            0.0,
+            0.0896,
+            72
+          ],
+          "crag_all": [
+            0.0067,
+            0.0,
+            0.0208,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.1967,
+            0.1163,
+            0.2795,
+            300
+          ]
+        },
+        "links+R-SAGE - links+pair-GBM": {
+          "crag_exposed": [
+            0.0417,
+            0.0,
+            0.1159,
+            72
+          ],
+          "crag_all": [
+            0.01,
+            0.0,
+            0.027,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            0.3867,
+            0.2867,
+            0.489,
+            300
+          ]
+        },
+        "links+R-SAGE - links+SGC": {
+          "crag_exposed": [
+            0.0278,
+            0.0,
+            0.0896,
+            72
+          ],
+          "crag_all": [
+            0.0067,
+            0.0,
+            0.0208,
+            300
+          ],
+          "false_actions": [
+            -0.0167,
+            -0.0318,
+            -0.0034,
+            300
+          ],
+          "holders_acted": [
+            0.09,
+            0.0267,
+            0.1581,
+            300
+          ]
+        },
+        "links+R-SAGE - links+R-SAGE, contested too": {
+          "crag_exposed": [
+            -0.0278,
+            -0.0714,
+            0.0,
+            72
+          ],
+          "crag_all": [
+            -0.0067,
+            -0.0171,
+            0.0,
+            300
+          ],
+          "false_actions": [
+            0.0,
+            0.0,
+            0.0,
+            300
+          ],
+          "holders_acted": [
+            -0.38,
+            -0.4949,
+            -0.2674,
+            300
+          ]
+        }
+      }
+    }
+  }
+}

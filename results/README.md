@@ -38,5 +38,11 @@ The logs were pasted into the project chat. The exact local commit was not recor
 | [`09_link_eval_er_hard_positives.log`](2026-12-21/09_link_eval_er_hard_positives.log) | After PR 16: ER threshold learned at 0.4; 9 merges among 1,020 mentions; 37 scored pairs exported. |
 | [`10_er_precision_v2.json`](2026-12-21/10_er_precision_v2.json) | **Reportable ER precision on real mentions:** 6 of 9 merges correct at 0.4 = 0.67 (Wilson 0.35 to 0.88); 5/5 at 0.5. Labels in `docs/annotations/er_adjudication_v2_labelled.csv` (LLM-annotated, disclosed). |
 
+## 2026-12-22 (ERB 5,003-doc subset, run in a cloud container on a clean commit)
+
+| Log | What it supports |
+|---|---|
+| [`01_linked_loop.log`](2026-12-22/01_linked_loop.log) | Linking and R-SAGE inside the automatic loop: UPDATE stale copies acted on 19.8% → 74.8% (exposed cases), CRAG −0.17 → +0.32 (paired +0.49, CI 0.30 to 0.67); POISON same as M6-TR-ID in all 300 cases. Outputs in `2026-12-22/outputs/erb_loop/`. |
+
 Phase 1 runs (before this folder existed) are summarised in `docs/RESULTS.md`, which `scripts/make_report_tables.py`
 generates from the saved run outputs; those raw outputs are not in the repository.

@@ -1,0 +1,30 @@
+{
+  "collected_at": "2026-12-22T14:07:48",
+  "source": "data",
+  "code": {
+    "commit": "5ca7ee8df55724ec4d76aa908bc857770efbed10",
+    "branch": "claude/project-thread-59734r",
+    "dirty": false
+  },
+  "copied": [
+    {
+      "file": "erb_loop/linked_loop_records.csv",
+      "bytes": 1080780,
+      "sha256": "efdcf3b71e60589a6c2e25eac4fe47cef1daed312e183ab6566748e9015e499f",
+      "modified": "2026-12-22T14:06:42"
+    },
+    {
+      "file": "erb_loop/linked_loop_summary.json",
+      "bytes": 39638,
+      "sha256": "ac9215e342b54e6ca3e5c85c2a15423e78570a9b887ddd211aac686f9193e461",
+      "modified": "2026-12-22T14:06:45"
+    },
+    {
+      "file": "erb_loop/ranker/ranker.json",
+      "bytes": 459,
+      "sha256": "0bde081b12476eb9a0d03e2c7ff124be69107bcfd811740db9d9786a72261449",
+      "modified": "2026-12-22T13:55:01"
+    }
+  ],
+  "skipped": []
+}
