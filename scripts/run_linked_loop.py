@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import time
 from datetime import datetime
 from pathlib import Path
@@ -48,14 +49,18 @@ def main() -> None:
     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
     a = ap.parse_args()
     t0 = time.time()
+    if a.jobs > 1:                       # before numpy loads: forked workers need single-threaded maths libraries
+        for v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+            os.environ[v] = "1"
 
     from eval.erb_setup import build
     from eval.gnn_eval import pick_embedder
-    from eval.linked_loop_eval import GATES, LoopHarness, choose_thresholds, print_summary, run_tasks, summarise
+    from eval.linked_loop_eval import (GATES, LoopHarness, choose_thresholds, print_summary, run_tasks,
+                                       summarise, train_rankers)
     from p1_data.thresholds import from_args
     from p2_estimation.gnn import Reducer, prepare_cases
     from p2_estimation.graph_dataset import GraphData, load_examples
-    from p2_estimation.link_impact import RANKER_KINDS, CalibratedRanker
+    from p2_estimation.link_impact import RANKER_KINDS
     from scripts.run_link_eval import _load
 
     ints = lambda x: [int(v) for v in x.split(",") if v]  # noqa: E731
@@ -82,14 +87,13 @@ def main() -> None:
     reducer = Reducer.fit(data, 64)
     dev = prepare_cases(data, [e for e in examples if e.split == "dev"], reducer=reducer, embedder=emb,
                         registry=s.registry)
-    rankers = {k: CalibratedRanker.train(k, data, examples, registry=s.registry, embedder=emb, cases=dev,
-                                         reducer=reducer, epochs=a.epochs, seeds=ints(a.rsage_seeds))
-               for k in RANKER_KINDS}
+    rankers = train_rankers(RANKER_KINDS, ints(a.rsage_seeds), a.jobs, data=data, examples=examples,
+                            registry=s.registry, embedder=emb, cases=dev, reducer=reducer, epochs=a.epochs)
     print(f"[{time.time() - t0:6.1f}s] rankers trained on {len(dev)} DEV cases: {list(rankers)}", flush=True)
 
     h = LoopHarness(s, rankers, th, at=INGEST_TIME, k=a.k)
     seen = frozenset(o for e in examples if e.split == "dev" for o in _origins(e))
-    hits = [x for _, r in run_tasks(h, [("dev", (sd, a.dev_cases, seen)) for sd in dev_seeds], a.jobs) for x in r]
+    hits = [x for r in run_tasks(h, [("dev", (sd, a.dev_cases, seen)) for sd in dev_seeds], a.jobs) for x in r]
     if any(x["gold"] for x in hits):
         thresholds, curves = choose_thresholds(hits)
     else:
@@ -104,7 +108,7 @@ def main() -> None:
     rankers["R-SAGE"].save(out / "ranker")
 
     tasks = [("run", (m, sd, a.cases, thresholds)) for m in a.modes.split(",") for sd in seeds]
-    rows = [x for _, r in run_tasks(h, tasks, a.jobs) for x in r]
+    rows = [x for r in run_tasks(h, tasks, a.jobs) for x in r]
     if not rows:
         raise SystemExit("no usable cases")
     with open(out / "linked_loop_records.csv", "w", newline="") as fh:

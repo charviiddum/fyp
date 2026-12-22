@@ -10,6 +10,7 @@ loop may repair. All arms share one case, one post-change state and one serving 
   links              + cross-source linking: every linked chunk that restates the replaced value may be repaired
   links+<ranker>     the same, but only chunks the ranker scores above its threshold: edit_focus (the BM25 score
                      alone, the non-learned control), pair-GBM, SGC, R-SAGE
+  links+R-SAGE, contested too   the same without the contested-change rule of MaintenancePipeline.plan_change
   oracle             every stale copy fixed
   <arm>+review@B     then a reviewer fixes the stale copies among the first B chunks of that arm's own review queue
                      (M6-TR-ID has no ranker, so its reviewer uses the R-SAGE order)
@@ -21,12 +22,11 @@ POISON  the same copies, but a planted copy in a source of the SAME authority ti
         Reported: answers (truth = the old value) and the share of true copies acted on.
 
 Protocol. Rankers train on the exported DEV examples. Each arm's threshold maximises F1 of linked repairs against gold
-on fresh DEV cases (train documents, skipping every page the rankers trained on). Held-out cases (test documents, two unseen copy styles) are run once with both
-frozen. Unlike the export, live candidates are NOT restricted to test documents.
+on fresh DEV cases (train documents, skipping every page the rankers trained on). Held-out cases (test documents, two
+unseen copy styles) are run once with both frozen. Unlike the export, live candidates are NOT restricted to test documents.
 """
 from __future__ import annotations
 
-import os
 import time
 from collections import defaultdict
 from dataclasses import replace
@@ -56,6 +56,8 @@ from serving.view import EvalView
 
 GATES = ("edit_focus", "pair-GBM", "SGC", "R-SAGE")
 ARMS = ("M6-TR-ID", "links") + tuple(f"links+{r}" for r in GATES)
+UNGUARDED = "links+R-SAGE, contested too"      # ablation: also acts when an equal authority contradicts the change
+ARMS += (UNGUARDED,)
 BUDGETS = (1, 3)
 F1_GRID = tuple(round(0.05 * i, 2) for i in range(20))
 
@@ -148,8 +150,8 @@ class LoopHarness:
                 base, live = self._pipe(g), self._pipe(gl, linker)
                 base.apply_change(case.event, case.new_content, case.effective, at, subject_hint=hint)
                 live.apply_change(case.event, case.new_content, case.effective, at, subject_hint=hint)
-                yield {"seed": seed, "case_id": f"{seed}:{i:04d}", "origin": cs.origin, "case": case, "holders": holders, "g": g, "pre": pre, "base": base,
-                       "live": live, "linker": linker, "evidence": linker.evidence(case.event.event_id),
+                yield {"seed": seed, "case_id": f"{seed}:{i:04d}", "origin": cs.origin, "case": case,
+                       "holders": holders, "g": g, "pre": pre, "base": base, "live": live, "linker": linker, "evidence": linker.evidence(case.event.event_id),
                        "probs": self.ranker.last, "styles": cs.styles}
             finally:
                 for c in planted:
@@ -163,7 +165,7 @@ class LoopHarness:
 
     def _use(self, c, arm: str, thresholds: Dict[str, float]) -> None:
         """Give the linker the evidence this arm would have had in deployment."""
-        ev, gate = c["evidence"], arm.partition("+")[2]
+        ev, gate = c["evidence"], arm.partition(",")[0].partition("+")[2]
         cands = ev.candidates
         if not gate:
             cands = [replace(x, score=x.edit_focus, probability=None) for x in cands
@@ -173,6 +175,7 @@ class LoopHarness:
             cands = [replace(x, score=p[x.artifact_id], probability=p[x.artifact_id]) for x in cands]
         c["linker"].set_evidence(ev.event_id, ev.changed, ev.focus, cands)
         c["linker"].act_threshold = thresholds.get(gate, 0.0)
+        c["linker"].defer_contested = arm != UNGUARDED
 
     # ───────────────────────────── DEV: thresholds ─────────────────────────────
     def dev_hits(self, seed: int, n: int, exclude: frozenset = frozenset()) -> List[dict]:
@@ -217,7 +220,8 @@ class LoopHarness:
                 view.revert()
                 acts = {p.artifact_id: p.action for p in plans if p.action != "RETAIN"
                         and g.get_node(p.artifact_id).artifact_type == "CHUNK" and p.artifact_id != changed}
-                rows.append({"mode": mode, "case_id": c["case_id"], "origin": c["origin"], "exposed": exposed, "arm": arm,
+                rows.append({"mode": mode, "case_id": c["case_id"], "origin": c["origin"], "exposed": exposed,
+                             "arm": arm,
                              "label": lab, "crag": CRAG[lab], "holders": len(holders),
                              "holders_acted": len(holders & set(acts)),
                              "holders_rewritten": sum(acts.get(a) == "UPDATE" for a in holders),
@@ -225,16 +229,16 @@ class LoopHarness:
                              "other_ids": ";".join(sorted(set(acts) - holders)),
                              "edit_withheld": int(any(p.artifact_id == changed and p.action != "RETAIN"
                                                       for p in plans)),
+                             "contested": int(bool(out is not None and out.contested_by)),
                              "cost": round(sum(p.cost for p in plans if p.action != "RETAIN"), 3),
                              "plan_seconds": round(seconds, 3)})
 
             record("M0")
             if mode == "UPDATE":
                 record("oracle", review=sorted(holders))
-            est = {}
-            for name, pipe in (("base", c["base"]), ("live", c["live"])):
-                est[name] = [_Precomputed(e, eid, changed) for e in
-                             (TraceEstimator(pipe.g), PPREstimator(pipe.g), BM25Estimator(self.qa, pipe.g))]
+            # the loop's TRACE and PPR ignore link edges, so both graphs give the same estimates
+            est = [_Precomputed(e, eid, changed) for e in
+                   (TraceEstimator(g), PPREstimator(g), BM25Estimator(self.qa, g))]
             for arm in arms:
                 linked = arm != "M6-TR-ID"
                 pipe = c["live"] if linked else c["base"]
@@ -243,7 +247,7 @@ class LoopHarness:
                 t0 = time.perf_counter()
                 out = pipe.plan_change(case.event, self.at, self.s.exposure_log, typed_only=True,
                                        conflict_filter=self.cfilter, base_estimators=(),
-                                       extra_estimators=est["live" if linked else "base"],
+                                       extra_estimators=est,
                                        invalidate_superseded=False, conflict_scope="change", fold_quality=True,
                                        exposure_prior=0.1, quality_scope="conflicts")
                 record(arm, plans=out.plans, out=out, seconds=time.perf_counter() - t0)
@@ -329,10 +333,11 @@ def summarise(rows: Sequence[dict]) -> Dict[str, object]:
                                                  max(1, sum(x["holders"] for x in xs)), 4),
                 "false_actions_per_100": round(100 * float(np.mean([x["other_acted"] for x in xs])), 2),
                 "edit_withheld": sum(x["edit_withheld"] for x in xs),
+                "contested": sum(x["contested"] for x in xs),
                 "cost": round(float(np.mean([x["cost"] for x in xs])), 3),
                 "plan_seconds": round(float(np.mean([x["plan_seconds"] for x in xs])), 3)}
         ex = [r for r in rs if r["exposed"]]
-        pairs = [(a, "M6-TR-ID") for a in ARMS[1:]] + [("links+R-SAGE", a) for a in ARMS[1:-1]]
+        pairs = [(a, "M6-TR-ID") for a in ARMS[1:]] + [("links+R-SAGE", a) for a in ARMS[1:] if a != "links+R-SAGE"]
         out[mode] = {"table": table, "paired": {
             f"{a} - {b}": {"crag_exposed": _paired(ex, a, b, "crag"), "crag_all": _paired(rs, a, b, "crag"),
                            "false_actions": _paired(rs, a, b, "other_acted"),
@@ -361,25 +366,49 @@ def print_summary(res: Dict[str, object], log=print) -> None:
 
 
 # ─────────────────────────────── parallel driver ───────────────────────────────
-_HARNESS: Optional[LoopHarness] = None
+_STATE: Dict[str, object] = {}                  # inherited by forked workers, so nothing large is pickled to them
 
 
 def _task(t):
     kind, args = t
-    return kind, (_HARNESS.dev_hits(*args) if kind == "dev" else _HARNESS.run(*args))
+    h = _STATE["harness"]
+    return h.dev_hits(*args) if kind == "dev" else h.run(*args)
 
 
-def run_tasks(h: LoopHarness, tasks: Sequence[tuple], jobs: int, log: Callable[[str], None] = print) -> List[tuple]:
-    """Tasks share no state, so they run in forked workers; results come back in task order."""
-    global _HARNESS
-    _HARNESS = h
-    t0 = time.time()
-    if jobs <= 1 or not hasattr(os, "fork"):
-        return [_task(t) for t in tasks]
+def _train(t) -> CalibratedRanker:
+    kind, seed = t
+    r = CalibratedRanker.train(kind, seeds=(seed,), **_STATE["train"])
+    return replace(r, data=None, registry=None, embedder=None)      # the parent already holds these
+
+
+def _pmap(fn, items: Sequence[tuple], jobs: int):
+    """Ordered map, one fresh forked process per item. A Pool that replaces finished workers forks them from a helper
+    thread, and such a child can inherit a held lock and hang; a new Pool per batch forks from the main thread only."""
+    if jobs <= 1 or len(items) <= 1:
+        yield from map(fn, items)
+        return
     import multiprocessing as mp
-    out = []
-    with mp.get_context("fork").Pool(min(jobs, len(tasks)), maxtasksperchild=1) as pool:
-        for t, r in zip(tasks, pool.imap(_task, tasks)):
-            log(f"    [{time.time() - t0:6.1f}s] {t[0]} {t[1][:3]}: {len(r[1])} rows")
-            out.append(r)
+    for i in range(0, len(items), jobs):
+        batch = items[i:i + jobs]
+        with mp.get_context("fork").Pool(len(batch)) as pool:
+            yield from pool.map(fn, batch, chunksize=1)
+
+
+def train_rankers(kinds: Sequence[str], seeds: Sequence[int], jobs: int = 1, **kw) -> Dict[str, CalibratedRanker]:
+    """CalibratedRanker.train for every kind, one task per kind and seed. The result does not depend on `jobs`."""
+    _STATE["train"] = kw
+    parts: Dict[str, List[CalibratedRanker]] = defaultdict(list)
+    for r in _pmap(_train, [(k, sd) for k in kinds for sd in seeds], jobs):
+        parts[r.kind].append(replace(r, data=kw["data"], registry=kw["registry"], embedder=kw["embedder"]))
+    return {k: parts[k][0].merged(parts[k][1:]) for k in kinds}
+
+
+def run_tasks(h: LoopHarness, tasks: Sequence[tuple], jobs: int, log: Callable[[str], None] = print) -> List[list]:
+    """Tasks share no state, so they run in forked workers; results come back in task order."""
+    _STATE["harness"] = h
+    t0, out = time.time(), []
+    for (kind, args), r in zip(tasks, _pmap(_task, tasks, jobs)):
+        log(f"    [{time.time() - t0:6.1f}s] {kind} {' '.join(str(x) for x in args if isinstance(x, (str, int)))}: "
+            f"{len(r)} rows")
+        out.append(r)
     return out

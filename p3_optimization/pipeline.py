@@ -18,16 +18,16 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from contracts.models import (ChangeEvent, Conflict, Fact, MaintenancePlan, Resolution,
+from contracts.models import (LINK_EDGES, ChangeEvent, Conflict, Fact, MaintenancePlan, Resolution,
                               ResolutionDirective, SolveReport, Supersession)
 from p1_data.graph_store import BiTemporalGraph, content_hash
 from p1_data.memory import EpisodicLog, OscillationGuard, PrecedentStore
 from p1_data.source_registry import Registry
 from p2_estimation.conflict_detector import ConflictDetector
 from p2_estimation.fact_extractor import FactExtractor
-from p2_estimation.link_impact import CrossSourceLinker, LinkCandidate
+from p2_estimation.link_impact import CrossSourceLinker, LinkCandidate, same_value
 from p3_optimization.conflict_graph import RetrievalRecord, debt_backlog, exposure, kii
-from p3_optimization.impact import PPREstimator, TraceEstimator, aggregate
+from p3_optimization.impact import DEFAULT_TYPE_WEIGHTS, PPREstimator, TraceEstimator, aggregate
 from p3_optimization.optimizer import (ArtifactInput, ConflictInput, OptimizerInput, QUALITY_TYPES,
                                        optimize)
 from p3_optimization.priority_resolver import PolicyConfig, PriorityResolver, PriorityWeights, ResolutionPolicy
@@ -67,6 +67,7 @@ class ChangeOutcome:
     # Phase 2 linker (empty without one): facts read through a link, and what is left for a human, best first
     linked_facts: List[Fact] = field(default_factory=list)
     review_queue: List[LinkCandidate] = field(default_factory=list)
+    contested_by: List[str] = field(default_factory=list)     # see MaintenancePipeline._contesting
 
 
 class MaintenancePipeline:
@@ -214,15 +215,18 @@ class MaintenancePipeline:
                            flaw B1) | 'uniform' (no truth discovery: every source 0.5 — the handoff's original
                            equal-weights design; handoff §10.3 calls this the most important ablation)
         With a linker, chunks linked to the change that still state a replaced value join the conflict set, and a
-        ranker's calibrated probabilities replace the aggregated impact of the chunks it scored. Estimator AGREEMENT
-        stays that of the unsupervised estimators: it feeds trust, whose gate was calibrated on them."""
+        ranker's calibrated probabilities replace the aggregated impact of the chunks it scored. TRACE and PPR ignore
+        link edges here, and estimator AGREEMENT stays theirs: it feeds trust, whose gate was calibrated on them.
+        If an equally authoritative document still states the replaced value, the change is CONTESTED: links are not
+        acted on, only queued for review, and the plan is the one made without a linker."""
         aid = event.source_artifact_id
         ests, names = [], []
+        tw = {**DEFAULT_TYPE_WEIGHTS, **{t: 0.0 for t in LINK_EDGES}} if self.linker is not None else None
         if "TRACE" in base_estimators:
-            ests += TraceEstimator(self.g).estimate(event.event_id, aid)
+            ests += TraceEstimator(self.g, type_weights=tw).estimate(event.event_id, aid)
             names.append("TRACE")
         if "PPR" in base_estimators:
-            ests += PPREstimator(self.g).estimate(event.event_id, aid)
+            ests += PPREstimator(self.g, type_weights=tw).estimate(event.event_id, aid)
             names.append("PPR")
         for est in extra_estimators:
             ests += est.estimate(event.event_id, aid)
@@ -239,11 +243,18 @@ class MaintenancePipeline:
         agreement = {a: v.agreement for a, v in agg.items()}
         evidence = self.linker.evidence(event.event_id) if self.linker is not None else None
         linked: List[Fact] = []
+        contested: List[str] = []
         if evidence is not None:
-            for a, p in evidence.probabilities().items():
-                impacts[a] = p
-                related[a] = max(related.get(a, 0.0), p)
-            linked = self.linker.stale_facts(event.event_id, self._replaced_facts(aid), self.extractor)
+            replaced = self._replaced_facts(aid)
+            linked = self.linker.stale_facts(event.event_id, replaced, self.extractor)
+            if self.linker.defer_contested:
+                contested = self._contesting(aid, replaced, linked)
+            if contested:
+                linked = []
+            else:
+                for a, p in evidence.probabilities().items():
+                    impacts[a] = p
+                    related[a] = max(related.get(a, 0.0), p)
         facts = self.g.all_facts(as_of=None) + linked
         if typed_only:
             facts = [f for f in facts if f.value_type != "TEXT"]
@@ -333,7 +344,7 @@ class MaintenancePipeline:
         acted = {p.artifact_id for p in plans if p.action != "RETAIN"}
         queue = [c for c in evidence.candidates if c.artifact_id not in acted] if evidence is not None else []
         return ChangeOutcome(event, impacts, crh, conflicts, resolutions, directives, plans, report,
-                             new_values, inp, list(policy.decisions), linked, queue)
+                             new_values, inp, list(policy.decisions), linked, queue, contested)
 
     def commit_linked_facts(self, out: ChangeOutcome) -> int:
         """Store the linked facts of the chunks a plan acts on, so the executor can locate, invalidate and roll back
@@ -352,6 +363,20 @@ class MaintenancePipeline:
         others = {c.artifact_b if c.artifact_a == aid else c.artifact_a for c in conflicts
                   if aid in (c.artifact_a, c.artifact_b)}
         return all((t < tier(o)) if strict else (t <= tier(o)) for o in others)
+
+    def _contesting(self, aid: str, replaced: Sequence[Fact], linked: Sequence[Fact]) -> List[str]:
+        """Chunks of OTHER documents, at least as authoritative as `aid`, that still state a value the change replaced.
+        Each lower-tier copy loses to the change on its own, so without this check one wrong edit that a peer
+        contradicts would still overwrite every correct copy the links reach."""
+        def tier(f: Fact) -> int:
+            src = self.reg.source(f.source_id)
+            return src.authority_tier if src else 9
+        doc = lambda a: a.split("#c")[0]  # noqa: E731
+        t = min((tier(f) for f in replaced), default=9)
+        old = {f.key: f for f in replaced if f.value_type != "TEXT"}
+        return sorted({f.artifact_id for f in self.g.all_facts() + list(linked)
+                       if f.key in old and same_value(f, old[f.key]) and doc(f.artifact_id) != doc(aid)
+                       and tier(f) <= t and self.g.get_node(f.artifact_id).retrievable})
 
     def _replaced_facts(self, aid: str) -> List[Fact]:
         """The newest invalidated fact per key that `aid` has since restated with a different value."""

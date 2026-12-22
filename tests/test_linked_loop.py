@@ -100,6 +100,39 @@ class TestLinkedLoop(unittest.TestCase):
         self.assertIn("270 ms", g.get_node("copy#c0").content)
         self.assertTrue(g.get_node("copy#c0").retrievable)
 
+    def test_a_change_an_equal_authority_contradicts_is_not_spread_through_links(self):
+        """One wrong edit to a page that a second wiki page contradicts must not overwrite the correct copies."""
+        for source, contested in (("confluence", True), ("google_drive", False)):       # tier 1, tier 2
+            with self.subTest(source=source):
+                g, bm25, pipe = self.store()
+                g.add_node(Node("peer#c0", "CHUNK", source, "sre", PAGE, content_hash(PAGE), t_created=AT))
+                bm25.update("peer#c0", PAGE)
+                for f in pipe.extractor.extract(PAGE, artifact_id="peer#c0", source_id=source, domain="sre",
+                                                t_created=AT, subject_hint="checkout_page"):
+                    g.add_fact(f)
+                _, out = self.run_worker(g, bm25, pipe, self.change())
+                self.assertEqual(out.contested_by, ["peer#c0"] if contested else [])
+                self.assertEqual(bool(out.linked_facts), not contested)
+                if contested:
+                    self.assertIn("270 ms", g.get_node("copy#c0").content)
+                    self.assertTrue(g.get_node("copy#c0").retrievable)
+                    self.assertIn("copy#c0", {c.artifact_id for c in out.review_queue})
+
+    def test_a_contested_change_is_planned_as_without_a_linker(self):
+        plans = []
+        for linked in (False, True):
+            g, bm25, pipe = self.store(linked=linked)
+            for f in pipe.extractor.extract(PAGE, artifact_id="peer#c0", source_id="confluence", domain="sre",
+                                            t_created=AT, subject_hint="checkout_page"):
+                if not g.has_node("peer#c0"):
+                    g.add_node(Node("peer#c0", "CHUNK", "confluence", "sre", PAGE, content_hash(PAGE), t_created=AT))
+                    bm25.update("peer#c0", PAGE)
+                g.add_fact(f)
+            _, out = self.run_worker(g, bm25, pipe, self.change())
+            plans.append((out.impacts, [(p.artifact_id, p.action) for p in out.plans],
+                          [d.policy for d in out.directives]))
+        self.assertEqual(plans[0], plans[1])
+
     def test_links_alone_cannot_tell_an_unnamed_coincidence_from_a_copy(self):
         """Known limit, and the reason a ranker gates repairs: same attribute and value, but another service."""
         g, bm25, pipe = self.store()
@@ -189,7 +222,7 @@ class TestCalibrationAndSummary(unittest.TestCase):
 
     def test_paired_differences_do_not_merge_cases(self):
         row = dict(mode="UPDATE", exposed=True, label="CORRECT", holders=1, holders_acted=0, holders_rewritten=0,
-                   edit_withheld=0, cost=0.0, plan_seconds=0.0)
+                   edit_withheld=0, contested=0, cost=0.0, plan_seconds=0.0)
         rows = [dict(row, case_id=f"41:{i}", origin=str(i), arm=a, crag=c, other_acted=0)
                 for i, (x, y) in enumerate([(-1, 1), (-1, 1), (1, 1)]) for a, c in (("M6-TR-ID", x), ("links", y))]
         d = summarise(rows)["UPDATE"]["paired"]["links - M6-TR-ID"]["crag_exposed"]

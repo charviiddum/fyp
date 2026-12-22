@@ -30,7 +30,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -77,6 +77,22 @@ def _split(n: int, val_frac: float, seed: int) -> Tuple[np.ndarray, np.ndarray]:
     return idx[k:], idx[:k]
 
 
+class PairGBM:
+    """Gradient boosting on the pair features: the non-graph ranker."""
+
+    def __init__(self, seed: int = 0):
+        from sklearn.ensemble import HistGradientBoostingClassifier
+        self.model = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, class_weight="balanced",
+                                                    random_state=seed)
+
+    def fit(self, cases: Sequence[Case]) -> "PairGBM":
+        self.model.fit(np.vstack([c.pf for c in cases]), np.concatenate([c.y for c in cases]))
+        return self
+
+    def score(self, c: Case) -> np.ndarray:
+        return self.model.decision_function(c.pf)
+
+
 def _fit_one(kind: str, train: Sequence[Case], val: Sequence[Case], *, seed: int, hidden: int, epochs: int):
     if kind == "R-SAGE":
         return RelSAGE(train[0].X1.shape[1], train[0].pf.shape[1], hidden=hidden, seed=seed).fit(
@@ -84,11 +100,7 @@ def _fit_one(kind: str, train: Sequence[Case], val: Sequence[Case], *, seed: int
     if kind == "SGC":
         return SGCRanker().fit(train)
     if kind == "pair-GBM":
-        from sklearn.ensemble import HistGradientBoostingClassifier
-        m = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, class_weight="balanced",
-                                           random_state=seed)
-        m.fit(np.vstack([c.pf for c in train]), np.concatenate([c.y for c in train]))
-        return SimpleNamespace(score=lambda c: m.decision_function(c.pf))
+        return PairGBM(seed).fit(train)
     raise ValueError(f"unknown ranker {kind!r}; choose from {RANKER_KINDS}")
 
 
@@ -125,6 +137,13 @@ class CalibratedRanker:
             models.append(m)
             cal.append(platt(np.concatenate([m.score(c) for c in val]), np.concatenate([c.y for c in val])))
         return cls(kind, data, reducer, models, cal, names, embedder, registry)
+
+    def merged(self, others: Iterable["CalibratedRanker"]) -> "CalibratedRanker":
+        """One ensemble from rankers of the same kind trained on the same cases with different seeds."""
+        rs = [self, *others]
+        if len({r.kind for r in rs}) != 1:
+            raise ValueError("cannot merge rankers of different kinds")
+        return replace(self, models=[m for r in rs for m in r.models], calibration=[c for r in rs for c in r.calibration])
 
     def probabilities(self, ex: ImpactExample) -> np.ndarray:
         """P(impacted) for every candidate of a live change."""
@@ -203,7 +222,8 @@ class CrossSourceLinker:
 
     def __init__(self, graph, registry, titles: Mapping[str, str], bm25, *, thresholds=None, retrieval_log=(),
                  ranker: Optional[CalibratedRanker] = None, containment: Optional[ContainmentIndex] = None,
-                 anchor: Optional[ContainmentIndex] = None, features: Optional[FeatureBuilder] = None):
+                 anchor: Optional[ContainmentIndex] = None, features: Optional[FeatureBuilder] = None,
+                 defer_contested: bool = True):
         from p1_data.thresholds import Thresholds
         self.g, self.bm25, self.ranker = graph, bm25, ranker
         self.th = thresholds or Thresholds()
@@ -213,6 +233,7 @@ class CrossSourceLinker:
             graph, k=1, weighting="idf", max_df=500, min_shingles=3)
         self.fb = features or FeatureBuilder(registry, dict(titles))
         self.act_threshold = ranker.act_threshold if ranker is not None else 0.0
+        self.defer_contested = defer_contested      # False only to measure what the rule prevents
         self._evidence: Dict[str, LinkEvidence] = {}
 
     # ───────────────────────────── index upkeep ─────────────────────────────
@@ -313,13 +334,13 @@ class CrossSourceLinker:
                 hit = next((f for f in extractor.extract(node.content, artifact_id=c.artifact_id,
                                                          source_id=node.source_id, domain=node.domain,
                                                          t_created=node.t_created, subject_hint=old.subject)
-                            if f.key == old.key and _same_value(f, old)), None)
+                            if f.key == old.key and same_value(f, old)), None)
                 if hit is not None:
                     out.append(replace(hit, fact_id=f"{hit.fact_id}@link:{event_id}"))
         return out
 
 
-def _same_value(a: Fact, b: Fact) -> bool:
+def same_value(a: Fact, b: Fact) -> bool:
     if a.value_type != b.value_type:
         return False
     if a.value_type == "NUMERIC" and a.numeric_value is not None and b.numeric_value is not None:
