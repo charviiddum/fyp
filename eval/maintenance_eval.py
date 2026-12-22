@@ -106,8 +106,9 @@ def _chunk_of_embedding(g, emb_id: str) -> Optional[str]:
     return None
 
 
-def apply_plans(view: EvalView, g, plans, new_values: Dict[str, Tuple[str, str]]) -> int:
-    """Apply MaintenancePlans to the view. Chunk actions first, then embedding actions."""
+def apply_plans(view: EvalView, g, plans, new_values: Dict[str, Tuple[str, str]], linked_facts=()) -> int:
+    """Apply MaintenancePlans to the view. Chunk actions first, then embedding actions.
+    linked_facts: ChangeOutcome.linked_facts, which locate the value in chunks the graph holds no fact for."""
     n = 0
     ordered = sorted(plans, key=lambda p: g.get_node(p.artifact_id).artifact_type == "EMBEDDING")
     for p in ordered:
@@ -118,7 +119,9 @@ def apply_plans(view: EvalView, g, plans, new_values: Dict[str, Tuple[str, str]]
             if p.action == "UPDATE" and p.artifact_id in new_values:
                 old, new = new_values[p.artifact_id]
                 cur = view.content(p.artifact_id)
-                text = rewrite_by_fact(cur, g.facts_for(p.artifact_id, as_of=None), old, new) \
+                facts = g.facts_for(p.artifact_id, as_of=None) + [f for f in linked_facts
+                                                                  if f.artifact_id == p.artifact_id]
+                text = rewrite_by_fact(cur, facts, old, new) \
                     or replace_value(cur, old, new)
                 if text != cur:
                     view.set_content(p.artifact_id, text)

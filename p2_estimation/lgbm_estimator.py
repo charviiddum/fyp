@@ -28,6 +28,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from contracts.models import LINK_EDGES
+
 BASE_FEATURES = ("trace", "trace_hops", "ppr", "bm25", "coret", "cosine", "same_source", "same_doc",
                  "same_domain", "cand_tier", "tier_gap", "title_sim")
 # Content-only: estimator scores, no provenance and no fact features. INJECTED corpus run: after the same_doc fix the
@@ -70,6 +72,10 @@ class FeatureBuilder:
         self._title_sim = title_similarity
         self._vec: Dict[str, np.ndarray] = {}
 
+    def forget(self, cid: str) -> None:
+        """Drop a chunk's cached vector after its text changed."""
+        self._vec.pop(cid, None)
+
     def _tier(self, graph, cid: str) -> int:
         src = self.reg.source(graph.get_node(cid).source_id) if graph.has_node(cid) else None
         return src.authority_tier if src else 9
@@ -81,14 +87,19 @@ class FeatureBuilder:
         return float(np.dot(a_vec, v))
 
     def build(self, graph, case, *, bm25, retrieval_log, gold: Optional[set] = None, keep_docs: Optional[set] = None,
-              semantic=None, extra_candidates=None) -> CaseFeatures:
+              semantic=None, extra_candidates=None, ignore_link_edges: bool = False) -> CaseFeatures:
         """extra_candidates: chunk ids proposed by other generators (Phase 2 linkers) to score as well; they get
-        the same features as every other candidate. Default None = Phase 1 pool, unchanged."""
-        from p3_optimization.impact import CoRetrievalEstimator, PPREstimator, TraceEstimator
+        the same features as every other candidate. Default None = Phase 1 pool, unchanged.
+        ignore_link_edges: TRACE / PPR do not walk Phase 2 link edges. The rankers were trained on features computed
+        before a copy's links existed, so a live graph that already holds those links must hide them here."""
+        from p3_optimization.impact import (DEFAULT_TYPE_WEIGHTS, CoRetrievalEstimator, PPREstimator,
+                                            TraceEstimator)
+        tw = {**DEFAULT_TYPE_WEIGHTS, **{t: 0.0 for t in LINK_EDGES}} if ignore_link_edges else None
         aid = case.artifact_id
         changed = graph.get_node(aid)
-        trace = {e.artifact_id: e for e in TraceEstimator(graph).estimate(case.case_id, aid)}
-        ppr = {e.artifact_id: e.impact_score for e in PPREstimator(graph).estimate(case.case_id, aid)}
+        trace = {e.artifact_id: e for e in TraceEstimator(graph, type_weights=tw).estimate(case.case_id, aid)}
+        ppr = {e.artifact_id: e.impact_score for e in
+               PPREstimator(graph, type_weights=tw).estimate(case.case_id, aid)}
         hits = [(d, sc) for d, sc in bm25.search(changed.content, self.bm25_k + 1) if d != aid]
         top = max((sc for _, sc in hits), default=0.0) or 1.0
         bm = {d: sc / top for d, sc in hits}
