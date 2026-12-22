@@ -41,7 +41,8 @@ from p2_estimation.lgbm_estimator import CONTENT_FEATURES, FeatureBuilder, _doc
 
 
 def generate_cases(s, n_per_attack: int, *, split: str, at: datetime, seed: int = 11, k_copies: int = 3,
-                   k_repeat: int = 3, train_share: float = 0.7, attacks: Sequence[str] = MODES):
+                   k_repeat: int = 3, train_share: float = 0.7, attacks: Sequence[str] = MODES,
+                   n_independent: int = 0):
     """Yields (forked_graph, CrossSourceCase, provenance_log). dev -> TRAIN documents, heldout -> TEST documents."""
     train_docs, test_docs = split_documents(s.titles, train_share)
     keep = train_docs if split == "dev" else test_docs
@@ -57,7 +58,8 @@ def generate_cases(s, n_per_attack: int, *, split: str, at: datetime, seed: int 
                                        provenance=EditGenerator(seed=seed + i), log=log)
             try:
                 case = gen.make_case(g.get_fact(f0.fact_id), attack=attack, split=split, at=at, effective=at,
-                                     k_copies=k_copies, k_repeat=k_repeat, case_tag=f"{split}_{attack}_{i:04d}")
+                                     k_copies=k_copies, k_repeat=k_repeat, case_tag=f"{split}_{attack}_{i:04d}",
+                                     n_independent=n_independent)
             except ValueError:                        # fact span holds no mutable number (rare); skip, count it
                 continue
             yield g, case, log, keep

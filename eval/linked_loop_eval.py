@@ -114,11 +114,14 @@ class LoopHarness:
         return MaintenancePipeline(g, self.s.registry, extractor=erb_extractor(self.s.whitelist), log=EpisodicLog(),
                                    backend=self.backend, policy_cfg=self.policy, linker=linker)
 
-    def cases(self, mode: str, split: str, seed: int, n: int, exclude: frozenset = frozenset()):
+    def cases(self, mode: str, split: str, seed: int, n: int, exclude: frozenset = frozenset(),
+              n_independent: int = 0):
         """Yields a prepared case: both post-change graphs, the linker, and what each ranker thinks.
-        exclude: origin chunks to skip (on DEV, those the rankers trained on)."""
+        exclude: origin chunks to skip (on DEV, those the rankers trained on).
+        n_independent: statements of the old value planted next to the copies that did not copy the page."""
         s, at = self.s, self.at
-        for i, (g, cs, _, _) in enumerate(generate_cases(s, n, split=split, at=at, seed=seed, attacks=("UPDATE",))):
+        for i, (g, cs, log, _) in enumerate(generate_cases(s, n, split=split, at=at, seed=seed, attacks=("UPDATE",),
+                                                           n_independent=n_independent)):
             case, planted = cs.case, list(cs.styles)
             if cs.origin in exclude:
                 continue
@@ -152,7 +155,7 @@ class LoopHarness:
                 live.apply_change(case.event, case.new_content, case.effective, at, subject_hint=hint)
                 yield {"seed": seed, "case_id": f"{seed}:{i:04d}", "origin": cs.origin, "case": case,
                        "holders": holders, "g": g, "pre": pre, "base": base, "live": live, "linker": linker, "evidence": linker.evidence(case.event.event_id),
-                       "probs": self.ranker.last, "styles": cs.styles}
+                       "probs": self.ranker.last, "styles": cs.styles, "log": log}
             finally:
                 for c in planted:
                     s.bm25.remove(c)

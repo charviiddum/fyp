@@ -1,0 +1,2593 @@
+{
+  "setup": {
+    "cache_from": "data/erb",
+    "synthetic": false,
+    "data": "data/erb_xs",
+    "dev_seeds": "12,13",
+    "dev_cases": 50,
+    "dev_only": false,
+    "seeds": "41,42,43",
+    "cases": 100,
+    "count_cases": 100,
+    "act_threshold": 0.35,
+    "epochs": 40,
+    "rsage_seeds": "0,1,2",
+    "k": 5,
+    "thresholds": {
+      "trust_gate_resolution": 0.345,
+      "num_tol": 0.01,
+      "context_blocking": 0.4,
+      "minhash_duplicate": 0.5,
+      "semantic_duplicate": 0.9,
+      "containment_edge": 0.6,
+      "containment_estimator": 0.5,
+      "anchor": 0.6,
+      "edit_focus_k": 10,
+      "similarity_link": 0.8,
+      "entity_resolution": 0.5
+    },
+    "set": [],
+    "wording_threshold": 0.5
+  },
+  "dev_curve": [
+    {
+      "threshold": 0.2,
+      "precision": 0.9325,
+      "recall": 1.0,
+      "f1": 0.9651,
+      "count_exact": 0.5312
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.9552,
+      "recall": 1.0,
+      "f1": 0.9771,
+      "count_exact": 0.59
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.9735,
+      "recall": 1.0,
+      "f1": 0.9866,
+      "count_exact": 0.7184
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.9845,
+      "recall": 0.9987,
+      "f1": 0.9916,
+      "count_exact": 0.7825
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.9908,
+      "recall": 0.9987,
+      "f1": 0.9947,
+      "count_exact": 0.8699
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.9972,
+      "recall": 0.9971,
+      "f1": 0.9971,
+      "count_exact": 0.9697
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.9972,
+      "recall": 0.9971,
+      "f1": 0.9971,
+      "count_exact": 0.9697
+    },
+    {
+      "threshold": 0.55,
+      "precision": 0.9988,
+      "recall": 0.9871,
+      "f1": 0.9929,
+      "count_exact": 0.9804
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.9989,
+      "recall": 0.9772,
+      "f1": 0.9879,
+      "count_exact": 0.9786
+    },
+    {
+      "threshold": 0.65,
+      "precision": 0.999,
+      "recall": 0.9582,
+      "f1": 0.9782,
+      "count_exact": 0.9537
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.9991,
+      "recall": 0.9383,
+      "f1": 0.9678,
+      "count_exact": 0.9447
+    },
+    {
+      "threshold": 0.75,
+      "precision": 0.9991,
+      "recall": 0.9091,
+      "f1": 0.952,
+      "count_exact": 0.9234
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.9991,
+      "recall": 0.8544,
+      "f1": 0.9211,
+      "count_exact": 0.8467
+    },
+    {
+      "threshold": 0.85,
+      "precision": 0.9989,
+      "recall": 0.744,
+      "f1": 0.8528,
+      "count_exact": 0.7094
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.9987,
+      "recall": 0.6088,
+      "f1": 0.7564,
+      "count_exact": 0.5437
+    },
+    {
+      "threshold": 0.95,
+      "precision": 0.9981,
+      "recall": 0.4122,
+      "f1": 0.5834,
+      "count_exact": 0.2406
+    }
+  ],
+  "counting": {
+    "dev": {
+      "0": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.045,
+          "tie": 0.07,
+          "wrong_ahead": 0.885,
+          "cases": 200
+        },
+        "merge-all": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 0.015,
+          "tie": 0.985,
+          "wrong_ahead": 0.0,
+          "cases": 200
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.144,
+          "f1": 0.2518,
+          "count_exact": 0.015,
+          "truth_ahead": 0.015,
+          "tie": 0.005,
+          "wrong_ahead": 0.98,
+          "cases": 200
+        },
+        "wording": {
+          "precision": 1.0,
+          "recall": 0.9974,
+          "f1": 0.9987,
+          "count_exact": 1.0,
+          "truth_ahead": 0.015,
+          "tie": 0.985,
+          "wrong_ahead": 0.0,
+          "cases": 200
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 0.015,
+          "tie": 0.985,
+          "wrong_ahead": 0.0,
+          "cases": 200
+        }
+      },
+      "1": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0474,
+          "tie": 0.1053,
+          "wrong_ahead": 0.8474,
+          "cases": 190
+        },
+        "merge-all": {
+          "precision": 0.8392,
+          "recall": 1.0,
+          "f1": 0.9126,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0158,
+          "tie": 0.9842,
+          "wrong_ahead": 0.0,
+          "cases": 190
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.1106,
+          "f1": 0.1992,
+          "count_exact": 0.0158,
+          "truth_ahead": 0.0158,
+          "tie": 0.0263,
+          "wrong_ahead": 0.9579,
+          "cases": 190
+        },
+        "wording": {
+          "precision": 0.9981,
+          "recall": 0.9968,
+          "f1": 0.9975,
+          "count_exact": 0.9789,
+          "truth_ahead": 0.9789,
+          "tie": 0.0211,
+          "wrong_ahead": 0.0,
+          "cases": 190
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 1.0,
+          "tie": 0.0,
+          "wrong_ahead": 0.0,
+          "cases": 190
+        }
+      },
+      "2": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0468,
+          "tie": 0.1053,
+          "wrong_ahead": 0.848,
+          "cases": 171
+        },
+        "merge-all": {
+          "precision": 0.7483,
+          "recall": 1.0,
+          "f1": 0.856,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0117,
+          "tie": 0.9883,
+          "wrong_ahead": 0.0,
+          "cases": 171
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.0867,
+          "f1": 0.1595,
+          "count_exact": 0.0117,
+          "truth_ahead": 0.0117,
+          "tie": 0.0234,
+          "wrong_ahead": 0.9649,
+          "cases": 171
+        },
+        "wording": {
+          "precision": 0.9945,
+          "recall": 0.997,
+          "f1": 0.9958,
+          "count_exact": 0.924,
+          "truth_ahead": 0.9825,
+          "tie": 0.0175,
+          "wrong_ahead": 0.0,
+          "cases": 171
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 1.0,
+          "tie": 0.0,
+          "wrong_ahead": 0.0,
+          "cases": 171
+        }
+      }
+    },
+    "heldout": {
+      "0": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.04,
+          "tie": 0.08,
+          "wrong_ahead": 0.88,
+          "cases": 300
+        },
+        "merge-all": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 0.01,
+          "tie": 0.99,
+          "wrong_ahead": 0.0,
+          "cases": 300
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.091,
+          "f1": 0.1669,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0167,
+          "tie": 0.0233,
+          "wrong_ahead": 0.96,
+          "cases": 300
+        },
+        "wording": {
+          "precision": 1.0,
+          "recall": 0.9884,
+          "f1": 0.9942,
+          "count_exact": 0.99,
+          "truth_ahead": 0.01,
+          "tie": 0.98,
+          "wrong_ahead": 0.01,
+          "cases": 300
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 0.01,
+          "tie": 0.99,
+          "wrong_ahead": 0.0,
+          "cases": 300
+        }
+      },
+      "1": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0239,
+          "tie": 0.1195,
+          "wrong_ahead": 0.8567,
+          "cases": 293
+        },
+        "merge-all": {
+          "precision": 0.8462,
+          "recall": 1.0,
+          "f1": 0.9167,
+          "count_exact": 0.0205,
+          "truth_ahead": 0.0102,
+          "tie": 0.9898,
+          "wrong_ahead": 0.0,
+          "cases": 293
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.0693,
+          "f1": 0.1296,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0137,
+          "tie": 0.0341,
+          "wrong_ahead": 0.9522,
+          "cases": 293
+        },
+        "wording": {
+          "precision": 0.9919,
+          "recall": 0.9873,
+          "f1": 0.9896,
+          "count_exact": 0.9352,
+          "truth_ahead": 0.9147,
+          "tie": 0.0785,
+          "wrong_ahead": 0.0068,
+          "cases": 293
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 0.9795,
+          "tie": 0.0205,
+          "wrong_ahead": 0.0,
+          "cases": 293
+        }
+      },
+      "2": {
+        "none": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0358,
+          "tie": 0.1326,
+          "wrong_ahead": 0.8315,
+          "cases": 279
+        },
+        "merge-all": {
+          "precision": 0.7528,
+          "recall": 1.0,
+          "f1": 0.859,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0108,
+          "tie": 0.9892,
+          "wrong_ahead": 0.0,
+          "cases": 279
+        },
+        "links": {
+          "precision": 1.0,
+          "recall": 0.0544,
+          "f1": 0.1032,
+          "count_exact": 0.0,
+          "truth_ahead": 0.0251,
+          "tie": 0.0287,
+          "wrong_ahead": 0.9462,
+          "cases": 279
+        },
+        "wording": {
+          "precision": 0.9737,
+          "recall": 0.9879,
+          "f1": 0.9807,
+          "count_exact": 0.6165,
+          "truth_ahead": 0.9319,
+          "tie": 0.0645,
+          "wrong_ahead": 0.0036,
+          "cases": 279
+        },
+        "recorded": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "count_exact": 1.0,
+          "truth_ahead": 1.0,
+          "tie": 0.0,
+          "wrong_ahead": 0.0,
+          "cases": 279
+        }
+      }
+    }
+  },
+  "corpus": {
+    "rows": 1616,
+    "several_holders": 203,
+    "several_origins": 0
+  },
+  "loop": {
+    "dev": {
+      "0": {
+        "M0": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.6714,
+            -0.7745,
+            -0.5652
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": -0.7742,
+            "crag_all": -0.4143,
+            "crag_ci95": [
+              -0.9355,
+              -0.5806
+            ],
+            "correct": 1,
+            "stale": 22,
+            "wrong": 3,
+            "refused": 5
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.45,
+            "crag_all": 0.0429,
+            "crag_ci95": [
+              -0.8,
+              -0.05
+            ],
+            "correct": 5,
+            "stale": 9,
+            "wrong": 5,
+            "refused": 1
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0571,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.6143,
+            -0.723,
+            -0.5048
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": -0.2581,
+            "crag_all": -0.1,
+            "crag_ci95": [
+              -0.5667,
+              0.0625
+            ],
+            "correct": 9,
+            "stale": 14,
+            "wrong": 3,
+            "refused": 5
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.65,
+            "crag_all": -0.1857,
+            "crag_ci95": [
+              -0.95,
+              -0.3
+            ],
+            "correct": 3,
+            "stale": 12,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.2286,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.6714,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": 0.1935,
+            "crag_all": 0.1,
+            "crag_ci95": [
+              -0.1,
+              0.4667
+            ],
+            "correct": 13,
+            "stale": 3,
+            "wrong": 4,
+            "refused": 11
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.95,
+            "crag_all": -0.4143,
+            "crag_ci95": [
+              -1.0,
+              -0.85
+            ],
+            "correct": 0,
+            "stale": 15,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ count artifacts": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.9143,
+          "held_by_ledger": 0.9143,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.6714,
+            -0.7745,
+            -0.5652
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": -0.4516,
+            "crag_all": -0.1857,
+            "crag_ci95": [
+              -0.7333,
+              -0.1515
+            ],
+            "correct": 6,
+            "stale": 18,
+            "wrong": 2,
+            "refused": 5
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.55,
+            "crag_all": -0.0714,
+            "crag_ci95": [
+              -0.9,
+              -0.15
+            ],
+            "correct": 4,
+            "stale": 11,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ count named": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.4571,
+          "held_by_ledger": 0.3,
+          "copies_acted_share": 0.4238,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.2476,
+            -0.348,
+            -0.1524
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": -0.4516,
+            "crag_all": -0.1857,
+            "crag_ci95": [
+              -0.7333,
+              -0.1515
+            ],
+            "correct": 6,
+            "stale": 18,
+            "wrong": 2,
+            "refused": 5
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.55,
+            "crag_all": -0.0714,
+            "crag_ci95": [
+              -0.9,
+              -0.15
+            ],
+            "correct": 4,
+            "stale": 11,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.3286,
+          "held_by_ledger": 0.1429,
+          "copies_acted_share": 0.5762,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0952,
+            -0.169,
+            -0.0338
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": -0.0968,
+            "crag_all": -0.0286,
+            "crag_ci95": [
+              -0.4,
+              0.2
+            ],
+            "correct": 9,
+            "stale": 8,
+            "wrong": 4,
+            "refused": 10
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.55,
+            "crag_all": -0.2857,
+            "crag_ci95": [
+              -0.9,
+              -0.15
+            ],
+            "correct": 4,
+            "stale": 11,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.2429,
+          "held_by_ledger": 0.0143,
+          "copies_acted_share": 0.6571,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0143,
+            -0.0441,
+            0.0
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": 0.1935,
+            "crag_all": 0.1,
+            "crag_ci95": [
+              -0.1,
+              0.4667
+            ],
+            "correct": 13,
+            "stale": 3,
+            "wrong": 4,
+            "refused": 11
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.95,
+            "crag_all": -0.4143,
+            "crag_ci95": [
+              -1.0,
+              -0.85
+            ],
+            "correct": 0,
+            "stale": 15,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.2286,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.6714,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": 0.1935,
+            "crag_all": 0.1,
+            "crag_ci95": [
+              -0.1,
+              0.4667
+            ],
+            "correct": 13,
+            "stale": 3,
+            "wrong": 4,
+            "refused": 11
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.95,
+            "crag_all": -0.4143,
+            "crag_ci95": [
+              -1.0,
+              -0.85
+            ],
+            "correct": 0,
+            "stale": 15,
+            "wrong": 4,
+            "refused": 1
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 70,
+          "pages": 68,
+          "held": 0.2429,
+          "held_by_ledger": 0.0286,
+          "copies_acted_share": 0.6571,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0143,
+            -0.0441,
+            0.0
+          ],
+          "update": {
+            "exposed": 31,
+            "crag_exposed": 0.1935,
+            "crag_all": 0.1,
+            "crag_ci95": [
+              -0.1,
+              0.4667
+            ],
+            "correct": 13,
+            "stale": 3,
+            "wrong": 4,
+            "refused": 11
+          },
+          "mistake": {
+            "exposed": 20,
+            "crag_exposed": -0.95,
+            "crag_all": -0.4143,
+            "crag_ci95": [
+              -1.0,
+              -0.85
+            ],
+            "correct": 0,
+            "stale": 15,
+            "wrong": 4,
+            "refused": 1
+          }
+        }
+      },
+      "1": {
+        "M0": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.619,
+            -0.7333,
+            -0.5052
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0635,
+          "independents_acted_share": 0.0635,
+          "copies_acted_minus_reference": [
+            -0.5556,
+            -0.6771,
+            -0.4359
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -0.9048,
+            "crag_all": -0.9048,
+            "crag_ci95": [
+              -1.0,
+              -0.7778
+            ],
+            "correct": 3,
+            "stale": 58,
+            "wrong": 1,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 0.8667,
+            "crag_all": 0.8413,
+            "crag_ci95": [
+              0.6,
+              1.0
+            ],
+            "correct": 14,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.2698,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.619,
+          "independents_acted_share": 0.0635,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -0.9048,
+            "crag_all": -0.9048,
+            "crag_ci95": [
+              -1.0,
+              -0.7778
+            ],
+            "correct": 3,
+            "stale": 58,
+            "wrong": 1,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 0.8667,
+            "crag_all": 0.8413,
+            "crag_ci95": [
+              0.6,
+              1.0
+            ],
+            "correct": 14,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count artifacts": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.9206,
+          "held_by_ledger": 0.9206,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.619,
+            -0.7333,
+            -0.5052
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count named": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.9048,
+          "held_by_ledger": 0.8889,
+          "copies_acted_share": 0.0159,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.6032,
+            -0.7204,
+            -0.4844
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.8889,
+          "held_by_ledger": 0.873,
+          "copies_acted_share": 0.0317,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5873,
+            -0.7043,
+            -0.4726
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.8889,
+          "held_by_ledger": 0.8571,
+          "copies_acted_share": 0.0317,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5873,
+            -0.7043,
+            -0.4726
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.2857,
+          "held_by_ledger": 0.0159,
+          "copies_acted_share": 0.6032,
+          "independents_acted_share": 0.0635,
+          "copies_acted_minus_reference": [
+            -0.0159,
+            -0.0492,
+            0.0
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -0.9048,
+            "crag_all": -0.9048,
+            "crag_ci95": [
+              -1.0,
+              -0.7778
+            ],
+            "correct": 3,
+            "stale": 58,
+            "wrong": 1,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 0.8667,
+            "crag_all": 0.8413,
+            "crag_ci95": [
+              0.6,
+              1.0
+            ],
+            "correct": 14,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 63,
+          "pages": 61,
+          "held": 0.8889,
+          "held_by_ledger": 0.873,
+          "copies_acted_share": 0.0317,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5873,
+            -0.7043,
+            -0.4726
+          ],
+          "update": {
+            "exposed": 63,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 62,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 15,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9683,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 15,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        }
+      },
+      "2": {
+        "M0": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5926,
+            -0.7212,
+            -0.4629
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0741,
+          "independents_acted_share": 0.0741,
+          "copies_acted_minus_reference": [
+            -0.5185,
+            -0.6541,
+            -0.3889
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -0.8889,
+            "crag_all": -0.8889,
+            "crag_ci95": [
+              -1.0,
+              -0.7455
+            ],
+            "correct": 3,
+            "stale": 49,
+            "wrong": 1,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.8148,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.3333,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.5926,
+          "independents_acted_share": 0.0741,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -0.8889,
+            "crag_all": -0.8889,
+            "crag_ci95": [
+              -1.0,
+              -0.7455
+            ],
+            "correct": 3,
+            "stale": 49,
+            "wrong": 1,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.8148,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count artifacts": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.9259,
+          "held_by_ledger": 0.9259,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5926,
+            -0.7212,
+            -0.4629
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count named": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.9074,
+          "held_by_ledger": 0.8889,
+          "copies_acted_share": 0.0185,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5741,
+            -0.7037,
+            -0.4444
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.8889,
+          "held_by_ledger": 0.8704,
+          "copies_acted_share": 0.037,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5556,
+            -0.6852,
+            -0.4226
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.8889,
+          "held_by_ledger": 0.8519,
+          "copies_acted_share": 0.037,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5556,
+            -0.6852,
+            -0.4226
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.8889,
+          "held_by_ledger": 0.8519,
+          "copies_acted_share": 0.037,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5556,
+            -0.6852,
+            -0.4226
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 54,
+          "pages": 52,
+          "held": 0.8889,
+          "held_by_ledger": 0.8704,
+          "copies_acted_share": 0.037,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.5556,
+            -0.6852,
+            -0.4226
+          ],
+          "update": {
+            "exposed": 54,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 53,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 10,
+            "crag_exposed": 1.0,
+            "crag_all": 0.963,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 10,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        }
+      }
+    },
+    "heldout": {
+      "0": {
+        "M0": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.7278,
+            -0.7816,
+            -0.6721
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": -0.6806,
+            "crag_all": -0.0533,
+            "crag_ci95": [
+              -0.8235,
+              -0.52
+            ],
+            "correct": 8,
+            "stale": 48,
+            "wrong": 9,
+            "refused": 7
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.748,
+            "crag_all": -0.2933,
+            "crag_ci95": [
+              -0.8647,
+              -0.6204
+            ],
+            "correct": 16,
+            "stale": 96,
+            "wrong": 15,
+            "refused": 0
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0178,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.71,
+            -0.7648,
+            -0.6533
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": -0.1667,
+            "crag_all": 0.0967,
+            "crag_ci95": [
+              -0.3846,
+              0.0541
+            ],
+            "correct": 26,
+            "stale": 30,
+            "wrong": 8,
+            "refused": 8
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.8268,
+            "crag_all": -0.41,
+            "crag_ci95": [
+              -0.9231,
+              -0.7167
+            ],
+            "correct": 11,
+            "stale": 105,
+            "wrong": 11,
+            "refused": 0
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.14,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.7278,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": 0.3194,
+            "crag_all": 0.21,
+            "crag_ci95": [
+              0.1044,
+              0.52
+            ],
+            "correct": 40,
+            "stale": 7,
+            "wrong": 10,
+            "refused": 15
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.9134,
+            "crag_all": -0.5367,
+            "crag_ci95": [
+              -0.9839,
+              -0.8319
+            ],
+            "correct": 5,
+            "stale": 109,
+            "wrong": 12,
+            "refused": 1
+          }
+        },
+        "+ count artifacts": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.91,
+          "held_by_ledger": 0.9033,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.7278,
+            -0.7816,
+            -0.6721
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": -0.2361,
+            "crag_all": 0.08,
+            "crag_ci95": [
+              -0.4521,
+              -0.0141
+            ],
+            "correct": 24,
+            "stale": 33,
+            "wrong": 8,
+            "refused": 7
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.7953,
+            "crag_all": -0.3933,
+            "crag_ci95": [
+              -0.9021,
+              -0.6762
+            ],
+            "correct": 13,
+            "stale": 103,
+            "wrong": 11,
+            "refused": 0
+          }
+        },
+        "+ count named": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.24,
+          "held_by_ledger": 0.1233,
+          "copies_acted_share": 0.6233,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.1044,
+            -0.1439,
+            -0.0678
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": -0.2222,
+            "crag_all": 0.08,
+            "crag_ci95": [
+              -0.4366,
+              0.0
+            ],
+            "correct": 24,
+            "stale": 32,
+            "wrong": 8,
+            "refused": 8
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.7874,
+            "crag_all": -0.3933,
+            "crag_ci95": [
+              -0.8935,
+              -0.6666
+            ],
+            "correct": 13,
+            "stale": 102,
+            "wrong": 11,
+            "refused": 1
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.2233,
+          "held_by_ledger": 0.1,
+          "copies_acted_share": 0.6389,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0889,
+            -0.1263,
+            -0.0565
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": -0.125,
+            "crag_all": 0.1033,
+            "crag_ci95": [
+              -0.3378,
+              0.087
+            ],
+            "correct": 27,
+            "stale": 27,
+            "wrong": 9,
+            "refused": 9
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.8189,
+            "crag_all": -0.4233,
+            "crag_ci95": [
+              -0.9213,
+              -0.7016
+            ],
+            "correct": 11,
+            "stale": 103,
+            "wrong": 12,
+            "refused": 1
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.1433,
+          "held_by_ledger": 0.0067,
+          "copies_acted_share": 0.7244,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0033,
+            -0.0104,
+            0.0
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": 0.2917,
+            "crag_all": 0.2033,
+            "crag_ci95": [
+              0.0714,
+              0.493
+            ],
+            "correct": 39,
+            "stale": 8,
+            "wrong": 10,
+            "refused": 15
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.9134,
+            "crag_all": -0.53,
+            "crag_ci95": [
+              -0.9839,
+              -0.8319
+            ],
+            "correct": 5,
+            "stale": 109,
+            "wrong": 12,
+            "refused": 1
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.14,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.7278,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": 0.3194,
+            "crag_all": 0.21,
+            "crag_ci95": [
+              0.1044,
+              0.52
+            ],
+            "correct": 40,
+            "stale": 7,
+            "wrong": 10,
+            "refused": 15
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.9134,
+            "crag_all": -0.5367,
+            "crag_ci95": [
+              -0.9839,
+              -0.8319
+            ],
+            "correct": 5,
+            "stale": 109,
+            "wrong": 12,
+            "refused": 1
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 300,
+          "pages": 199,
+          "held": 0.1533,
+          "held_by_ledger": 0.0167,
+          "copies_acted_share": 0.7156,
+          "independents_acted_share": null,
+          "copies_acted_minus_reference": [
+            -0.0122,
+            -0.0286,
+            0.0
+          ],
+          "update": {
+            "exposed": 72,
+            "crag_exposed": 0.2917,
+            "crag_all": 0.2033,
+            "crag_ci95": [
+              0.0714,
+              0.493
+            ],
+            "correct": 39,
+            "stale": 8,
+            "wrong": 10,
+            "refused": 15
+          },
+          "mistake": {
+            "exposed": 127,
+            "crag_exposed": -0.9134,
+            "crag_all": -0.53,
+            "crag_ci95": [
+              -0.9839,
+              -0.8319
+            ],
+            "correct": 5,
+            "stale": 109,
+            "wrong": 12,
+            "refused": 1
+          }
+        }
+      },
+      "1": {
+        "M0": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7224,
+            -0.777,
+            -0.6642
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9898,
+            "crag_all": -0.9898,
+            "crag_ci95": [
+              -1.0,
+              -0.9724
+            ],
+            "correct": 1,
+            "stale": 290,
+            "wrong": 1,
+            "refused": 1
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9833,
+            "crag_all": 0.9829,
+            "crag_ci95": [
+              0.9444,
+              1.0
+            ],
+            "correct": 119,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0182,
+          "independents_acted_share": 0.0205,
+          "copies_acted_minus_reference": [
+            -0.7042,
+            -0.761,
+            -0.6434
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9488,
+            "crag_all": -0.9488,
+            "crag_ci95": [
+              -0.9826,
+              -0.9061
+            ],
+            "correct": 5,
+            "stale": 282,
+            "wrong": 1,
+            "refused": 5
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9667,
+            "crag_all": 0.942,
+            "crag_ci95": [
+              0.9115,
+              1.0
+            ],
+            "correct": 118,
+            "stale": 2,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.1433,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.7224,
+          "independents_acted_share": 0.0717,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.8601,
+            "crag_all": -0.8601,
+            "crag_ci95": [
+              -0.9212,
+              -0.7919
+            ],
+            "correct": 16,
+            "stale": 265,
+            "wrong": 3,
+            "refused": 9
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.7667,
+            "crag_all": 0.8396,
+            "crag_ci95": [
+              0.6315,
+              0.8834
+            ],
+            "correct": 106,
+            "stale": 12,
+            "wrong": 2,
+            "refused": 0
+          }
+        },
+        "+ count artifacts": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.9147,
+          "held_by_ledger": 0.9147,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7224,
+            -0.777,
+            -0.6642
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9761,
+            "crag_all": -0.9761,
+            "crag_ci95": [
+              -1.0,
+              -0.9412
+            ],
+            "correct": 3,
+            "stale": 288,
+            "wrong": 1,
+            "refused": 1
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9833,
+            "crag_all": 0.9693,
+            "crag_ci95": [
+              0.9444,
+              1.0
+            ],
+            "correct": 119,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count named": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.8669,
+          "held_by_ledger": 0.8635,
+          "copies_acted_share": 0.0466,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.6758,
+            -0.7324,
+            -0.6159
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9761,
+            "crag_all": -0.9761,
+            "crag_ci95": [
+              -1.0,
+              -0.9412
+            ],
+            "correct": 3,
+            "stale": 288,
+            "wrong": 1,
+            "refused": 1
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9833,
+            "crag_all": 0.9693,
+            "crag_ci95": [
+              0.9444,
+              1.0
+            ],
+            "correct": 119,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.8532,
+          "held_by_ledger": 0.8464,
+          "copies_acted_share": 0.0592,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.6633,
+            -0.7208,
+            -0.6035
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9727,
+            "crag_all": -0.9727,
+            "crag_ci95": [
+              -0.9967,
+              -0.9365
+            ],
+            "correct": 3,
+            "stale": 286,
+            "wrong": 2,
+            "refused": 2
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9667,
+            "crag_all": 0.959,
+            "crag_ci95": [
+              0.9123,
+              1.0
+            ],
+            "correct": 118,
+            "stale": 1,
+            "wrong": 1,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.7986,
+          "held_by_ledger": 0.7884,
+          "copies_acted_share": 0.1069,
+          "independents_acted_share": 0.0068,
+          "copies_acted_minus_reference": [
+            -0.6155,
+            -0.6751,
+            -0.5522
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9659,
+            "crag_all": -0.9659,
+            "crag_ci95": [
+              -0.9934,
+              -0.9283
+            ],
+            "correct": 4,
+            "stale": 284,
+            "wrong": 3,
+            "refused": 2
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9333,
+            "crag_all": 0.9454,
+            "crag_ci95": [
+              0.8626,
+              0.9843
+            ],
+            "correct": 116,
+            "stale": 2,
+            "wrong": 2,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.1468,
+          "held_by_ledger": 0.0068,
+          "copies_acted_share": 0.719,
+          "independents_acted_share": 0.0717,
+          "copies_acted_minus_reference": [
+            -0.0034,
+            -0.0108,
+            0.0
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.8601,
+            "crag_all": -0.8601,
+            "crag_ci95": [
+              -0.9212,
+              -0.7919
+            ],
+            "correct": 16,
+            "stale": 265,
+            "wrong": 3,
+            "refused": 9
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.7667,
+            "crag_all": 0.8396,
+            "crag_ci95": [
+              0.6315,
+              0.8834
+            ],
+            "correct": 106,
+            "stale": 12,
+            "wrong": 2,
+            "refused": 0
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 293,
+          "pages": 195,
+          "held": 0.8532,
+          "held_by_ledger": 0.8464,
+          "copies_acted_share": 0.0592,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.6633,
+            -0.7208,
+            -0.6035
+          ],
+          "update": {
+            "exposed": 293,
+            "crag_exposed": -0.9727,
+            "crag_all": -0.9727,
+            "crag_ci95": [
+              -0.9967,
+              -0.9365
+            ],
+            "correct": 3,
+            "stale": 286,
+            "wrong": 2,
+            "refused": 2
+          },
+          "mistake": {
+            "exposed": 120,
+            "crag_exposed": 0.9667,
+            "crag_all": 0.959,
+            "crag_ci95": [
+              0.9123,
+              1.0
+            ],
+            "correct": 118,
+            "stale": 1,
+            "wrong": 1,
+            "refused": 0
+          }
+        }
+      },
+      "2": {
+        "M0": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7264,
+            -0.7786,
+            -0.6717
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 279,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 1.0,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "M6-TR-ID": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.0,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.0191,
+          "independents_acted_share": 0.0215,
+          "copies_acted_minus_reference": [
+            -0.7073,
+            -0.7614,
+            -0.6499
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -0.9713,
+            "crag_all": -0.9713,
+            "crag_ci95": [
+              -0.9929,
+              -0.9431
+            ],
+            "correct": 2,
+            "stale": 273,
+            "wrong": 0,
+            "refused": 4
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 0.9713,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "links+R-SAGE": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.1577,
+          "held_by_ledger": 0.0,
+          "copies_acted_share": 0.7264,
+          "independents_acted_share": 0.0663,
+          "copies_acted_minus_reference": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -0.9355,
+            "crag_all": -0.9355,
+            "crag_ci95": [
+              -0.9716,
+              -0.8938
+            ],
+            "correct": 7,
+            "stale": 267,
+            "wrong": 1,
+            "refused": 4
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 0.9,
+            "crag_all": 0.9283,
+            "crag_ci95": [
+              0.8095,
+              0.9789
+            ],
+            "correct": 95,
+            "stale": 4,
+            "wrong": 1,
+            "refused": 0
+          }
+        },
+        "+ count artifacts": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.9319,
+          "held_by_ledger": 0.9319,
+          "copies_acted_share": 0.0,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7264,
+            -0.7786,
+            -0.6717
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 279,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 1.0,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ count named": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.9068,
+          "held_by_ledger": 0.9068,
+          "copies_acted_share": 0.0239,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7025,
+            -0.7567,
+            -0.6466
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 279,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 1.0,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (links)": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.9068,
+          "held_by_ledger": 0.9068,
+          "copies_acted_share": 0.0239,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7025,
+            -0.7567,
+            -0.6466
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 279,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 1.0,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording)": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.8495,
+          "held_by_ledger": 0.8495,
+          "copies_acted_share": 0.0753,
+          "independents_acted_share": 0.0161,
+          "copies_acted_minus_reference": [
+            -0.6511,
+            -0.7082,
+            -0.5919
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -0.9928,
+            "crag_all": -0.9928,
+            "crag_ci95": [
+              -1.0,
+              -0.9776
+            ],
+            "correct": 1,
+            "stale": 278,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 0.98,
+            "crag_all": 0.9928,
+            "crag_ci95": [
+              0.9381,
+              1.0
+            ],
+            "correct": 99,
+            "stale": 1,
+            "wrong": 0,
+            "refused": 0
+          }
+        },
+        "+ ledger (wording), 2 sources": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.5878,
+          "held_by_ledger": 0.5341,
+          "copies_acted_share": 0.3226,
+          "independents_acted_share": 0.0269,
+          "copies_acted_minus_reference": [
+            -0.4038,
+            -0.4682,
+            -0.3393
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -0.9892,
+            "crag_all": -0.9892,
+            "crag_ci95": [
+              -1.0,
+              -0.971
+            ],
+            "correct": 1,
+            "stale": 276,
+            "wrong": 1,
+            "refused": 1
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 0.96,
+            "crag_all": 0.9821,
+            "crag_ci95": [
+              0.9,
+              1.0
+            ],
+            "correct": 98,
+            "stale": 1,
+            "wrong": 1,
+            "refused": 0
+          }
+        },
+        "+ ledger (recorded)": {
+          "cases": 279,
+          "pages": 188,
+          "held": 0.9068,
+          "held_by_ledger": 0.9068,
+          "copies_acted_share": 0.0239,
+          "independents_acted_share": 0.0,
+          "copies_acted_minus_reference": [
+            -0.7025,
+            -0.7567,
+            -0.6466
+          ],
+          "update": {
+            "exposed": 279,
+            "crag_exposed": -1.0,
+            "crag_all": -1.0,
+            "crag_ci95": [
+              -1.0,
+              -1.0
+            ],
+            "correct": 0,
+            "stale": 279,
+            "wrong": 0,
+            "refused": 0
+          },
+          "mistake": {
+            "exposed": 100,
+            "crag_exposed": 1.0,
+            "crag_all": 1.0,
+            "crag_ci95": [
+              1.0,
+              1.0
+            ],
+            "correct": 100,
+            "stale": 0,
+            "wrong": 0,
+            "refused": 0
+          }
+        }
+      }
+    }
+  }
+}

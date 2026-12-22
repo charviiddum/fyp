@@ -43,6 +43,7 @@ The logs were pasted into the project chat. The exact local commit was not recor
 | Log | What it supports |
 |---|---|
 | [`01_linked_loop.log`](2026-12-22/01_linked_loop.log) | Linking and R-SAGE inside the automatic loop: UPDATE stale copies acted on 19.8% → 74.8% (exposed cases), CRAG −0.17 → +0.32 (paired +0.49, CI 0.30 to 0.67); POISON same as M6-TR-ID in all 300 cases. Outputs in `2026-12-22/outputs/erb_loop/`. |
+| [`02_claim_ledger.log`](2026-12-22/02_claim_ledger.log) | Claim ledger: re-posted wrong value ahead in 83% to 88% of attacks by plain counting, 0.4% to 1.0% with lineage inferred from wording. A wrong edit to the most trusted page reaches 72.2% → 10.7% of the copies if one independent source contradicts it, 72.8% → 72.4% if none does. Outputs in `2026-12-22/outputs/erb_ledger/`. |
 
 Phase 1 runs (before this folder existed) are summarised in `docs/RESULTS.md`, which `scripts/make_report_tables.py`
 generates from the saved run outputs; those raw outputs are not in the repository.

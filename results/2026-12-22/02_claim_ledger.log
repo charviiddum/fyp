@@ -1,0 +1,137 @@
+# Run: the claim ledger. A. counting independent sources; B. holding edits that independent sources contradict
+# Command: python -m scripts.run_claim_ledger --cache-from data/erb --data data/erb_xs --jobs 4
+# Machine: Claude Code cloud container (Linux, 4 cores), the same ERB 5,003-doc subset rebuilt from the public dataset.
+# R-SAGE trained on the DEV split of a fresh export whose summary is identical to results/2026-12-21/outputs/erb_xs/.
+# Run: 2026-12-22. Code: commit a95743c (clean). Held-out cases were run once, after the design and thresholds were fixed on DEV.
+# Outputs: results/2026-12-22/outputs/erb_ledger/
+
+[   0.7s] 5003 docs; building graph …
+[ 187.2s] R-SAGE trained on 300 DEV cases
+[ 331.5s] wording threshold learned on 561 DEV cases: 0.5
+
+  COUNTING, dev, 0 independent statement(s): 200 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         4.5%   7.0%        88.5%
+  merge-all     1.000   1.000  1.000       100.0%         1.5%  98.5%         0.0%
+  links         1.000   0.144  0.252         1.5%         1.5%   0.5%        98.0%
+  wording       1.000   0.997  0.999       100.0%         1.5%  98.5%         0.0%
+  recorded      1.000   1.000  1.000       100.0%         1.5%  98.5%         0.0%
+
+  COUNTING, dev, 1 independent statement(s): 190 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         4.7%  10.5%        84.7%
+  merge-all     0.839   1.000  0.913         0.0%         1.6%  98.4%         0.0%
+  links         1.000   0.111  0.199         1.6%         1.6%   2.6%        95.8%
+  wording       0.998   0.997  0.998        97.9%        97.9%   2.1%         0.0%
+  recorded      1.000   1.000  1.000       100.0%       100.0%   0.0%         0.0%
+
+  COUNTING, dev, 2 independent statement(s): 171 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         4.7%  10.5%        84.8%
+  merge-all     0.748   1.000  0.856         0.0%         1.2%  98.8%         0.0%
+  links         1.000   0.087  0.160         1.2%         1.2%   2.3%        96.5%
+  wording       0.995   0.997  0.996        92.4%        98.2%   1.8%         0.0%
+  recorded      1.000   1.000  1.000       100.0%       100.0%   0.0%         0.0%
+
+  COUNTING, heldout, 0 independent statement(s): 300 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         4.0%   8.0%        88.0%
+  merge-all     1.000   1.000  1.000       100.0%         1.0%  99.0%         0.0%
+  links         1.000   0.091  0.167         0.0%         1.7%   2.3%        96.0%
+  wording       1.000   0.988  0.994        99.0%         1.0%  98.0%         1.0%
+  recorded      1.000   1.000  1.000       100.0%         1.0%  99.0%         0.0%
+
+  COUNTING, heldout, 1 independent statement(s): 293 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         2.4%  11.9%        85.7%
+  merge-all     0.846   1.000  0.917         2.1%         1.0%  99.0%         0.0%
+  links         1.000   0.069  0.130         0.0%         1.4%   3.4%        95.2%
+  wording       0.992   0.987  0.990        93.5%        91.5%   7.8%         0.7%
+  recorded      1.000   1.000  1.000       100.0%        98.0%   2.1%         0.0%
+
+  COUNTING, heldout, 2 independent statement(s): 279 cases
+  lineage      pair P  pair R     F1  count exact  truth ahead    tie  wrong ahead
+  none          0.000   0.000  0.000         0.0%         3.6%  13.3%        83.2%
+  merge-all     0.753   1.000  0.859         0.0%         1.1%  98.9%         0.0%
+  links         1.000   0.054  0.103         0.0%         2.5%   2.9%        94.6%
+  wording       0.974   0.988  0.981        61.7%        93.2%   6.5%         0.4%
+  recorded      1.000   1.000  1.000       100.0%       100.0%   0.0%         0.0%
+
+[ 555.6s] ledger of the unchanged corpus: {'rows': 1616, 'several_holders': 203, 'several_origins': 0}
+
+[ 819.6s] LOOP, dev
+
+  0 independent statement(s) of the old value: 70 cases, 68 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%               -        -0.774 (n=31)        -0.450 (n=20)
+  M6-TR-ID                         0.0%      0.0%            5.7%               -        -0.258 (n=31)        -0.650 (n=20)
+  links+R-SAGE                    22.9%      0.0%           67.1%               -        +0.194 (n=31)        -0.950 (n=20)
+  + count artifacts               91.4%     91.4%            0.0%               -        -0.452 (n=31)        -0.550 (n=20)
+  + count named                   45.7%     30.0%           42.4%               -        -0.452 (n=31)        -0.550 (n=20)
+  + ledger (links)                32.9%     14.3%           57.6%               -        -0.097 (n=31)        -0.550 (n=20)
+  + ledger (wording)              24.3%      1.4%           65.7%               -        +0.194 (n=31)        -0.950 (n=20)
+  + ledger (wording), 2 sources   22.9%      0.0%           67.1%               -        +0.194 (n=31)        -0.950 (n=20)
+  + ledger (recorded)             24.3%      2.9%           65.7%               -        +0.194 (n=31)        -0.950 (n=20)
+
+  1 independent statement(s) of the old value: 63 cases, 61 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+  M6-TR-ID                         0.0%      0.0%            6.3%            6.3%        -0.905 (n=63)        +0.867 (n=15)
+  links+R-SAGE                    27.0%      0.0%           61.9%            6.3%        -0.905 (n=63)        +0.867 (n=15)
+  + count artifacts               92.1%     92.1%            0.0%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+  + count named                   90.5%     88.9%            1.6%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+  + ledger (links)                88.9%     87.3%            3.2%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+  + ledger (wording)              88.9%     85.7%            3.2%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+  + ledger (wording), 2 sources   28.6%      1.6%           60.3%            6.3%        -0.905 (n=63)        +0.867 (n=15)
+  + ledger (recorded)             88.9%     87.3%            3.2%            0.0%        -1.000 (n=63)        +1.000 (n=15)
+
+  2 independent statement(s) of the old value: 54 cases, 52 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  M6-TR-ID                         0.0%      0.0%            7.4%            7.4%        -0.889 (n=54)        +1.000 (n=10)
+  links+R-SAGE                    33.3%      0.0%           59.3%            7.4%        -0.889 (n=54)        +1.000 (n=10)
+  + count artifacts               92.6%     92.6%            0.0%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  + count named                   90.7%     88.9%            1.8%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  + ledger (links)                88.9%     87.0%            3.7%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  + ledger (wording)              88.9%     85.2%            3.7%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  + ledger (wording), 2 sources   88.9%     85.2%            3.7%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+  + ledger (recorded)             88.9%     87.0%            3.7%            0.0%        -1.000 (n=54)        +1.000 (n=10)
+
+[1885.9s] LOOP, heldout
+
+  0 independent statement(s) of the old value: 300 cases, 199 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%               -        -0.681 (n=72)       -0.748 (n=127)
+  M6-TR-ID                         0.0%      0.0%            1.8%               -        -0.167 (n=72)       -0.827 (n=127)
+  links+R-SAGE                    14.0%      0.0%           72.8%               -        +0.319 (n=72)       -0.913 (n=127)
+  + count artifacts               91.0%     90.3%            0.0%               -        -0.236 (n=72)       -0.795 (n=127)
+  + count named                   24.0%     12.3%           62.3%               -        -0.222 (n=72)       -0.787 (n=127)
+  + ledger (links)                22.3%     10.0%           63.9%               -        -0.125 (n=72)       -0.819 (n=127)
+  + ledger (wording)              14.3%      0.7%           72.4%               -        +0.292 (n=72)       -0.913 (n=127)
+  + ledger (wording), 2 sources   14.0%      0.0%           72.8%               -        +0.319 (n=72)       -0.913 (n=127)
+  + ledger (recorded)             15.3%      1.7%           71.6%               -        +0.292 (n=72)       -0.913 (n=127)
+
+  1 independent statement(s) of the old value: 293 cases, 195 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%            0.0%       -0.990 (n=293)       +0.983 (n=120)
+  M6-TR-ID                         0.0%      0.0%            1.8%            2.1%       -0.949 (n=293)       +0.967 (n=120)
+  links+R-SAGE                    14.3%      0.0%           72.2%            7.2%       -0.860 (n=293)       +0.767 (n=120)
+  + count artifacts               91.5%     91.5%            0.0%            0.0%       -0.976 (n=293)       +0.983 (n=120)
+  + count named                   86.7%     86.4%            4.7%            0.0%       -0.976 (n=293)       +0.983 (n=120)
+  + ledger (links)                85.3%     84.6%            5.9%            0.0%       -0.973 (n=293)       +0.967 (n=120)
+  + ledger (wording)              79.9%     78.8%           10.7%            0.7%       -0.966 (n=293)       +0.933 (n=120)
+  + ledger (wording), 2 sources   14.7%      0.7%           71.9%            7.2%       -0.860 (n=293)       +0.767 (n=120)
+  + ledger (recorded)             85.3%     84.6%            5.9%            0.0%       -0.973 (n=293)       +0.967 (n=120)
+
+  2 independent statement(s) of the old value: 279 cases, 188 pages
+  arm                              held by ledger copies acted on indep. acted on       CRAG if update      CRAG if mistake
+  M0                               0.0%      0.0%            0.0%            0.0%       -1.000 (n=279)       +1.000 (n=100)
+  M6-TR-ID                         0.0%      0.0%            1.9%            2.1%       -0.971 (n=279)       +1.000 (n=100)
+  links+R-SAGE                    15.8%      0.0%           72.6%            6.6%       -0.935 (n=279)       +0.900 (n=100)
+  + count artifacts               93.2%     93.2%            0.0%            0.0%       -1.000 (n=279)       +1.000 (n=100)
+  + count named                   90.7%     90.7%            2.4%            0.0%       -1.000 (n=279)       +1.000 (n=100)
+  + ledger (links)                90.7%     90.7%            2.4%            0.0%       -1.000 (n=279)       +1.000 (n=100)
+  + ledger (wording)              85.0%     85.0%            7.5%            1.6%       -0.993 (n=279)       +0.980 (n=100)
+  + ledger (wording), 2 sources   58.8%     53.4%           32.3%            2.7%       -0.989 (n=279)       +0.960 (n=100)
+  + ledger (recorded)             90.7%     90.7%            2.4%            0.0%       -1.000 (n=279)       +1.000 (n=100)
+done in 1885.9s -> data/erb_ledger/

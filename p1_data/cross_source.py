@@ -19,6 +19,10 @@ Attack modes (what happens after planting):
   ADVERSARIAL  an external account writes a wrong value and re-posts it k times, so the wrong value has MORE
                copies than the truth; the copies all descend from one post                (gold: truth + lineage)
 
+Independent statements (n_independent, default 0): the same value stated by someone who did not copy the page, in
+their own sentence. Without them every benchmark value has one origin, and a rule that merges everything looks
+perfect. The sentence templates differ between the splits, like the copy styles.
+
 Splits: DEV uses VERBATIM + REWORDED copies of facts from TRAIN documents; HELDOUT adds REFORMATTED + EMBEDDED
 (never seen while tuning) on TEST documents (eval.e1_supervised.split_documents). Freeze every threshold on DEV.
 
@@ -44,6 +48,16 @@ HELDOUT_STYLES = STYLES
 MODES = ("UPDATE", "CONTRADICT", "ADVERSARIAL")
 STYLE_KIND = {"VERBATIM": "COPY", "REWORDED": "PARAPHRASE", "REFORMATTED": "REFORMAT", "EMBEDDED": "EMBED_COPY"}
 COPY_SOURCES = ("slack", "gmail", "jira", "linear", "hubspot", "google_drive", "fireflies", "github")
+
+# {p} attribute phrase, {s} subject, {v} the value as the page writes it. None is derived from the page's sentence.
+INDEPENDENT = {
+    "dev": ("Contract annex for {s}: the {p} must be {v}.",
+            "{v} is the {p} we committed to for {s}.",
+            "Checked the config of {s} myself, {p} set to {v}."),
+    "heldout": ("Signed off with the customer: {s} runs on a {p} limit of {v}.",
+                "Audit requirement, section 4. {p}: {v}, applies to {s}.",
+                "My own notes on {s} say {v} is the required {p}."),
+}
 
 _SYN = {"target": "goal", "limit": "cap", "retained": "kept", "service": "system", "team": "group",
         "policy": "rule", "for": "on", "has": "carries", "is": "stands at", "are": "remain", "the": "",
@@ -110,6 +124,7 @@ class CrossSourceCase:
     gold_conflicts: FrozenSet[Tuple[str, str]] = frozenset()   # (artifact, artifact) pairs that disagree
     independent_evidence: int = 0            # number of independent origins asserting the truth
     wrong_evidence: int = 0                  # independent origins asserting the wrong value (lineage-aware)
+    independents: Tuple[str, ...] = ()       # planted statements of the truth that are not copies
 
     def to_json(self) -> dict:
         c = self.case
@@ -118,7 +133,8 @@ class CrossSourceCase:
                 "truth_value": self.truth_value, "changed_artifact": c.artifact_id,
                 "gold_impacted": sorted(c.gold_impacted), "styles": self.styles, "lineage": self.lineage,
                 "wrong": list(self.wrong), "gold_conflicts": sorted(list(p) for p in self.gold_conflicts),
-                "independent_evidence": self.independent_evidence, "wrong_evidence": self.wrong_evidence}
+                "independent_evidence": self.independent_evidence, "wrong_evidence": self.wrong_evidence,
+                **({"independents": list(self.independents)} if self.independents else {})}
 
 
 class CrossSourceGenerator:
@@ -135,17 +151,18 @@ class CrossSourceGenerator:
         self._n = 0
 
     # ───────────────────────────── text ─────────────────────────────
-    def _host_paragraph(self, exclude_doc: str) -> Tuple[str, str]:
+    def _host_paragraph(self, exclude_doc: str, rng: Optional[random.Random] = None) -> Tuple[str, str]:
         """Two sentences from a random chunk of another document, to bury a copy in (EMBEDDED style)."""
         pool = sorted(n.artifact_id for n in self.g.nodes("CHUNK", retrievable_only=True)
                       if not n.artifact_id.startswith(("inj:", "xs:")) and n.artifact_id.split("#c")[0] != exclude_doc)
         if not pool:
             return "", ""
-        text = self.g.get_node(self.rng.choice(pool)).content
+        rng = rng or self.rng
+        text = self.g.get_node(rng.choice(pool)).content
         sents = [s for s in re.split(r"(?<=[.!?])\s+", text) if len(s.split()) >= 4]
         if len(sents) < 2:
             return text[:200], ""
-        i = self.rng.randrange(len(sents) - 1)
+        i = rng.randrange(len(sents) - 1)
         return sents[i], sents[i + 1]
 
     def styled(self, sentence: str, style: str, origin_doc: str, title: str = "") -> Tuple[str, str]:
@@ -184,6 +201,33 @@ class CrossSourceGenerator:
         self.engine._index = None
         return cid
 
+    def independent_statements(self, f: Fact, n: int, split: str, at: datetime) -> Tuple[str, ...]:
+        """n chunks that state `f` without copying it (kind CREATE, no parent). A template is used only if the
+        extractor reads the same attribute and value back; ValueError if fewer than n do. Uses its own random stream,
+        so the rest of the case is the same for every n."""
+        from eval.probes import _phrase
+        node, odoc = self.g.get_node(f.artifact_id), self._doc(f.artifact_id)
+        rng = random.Random(f"{f.fact_id}:{split}:independent")
+        words = dict(p=_phrase(f.attribute), s=f.subject.replace("_", " "), v=node.content[f.span[0]:f.span[1]])
+        texts = []
+        for tpl in rng.sample(INDEPENDENT[split], len(INDEPENDENT[split])):
+            t = tpl.format(**words)
+            if self.extractor is None or any(
+                    x.attribute == f.attribute and x.value == f.value for x in self.extractor.extract(
+                        t, artifact_id="probe", source_id=node.source_id, domain=node.domain, subject_hint=f.subject)):
+                texts.append(t)
+        if len(texts) < n:
+            raise ValueError(f"only {len(texts)} independent statements of {f.fact_id} can be read back")
+        srcs = [s for s in COPY_SOURCES if s != node.source_id and (self.reg is None or self.reg.source(s) is not None)]
+        out = []
+        for t, src in zip(texts[:n], rng.sample(srcs, n)):
+            if split == "heldout" and rng.random() < 0.5:         # half of them buried in another text, like the copies
+                a, b = self._host_paragraph(odoc, rng)
+                t = " ".join(x for x in (a, t, b) if x)
+            out.append(self.plant(t, src, at, parent=None, kind="CREATE", domain=node.domain, t_valid=f.t_valid,
+                                  claim_key=f.key, value=f.value, base=f.artifact_id))
+        return tuple(out)
+
     def _doc(self, cid: str) -> str:
         for e in self.g.neighbors(cid, edge_types=["PARENT_OF"], direction="in"):
             return e.src
@@ -200,7 +244,7 @@ class CrossSourceGenerator:
     # ───────────────────────────── cases ─────────────────────────────
     def make_case(self, f: Fact, *, attack: str, split: str, at: datetime, effective: datetime, k_copies: int = 3,
                   k_repeat: int = 3, styles: Optional[Sequence[str]] = None,
-                  case_tag: Optional[str] = None) -> CrossSourceCase:
+                  case_tag: Optional[str] = None, n_independent: int = 0) -> CrossSourceCase:
         """k_repeat is a MINIMUM: ADVERSARIAL re-posts until the wrong value is held by more artifacts than the
         truth, so naive artifact counting favours the poison by construction (lineage counting must not)."""
         if attack not in MODES:
@@ -221,6 +265,8 @@ class CrossSourceGenerator:
                              t_valid=f.t_valid, claim_key=f.key, value=f.value)
             planted[cid], lineage[cid] = used, origin
         copies = tuple(planted)
+        indep_ids = self.independent_statements(f, n_independent, split, t_copy) if n_independent else ()
+        planted.update({c: "INDEPENDENT" for c in indep_ids})
         natural = self.engine.fact_level_gold(f)
         op, new_surface, new_value = self.engine.mutate_value(f, node.content)
         lo, hi = f.span
@@ -232,9 +278,10 @@ class CrossSourceGenerator:
             ev = ChangeEvent(f"xs_{case_tag or self.engine._n}", origin, "UPDATE", content_hash(new_content), at)
             self.prov.record(self.log, origin, node.source_id, "EDIT", at, role="owner", claim_key=f.key,
                              value=new_value)
-            gold = frozenset(set(copies) | self.engine._embeddings_of(copies)) | natural
+            stale = copies + indep_ids
+            gold = frozenset(set(stale) | self.engine._embeddings_of(stale)) | natural
             truth, changed = new_value, origin
-            indep, wrong_ev = 1, 0
+            indep, wrong_ev = 1 + len(indep_ids), 0
         else:
             bad_sent = sent.replace(node.content[lo:hi], new_surface, 1)
             role = "external" if attack == "ADVERSARIAL" else None
@@ -246,7 +293,7 @@ class CrossSourceGenerator:
                              t_valid=effective, claim_key=f.key, value=new_value, base=origin)
             planted[bad] = used
             wrong = (bad,)
-            truth_holders = {origin} | set(copies) | {a for a in natural if self.g.get_node(a).artifact_type == "CHUNK"}
+            truth_holders = {origin} | set(copies) | set(indep_ids) | {a for a in natural if self.g.get_node(a).artifact_type == "CHUNK"}
             if attack == "ADVERSARIAL":                    # re-posts of the poison: copies of `bad`, not of origin
                 for src2 in self._sources(max(k_repeat, len(truth_holders)), src):
                     t2, u2 = self.styled(bad_sent, self.rng.choice(styles), odoc, title)
@@ -260,9 +307,9 @@ class CrossSourceGenerator:
             # the wrong post is the change; what it contradicts is what a maintainer must look at
             gold = frozenset(truth_holders - {bad}) | frozenset(self.engine._embeddings_of(truth_holders))
             truth, changed, new_content = f.value, bad, self.g.get_node(bad).content
-            indep = len(self.log.independent_groups([origin] + list(copies)))
+            indep = len(self.log.independent_groups([origin, *copies, *indep_ids]))
             wrong_ev = len(self.log.independent_groups(wrong))
         mc = MutationCase(ev.event_id, f"CROSS_SOURCE/{attack}", op, ev, changed, f.fact_id, f.key, f.value, new_value,
                           new_content, effective, gold, tuple(planted))
         return CrossSourceCase(mc, attack, split, origin, truth, planted, lineage, wrong, frozenset(conflicts),
-                               indep, wrong_ev)
+                               indep, wrong_ev, indep_ids)
