@@ -22,12 +22,12 @@ import sqlite3
 from dataclasses import asdict, replace
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Iterable, List, Literal, Optional, Protocol, Sequence
+from typing import Dict, Iterable, List, Literal, Optional, Protocol, Sequence, Tuple
 
 import networkx as nx
 import numpy as np
 
-from contracts.models import EDGE_TYPES, Edge, Fact, Node
+from contracts.models import EDGE_TYPES, Claim, Edge, Fact, Node
 
 Direction = Literal["in", "out", "both"]
 
@@ -66,6 +66,7 @@ class BiTemporalGraph:
         self._facts_by_artifact: Dict[str, List[str]] = {}
         self._emb: Dict[str, np.ndarray] = {}
         self._node_history: Dict[str, List[Node]] = {}   # every content version kept
+        self._claims: Dict[str, List[Claim]] = {}        # claim ledger: every version of every row
 
     # ─────────────────────────────── nodes ───────────────────────────────
     def add_node(self, node: Node) -> None:
@@ -107,6 +108,10 @@ class BiTemporalGraph:
 
     def set_retrievable(self, artifact_id: str, flag: bool) -> None:
         self._g.nodes[artifact_id]["node"] = replace(self.get_node(artifact_id), retrievable=flag)
+
+    def content_versions(self, artifact_id: str) -> List[str]:
+        """Every text this artifact has had, oldest first."""
+        return [n.content for n in self._node_history.get(artifact_id, [])]
 
     def node_as_of(self, artifact_id: str, as_of: datetime) -> Optional[Node]:
         versions = [v for v in self._node_history.get(artifact_id, [])
@@ -196,6 +201,29 @@ class BiTemporalGraph:
         fs = self._facts.values() if include_invalid else (f for f in self._facts.values() if f.valid_at(as_of))
         return sorted(fs, key=lambda f: f.fact_id)
 
+    # ─────────────────────────────── claims (Phase 2 ledger) ───────────────────────────────
+    def put_claim(self, c: Claim, at: datetime) -> bool:
+        """Write a ledger row. An unchanged row is left alone; a changed one expires the old version. True if written."""
+        versions = self._claims.setdefault(c.claim_id, [])
+        cur = versions[-1] if versions and versions[-1].t_expired is None else None
+        c = replace(c, t_created=at, t_expired=None)
+        if cur is not None:
+            if replace(cur, t_created=at) == c:
+                return False
+            versions[-1] = replace(cur, t_expired=at)
+        versions.append(c)
+        return True
+
+    def expire_claim(self, claim_id: str, at: datetime) -> None:
+        """Nothing states this value any more. The row stays in the history."""
+        versions = self._claims.get(claim_id)
+        if versions and versions[-1].t_expired is None:
+            versions[-1] = replace(versions[-1], t_expired=at)
+
+    def claims(self, key: Optional[Tuple[str, str]] = None, as_of: Optional[datetime] = None) -> List[Claim]:
+        return sorted((c for vs in self._claims.values() for c in vs
+                       if (key is None or c.key == key) and c.valid_at(as_of)), key=lambda c: c.claim_id)
+
     # ─────────────────────────────── embeddings ───────────────────────────────
     def set_embedding(self, artifact_id: str, vec: np.ndarray) -> None:
         v = np.asarray(vec, dtype=np.float32)
@@ -217,6 +245,7 @@ class BiTemporalGraph:
         h._facts_by_artifact = {k: list(v) for k, v in self._facts_by_artifact.items()}
         h._emb = dict(self._emb)                    # arrays are replaced, never edited in place
         h._node_history = {k: list(v) for k, v in self._node_history.items()}
+        h._claims = {k: list(v) for k, v in self._claims.items()}
         return h
 
     # ─────────────────────────────── views ───────────────────────────────
@@ -234,6 +263,7 @@ class BiTemporalGraph:
               CREATE TABLE node_version(artifact_id TEXT, seq INT, payload TEXT, PRIMARY KEY(artifact_id, seq));
               CREATE TABLE edge(edge_id TEXT PRIMARY KEY, payload TEXT);
               CREATE TABLE fact(fact_id TEXT PRIMARY KEY, payload TEXT);
+              CREATE TABLE claim(claim_id TEXT, seq INT, support INT, payload TEXT, PRIMARY KEY(claim_id, seq));
               CREATE TABLE embedding(artifact_id TEXT PRIMARY KEY, vec BLOB, dim INT);
             """)
             for aid, versions in self._node_history.items():
@@ -245,6 +275,9 @@ class BiTemporalGraph:
                             [(e.edge_id, _rec_to_json(e)) for e in self._edges.values()])
             con.executemany("INSERT INTO fact VALUES (?,?)",
                             [(f.fact_id, _rec_to_json(f)) for f in self._facts.values()])
+            con.executemany("INSERT INTO claim VALUES (?,?,?,?)",
+                            [(k, i, c.support, _rec_to_json(c)) for k, vs in self._claims.items()
+                             for i, c in enumerate(vs)])
             con.executemany("INSERT INTO embedding VALUES (?,?,?)",
                             [(k, v.tobytes(), v.shape[0]) for k, v in self._emb.items()])
             con.commit()
@@ -273,6 +306,11 @@ class BiTemporalGraph:
                 d = _rec_from_json(payload)
                 d["span"] = tuple(d.get("span", (0, 0)))
                 g.add_fact(Fact(**d))
+            if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='claim'").fetchone():  # older stores
+                for cid, payload in con.execute("SELECT claim_id, payload FROM claim ORDER BY claim_id, seq"):
+                    d = _rec_from_json(payload)
+                    d["origins"], d["copies"] = tuple(d["origins"]), tuple(tuple(x) for x in d["copies"])
+                    g._claims.setdefault(cid, []).append(Claim(**d))
             for aid, blob, dim in con.execute("SELECT artifact_id, vec, dim FROM embedding"):
                 g._emb[aid] = np.frombuffer(blob, dtype=np.float32).reshape(dim).copy()
         finally:
@@ -295,6 +333,9 @@ class GraphView:
 
     def all_facts(self) -> List[Fact]:
         return self._g.all_facts(as_of=self.as_of)
+
+    def claims(self, key: Optional[Tuple[str, str]] = None) -> List[Claim]:
+        return self._g.claims(key, as_of=self.as_of)
 
     def node(self, artifact_id: str) -> Optional[Node]:
         return self._g.node_as_of(artifact_id, self.as_of)

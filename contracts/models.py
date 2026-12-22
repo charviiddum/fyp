@@ -147,6 +147,43 @@ class Fact:
 
 
 @dataclass(frozen=True)
+class Claim:
+    """One claimed value of one object, with everything that states it (Phase 2 claim ledger).
+    `origins` are the statements judged independent, one per source of evidence; `copies` maps every other holder to
+    the origin it descends from. Ten copies of one page are one origin. Rows are versioned in system time."""
+    subject: str
+    attribute: str
+    value: str                                     # canonical, e.g. '270 ms' for '0.27 seconds'
+    value_type: str
+    origins: Tuple[str, ...] = ()
+    copies: Tuple[Tuple[str, str], ...] = ()       # (copy, origin)
+    lineage: str = ""                              # how copies were told apart: 'recorded', 'wording', ...
+    disputed: bool = False                         # an edit and independent sources disagree; waits for a decision
+    t_created: Optional[datetime] = None
+    t_expired: Optional[datetime] = None
+
+    @property
+    def key(self) -> Tuple[str, str]:
+        return (self.subject, self.attribute)
+
+    @property
+    def claim_id(self) -> str:
+        return "|".join((self.subject, self.attribute, self.value))
+
+    @property
+    def support(self) -> int:
+        """Independent sources, not artifacts."""
+        return len(self.origins)
+
+    @property
+    def holders(self) -> Tuple[str, ...]:
+        return tuple(sorted({*self.origins, *(c for c, _ in self.copies)}))
+
+    def valid_at(self, as_of: Optional[datetime]) -> bool:
+        return _interval_contains(None, None, self.t_created, self.t_expired, as_of)
+
+
+@dataclass(frozen=True)
 class Conflict:
     conflict_id: str
     fact_a: str

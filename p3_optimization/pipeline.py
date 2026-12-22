@@ -26,6 +26,7 @@ from p1_data.source_registry import Registry
 from p2_estimation.conflict_detector import ConflictDetector
 from p2_estimation.fact_extractor import FactExtractor
 from p2_estimation.link_impact import CrossSourceLinker, LinkCandidate, same_value
+from p3_optimization.claim_ledger import ClaimLedger, Dispute, document_of
 from p3_optimization.conflict_graph import RetrievalRecord, debt_backlog, exposure, kii
 from p3_optimization.impact import DEFAULT_TYPE_WEIGHTS, PPREstimator, TraceEstimator, aggregate
 from p3_optimization.optimizer import (ArtifactInput, ConflictInput, OptimizerInput, QUALITY_TYPES,
@@ -68,6 +69,7 @@ class ChangeOutcome:
     linked_facts: List[Fact] = field(default_factory=list)
     review_queue: List[LinkCandidate] = field(default_factory=list)
     contested_by: List[str] = field(default_factory=list)     # see MaintenancePipeline._contesting
+    disputes: List[Dispute] = field(default_factory=list)     # claim ledger: independent sources against the edit
 
 
 class MaintenancePipeline:
@@ -77,7 +79,7 @@ class MaintenancePipeline:
                  oscillation: Optional[OscillationGuard] = None, trust_model: Optional[TrustModel] = None,
                  weights: Optional[PriorityWeights] = None, policy_cfg: Optional[PolicyConfig] = None,
                  copy_aware: bool = True, backend: Optional[str] = None,
-                 linker: Optional[CrossSourceLinker] = None):
+                 linker: Optional[CrossSourceLinker] = None, ledger: Optional[ClaimLedger] = None):
         self.g, self.reg = graph, registry
         self.extractor = extractor or FactExtractor()
         self.detector = detector or ConflictDetector()
@@ -89,6 +91,7 @@ class MaintenancePipeline:
         self.policy_cfg = policy_cfg or PolicyConfig()
         self.copy_aware = copy_aware
         self.backend = backend
+        self.ledger = ledger          # Phase 2 claim ledger; None = copies are not told apart from confirmations
         self.linker = linker          # Phase 2 cross-source linking / learned ranking; None = Phase 1 behaviour
         self.efficacy = None          # calibrated efficacy table (eval/efficacy.json); None = priors
         self.regenerator = None       # step 9: FactGuidedRegenerator -> REBUILD offered for GENERATED artifacts
@@ -218,7 +221,9 @@ class MaintenancePipeline:
         ranker's calibrated probabilities replace the aggregated impact of the chunks it scored. TRACE and PPR ignore
         link edges here, and estimator AGREEMENT stays theirs: it feeds trust, whose gate was calibrated on them.
         If an equally authoritative document still states the replaced value, the change is CONTESTED: links are not
-        acted on, only queued for review, and the plan is the one made without a linker."""
+        acted on, only queued for review, and the plan is the one made without a linker. With a claim ledger,
+        enough INDEPENDENT sources of any authority that still state it hold the edit (ClaimLedger.disputes): links are
+        not acted on either, and no other document is repaired for the disputed value until a person decides."""
         aid = event.source_artifact_id
         ests, names = [], []
         tw = {**DEFAULT_TYPE_WEIGHTS, **{t: 0.0 for t in LINK_EDGES}} if self.linker is not None else None
@@ -244,11 +249,15 @@ class MaintenancePipeline:
         evidence = self.linker.evidence(event.event_id) if self.linker is not None else None
         linked: List[Fact] = []
         contested: List[str] = []
+        disputes: List[Dispute] = []
         if evidence is not None:
             replaced = self._replaced_facts(aid)
             linked = self.linker.stale_facts(event.event_id, replaced, self.extractor)
             if self.linker.defer_contested:
                 contested = self._contesting(aid, replaced, linked)
+            if self.ledger is not None:
+                disputes = self._disputes(event.event_id, aid, replaced)
+                contested = sorted({*contested, *(a for d in disputes for a in d.against)})
             if contested:
                 linked = []
             else:
@@ -274,6 +283,12 @@ class MaintenancePipeline:
         conflicts = [c for c in conflicts if c.fact_a in fmap and c.fact_b in fmap]
         if conflict_scope == "change":
             conflicts = [c for c in conflicts if aid in (c.artifact_a, c.artifact_b)]
+        if disputes:
+            # held for a person: other documents keep their statements of the disputed values. The page's own other
+            # mentions are not evidence against it, so the edit still reaches them.
+            held = {d.key for d in disputes}
+            conflicts = [c for c in conflicts if fmap[c.fact_a].key not in held
+                         or document_of(c.artifact_a) == document_of(c.artifact_b)]
         # Authority of the change (increment 8, ADVERSARIAL mode): an edit is presumptively valid only if its
         # source is at least as authoritative as every source it contradicts. Otherwise it gets none of the
         # protections that assume a trustworthy change: no forced RETAIN, and no superseded-value copy signal
@@ -344,7 +359,7 @@ class MaintenancePipeline:
         acted = {p.artifact_id for p in plans if p.action != "RETAIN"}
         queue = [c for c in evidence.candidates if c.artifact_id not in acted] if evidence is not None else []
         return ChangeOutcome(event, impacts, crh, conflicts, resolutions, directives, plans, report,
-                             new_values, inp, list(policy.decisions), linked, queue, contested)
+                             new_values, inp, list(policy.decisions), linked, queue, contested, disputes)
 
     def commit_linked_facts(self, out: ChangeOutcome) -> int:
         """Store the linked facts of the chunks a plan acts on, so the executor can locate, invalidate and roll back
@@ -354,6 +369,10 @@ class MaintenancePipeline:
         for f in new:
             self.g.add_fact(f)
         return len(new)
+
+    def commit_ledger(self, out: ChangeOutcome, touched: Sequence[str], now: datetime) -> int:
+        """Update the claim table once the plan has been executed. plan_change itself never writes it."""
+        return self.ledger.commit(touched, self._replaced_facts(out.event.source_artifact_id), out.disputes, now)
 
     # ─────────────────────────────── helpers ───────────────────────────────
     def _change_is_authoritative(self, aid: str, conflicts, fmap, strict: bool = False) -> bool:
@@ -377,6 +396,15 @@ class MaintenancePipeline:
         return sorted({f.artifact_id for f in self.g.all_facts() + list(linked)
                        if f.key in old and same_value(f, old[f.key]) and doc(f.artifact_id) != doc(aid)
                        and tier(f) <= t and self.g.get_node(f.artifact_id).retrievable})
+
+    def _disputes(self, event_id: str, aid: str, replaced: Sequence[Fact]) -> List[Dispute]:
+        """Who else states the old value, and who the new one? The links find copies; a source that did not copy is
+        worded differently, so the ledger searches for those itself."""
+        keys = {f.key for f in replaced}
+        current = [f for f in self.g.facts_for(aid) if f.key in keys]
+        read = [f for facts in (replaced, current) for f in self.linker.stale_facts(event_id, facts, self.extractor)]
+        read += [w for f in (*replaced, *current) for w in self.ledger.witnesses(f, self.linker.bm25, self.extractor)]
+        return self.ledger.disputes(aid, replaced, current, self.g.all_facts() + read)
 
     def _replaced_facts(self, aid: str) -> List[Fact]:
         """The newest invalidated fact per key that `aid` has since restated with a different value."""

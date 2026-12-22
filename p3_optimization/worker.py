@@ -54,6 +54,8 @@ class MaintenanceWorker:
                             touched.add(p.artifact_id)
                     if self.on_planned:
                         self.on_planned(change, out)
+                    if getattr(self.pipe, "ledger", None) is not None:
+                        self.pipe.commit_ledger(out, sorted(touched), now)
                 self._sync(touched)
             except Exception as e:                       # leave the offset uncommitted -> redelivered
                 self.stats.errors.append(f"{rec.key}: {type(e).__name__}: {e}")
